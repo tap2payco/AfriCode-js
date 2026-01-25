@@ -69,3 +69,4 @@ import './toast.js';
 import './tooltip.js';
 import './skeleton.js';
 import './dropdown.js';
+import './auth.js';

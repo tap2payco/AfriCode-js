@@ -12,12 +12,16 @@ const server = Bun.serve({
         const url = new URL(request.url);
         let path = url.pathname;
 
-        // API routes (future expansion)
+        // API routes
         if (path.startsWith('/api/')) {
-            return new Response(JSON.stringify({
-                message: 'AfriCode API',
-                version: '1.0.0'
-            }), {
+            const { handleApiRequest } = await import('./core/server/router.js');
+            const apiResponse = await handleApiRequest(request);
+
+            if (apiResponse) return apiResponse;
+
+            // If API route not found
+            return new Response(JSON.stringify({ error: 'Endpoint not found' }), {
+                status: 404,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
