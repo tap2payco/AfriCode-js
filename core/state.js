@@ -1,0 +1,174 @@
+/**
+ * AfriCode Reactive State System
+ * 
+ * A lightweight, Proxy-based reactive state management system
+ * following the African Fractal philosophy - simple at the core,
+ * powerful through composition.
+ * 
+ * @module core/state
+ */
+
+// Store for all subscribers
+const subscribers = new Set();
+
+// Track nested proxies to avoid duplicates
+const proxyCache = new WeakMap();
+
+/**
+ * Creates a deeply reactive state object using Proxy
+ * State changes automatically notify all subscribers
+ * 
+ * @param {Object} initialState - The initial state object
+ * @returns {Proxy} A reactive proxy of the state
+ * 
+ * @example
+ * const state = createReactiveState({ count: 0, user: { name: 'Amara' } });
+ * subscribe(() => console.log('State changed!'));
+ * state.count++; // Logs: "State changed!"
+ */
+export function createReactiveState(initialState) {
+  // Return cached proxy if already created
+  if (proxyCache.has(initialState)) {
+    return proxyCache.get(initialState);
+  }
+
+  const handler = {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      
+      // Recursively wrap nested objects
+      if (value !== null && typeof value === 'object') {
+        return createReactiveState(value);
+      }
+      
+      return value;
+    },
+
+    set(target, property, value, receiver) {
+      const oldValue = Reflect.get(target, property, receiver);
+      
+      // Only notify if value actually changed
+      if (oldValue !== value) {
+        const result = Reflect.set(target, property, value, receiver);
+        
+        if (result) {
+          notifySubscribers();
+        }
+        
+        return result;
+      }
+      
+      return true;
+    },
+
+    deleteProperty(target, property) {
+      const result = Reflect.deleteProperty(target, property);
+      
+      if (result) {
+        notifySubscribers();
+      }
+      
+      return result;
+    }
+  };
+
+  const proxy = new Proxy(initialState, handler);
+  proxyCache.set(initialState, proxy);
+  
+  return proxy;
+}
+
+/**
+ * Subscribe to state changes
+ * 
+ * @param {Function} callback - Function to call when state changes
+ * @returns {Function} Unsubscribe function
+ * 
+ * @example
+ * const unsubscribe = subscribe(() => updateUI());
+ * // Later: unsubscribe();
+ */
+export function subscribe(callback) {
+  subscribers.add(callback);
+  
+  // Return unsubscribe function
+  return () => {
+    subscribers.delete(callback);
+  };
+}
+
+/**
+ * Notify all subscribers of state change
+ * Uses microtask queue for batched updates
+ */
+function notifySubscribers() {
+  queueMicrotask(() => {
+    subscribers.forEach(callback => {
+      try {
+        callback();
+      } catch (error) {
+        console.error('[AfriCode State] Subscriber error:', error);
+      }
+    });
+  });
+}
+
+/**
+ * Create a computed value that updates when dependencies change
+ * 
+ * @param {Function} computeFn - Function that computes the derived value
+ * @returns {Function} Getter function for the computed value
+ * 
+ * @example
+ * const state = createReactiveState({ price: 100, quantity: 2 });
+ * const total = computed(() => state.price * state.quantity);
+ * console.log(total()); // 200
+ */
+export function computed(computeFn) {
+  let cachedValue;
+  let isDirty = true;
+
+  subscribe(() => {
+    isDirty = true;
+  });
+
+  return () => {
+    if (isDirty) {
+      cachedValue = computeFn();
+      isDirty = false;
+    }
+    return cachedValue;
+  };
+}
+
+/**
+ * Batch multiple state changes into a single notification
+ * 
+ * @param {Function} updateFn - Function containing multiple state updates
+ * 
+ * @example
+ * batch(() => {
+ *   state.name = 'Kwame';
+ *   state.age = 25;
+ *   state.country = 'Ghana';
+ * }); // Only one notification
+ */
+export function batch(updateFn) {
+  const originalSubscribers = new Set(subscribers);
+  subscribers.clear();
+  
+  try {
+    updateFn();
+  } finally {
+    originalSubscribers.forEach(sub => subscribers.add(sub));
+    notifySubscribers();
+  }
+}
+
+// Default export for convenience
+export default {
+  createReactiveState,
+  subscribe,
+  computed,
+  batch
+};

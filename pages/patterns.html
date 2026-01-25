@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Patterns | AfriCode</title>
+    <link rel="stylesheet" href="/styles/africanity.css">
+    <link rel="stylesheet" href="/styles/typography.css">
+    <style>
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(5, 5, 5, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--afri-obsidian);
+            padding: 0 var(--space-34);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .site-nav::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--afri-green), var(--afri-gold), var(--afri-blue), var(--afri-green));
+            background-size: 200% 100%;
+            animation: borderFlow 10s linear infinite;
+        }
+
+        @keyframes borderFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .nav-logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--afri-gold);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-34);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--afri-green);
+        }
+
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px var(--space-34) var(--space-89);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: var(--space-55);
+        }
+
+        .page-header h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: var(--space-13);
+        }
+
+        .region-section {
+            margin-bottom: var(--space-89);
+        }
+
+        .region-title {
+            font-size: 1.5rem;
+            color: var(--afri-gold);
+            margin-bottom: var(--space-34);
+            padding-bottom: var(--space-13);
+            border-bottom: 1px solid var(--afri-obsidian);
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--space-21);
+        }
+
+        .pattern-card {
+            background: var(--afri-charcoal);
+            border: 1px solid var(--afri-obsidian);
+            border-radius: var(--space-13);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .pattern-card:hover {
+            border-color: var(--afri-green);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .pattern-preview {
+            height: 150px;
+            background-repeat: repeat;
+            background-size: auto;
+        }
+
+        .pattern-info {
+            padding: var(--space-21);
+        }
+
+        .pattern-name {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: var(--space-5);
+        }
+
+        .pattern-country {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: var(--space-8);
+        }
+
+        .pattern-meaning {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="site-nav">
+        <a href="/" class="nav-logo">AfriCode</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/pages/docs.html">Docs</a></li>
+            <li><a href="/pages/components.html">Components</a></li>
+            <li><a href="/pages/patterns.html" class="active">Patterns</a></li>
+            <li><a href="/pages/animations.html">Animations</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-container">
+        <header class="page-header">
+            <h1 class="afri-text-sunset">Cultural Patterns</h1>
+            <p style="color: var(--text-secondary);">16+ procedural SVG patterns from across Africa.</p>
+        </header>
+
+        <section class="region-section">
+            <h2 class="region-title">North Africa</h2>
+            <div class="pattern-grid" id="north-patterns"></div>
+        </section>
+
+        <section class="region-section">
+            <h2 class="region-title">East Africa</h2>
+            <div class="pattern-grid" id="east-patterns"></div>
+        </section>
+
+        <section class="region-section">
+            <h2 class="region-title">West Africa</h2>
+            <div class="pattern-grid" id="west-patterns"></div>
+        </section>
+
+        <section class="region-section">
+            <h2 class="region-title">Central Africa</h2>
+            <div class="pattern-grid" id="central-patterns"></div>
+        </section>
+
+        <section class="region-section">
+            <h2 class="region-title">Southern Africa</h2>
+            <div class="pattern-grid" id="south-patterns"></div>
+        </section>
+    </div>
+
+    <script type="module">
+        import * as patterns from './core/patterns.js';
+        import { animateStaggered } from './core/motion.js';
+
+        const allPatterns = {
+            east: [
+                { name: 'Maasai Shuka', country: 'Tanzania/Kenya', meaning: 'Bravery, Unity', fn: patterns.generateShuka },
+                { name: 'Hadzabe', country: 'Tanzania', meaning: 'Ancient traditions', fn: patterns.generateHadzabe },
+                { name: 'Kanga', country: 'East Africa', meaning: 'Communication', fn: patterns.generateKangaBorder },
+                { name: 'Kitenge', country: 'East Africa', meaning: 'Celebration', fn: patterns.generateKitenge },
+                { name: 'Tibeb', country: 'Ethiopia', meaning: 'Faith, Heritage', fn: patterns.generateTibeb }
+            ],
+            west: [
+                { name: 'Kente', country: 'Ghana', meaning: 'Royalty, Wisdom', fn: patterns.generateKente },
+                { name: 'Adinkra', country: 'Ghana', meaning: 'Proverbs', fn: patterns.generateAdinkra },
+                { name: 'Bogolan', country: 'Mali', meaning: 'Earth, Protection', fn: patterns.generateBogolan },
+                { name: 'Aso-Oke', country: 'Nigeria', meaning: 'Prestige', fn: patterns.generateAsoOke },
+                { name: 'Ankara', country: 'West Africa', meaning: 'Boldness', fn: patterns.generateAnkara },
+                { name: 'Adire (Indigo)', country: 'Nigeria', meaning: 'Creativity, Uniqueness', fn: patterns.generateAdire }
+            ],
+            central: [
+                { name: 'Kuba Shoowa', country: 'DRC', meaning: 'Status, Mathematics', fn: patterns.generateKuba },
+                { name: 'Imigongo', country: 'Rwanda', meaning: 'Resilience', fn: patterns.generateImigongo }
+            ],
+            north: [
+                { name: 'Berber', country: 'North Africa', meaning: 'Protection, Nature', fn: patterns.generateBerber }
+            ],
+            south: [
+                { name: 'Ndebele', country: 'South Africa', meaning: 'Artistry, Marriage', fn: patterns.generateNdebele },
+                { name: 'Zulu', country: 'South Africa', meaning: 'Love, Community', fn: patterns.generateZulu },
+                { name: 'Swazi', country: 'Eswatini', meaning: 'Monarchy, Pride', fn: patterns.generateSwazi },
+                { name: 'Xhosa', country: 'South Africa', meaning: 'Dignity', fn: patterns.generateXhosa }
+            ]
+        };
+
+        function renderPatterns(region, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container || !allPatterns[region]) return;
+
+            allPatterns[region].forEach(p => {
+                if (!p.fn) return; // Skip if function missing
+                const card = document.createElement('div');
+                card.className = 'pattern-card';
+                // Call function to get data URL
+                const bgUrl = p.fn();
+                card.innerHTML = `
+          <div class="pattern-preview" style="background-image: url('${bgUrl}')"></div>
+          <div class="pattern-info">
+            <div class="pattern-name">${p.name}</div>
+            <div class="pattern-country">${p.country.replace(/\//g, ' / ')}</div>
+            <div class="pattern-meaning">${p.meaning}</div>
+          </div>
+        `;
+                container.appendChild(card);
+            });
+        }
+
+        renderPatterns('north', 'north-patterns'); // New
+        renderPatterns('east', 'east-patterns');
+        renderPatterns('west', 'west-patterns');
+        renderPatterns('central', 'central-patterns');
+        renderPatterns('south', 'south-patterns');
+
+        animateStaggered('.pattern-card', { delay: 50, y: 30 });
+    </script>
+</body>
+
+</html>

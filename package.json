@@ -1,0 +1,48 @@
+{
+  "name": "africode",
+  "version": "1.0.0",
+  "description": "African-centric full-stack framework using Bun runtime and Vanilla JavaScript",
+  "module": "core/sdk.js",
+  "main": "core/sdk.js",
+  "type": "module",
+  "exports": {
+    ".": "./core/sdk.js",
+    "./styles": "./styles/africanity.css",
+    "./core/*": "./core/*.js",
+    "./components": "./components/index.js"
+  },
+  "bin": {
+    "africode": "./bin/africode.js",
+    "create-africode": "./bin/create-africode.js"
+  },
+  "scripts": {
+    "dev": "bun run bin/africode.js dev",
+    "build": "bun run bin/africode.js build",
+    "start": "bun run server.js",
+    "test": "bun test"
+  },
+  "keywords": [
+    "african",
+    "framework",
+    "ui",
+    "components",
+    "patterns",
+    "bun",
+    "vanilla-js"
+  ],
+  "author": "AfriCode Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "files": [
+    "bin",
+    "core",
+    "components",
+    "styles",
+    "templates"
+  ]
+}

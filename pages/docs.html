@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation | AfriCode</title>
+    <link rel="stylesheet" href="/styles/africanity.css">
+    <link rel="stylesheet" href="/styles/typography.css">
+    <style>
+        <style>.site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(5, 5, 5, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--afri-obsidian);
+            padding: 0 var(--space-34);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .site-nav::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--afri-green), var(--afri-gold), var(--afri-blue), var(--afri-green));
+            background-size: 200% 100%;
+            animation: borderFlow 10s linear infinite;
+        }
+
+        @keyframes borderFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            100% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .nav-logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--afri-gold);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-34);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--afri-green);
+        }
+
+        .page-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 120px var(--space-34) var(--space-89);
+        }
+
+        .page-header {
+            margin-bottom: var(--space-55);
+            border-bottom: 1px solid var(--afri-obsidian);
+            padding-bottom: var(--space-34);
+        }
+
+        .page-header h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: var(--space-13);
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .doc-section {
+            margin-bottom: var(--space-55);
+        }
+
+        .doc-section h2 {
+            font-size: 1.5rem;
+            color: var(--afri-green);
+            margin-bottom: var(--space-21);
+            border-left: 4px solid var(--afri-green);
+            padding-left: var(--space-13);
+        }
+
+        .doc-section p,
+        .doc-section li {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: var(--space-13);
+        }
+
+        .code-block {
+            background: var(--afri-charcoal);
+            border: 1px solid var(--afri-obsidian);
+            border-radius: var(--space-8);
+            padding: var(--space-21);
+            overflow-x: auto;
+            margin: var(--space-21) 0;
+        }
+
+        .code-block code {
+            color: var(--afri-gold);
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+        }
+
+        .highlight-box {
+            background: rgba(30, 181, 58, 0.1);
+            border-left: 4px solid var(--afri-green);
+            padding: var(--space-21);
+            border-radius: 0 var(--space-8) var(--space-8) 0;
+            margin: var(--space-21) 0;
+        }
+
+        .highlight-box p {
+            color: var(--text-primary);
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="site-nav">
+        <a href="/" class="nav-logo">AfriCode</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/pages/docs.html" class="active">Docs</a></li>
+            <li><a href="/pages/components.html">Components</a></li>
+            <li><a href="/pages/patterns.html">Patterns</a></li>
+            <li><a href="/pages/animations.html">Animations</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-container">
+        <header class="page-header">
+            <h1 class="afri-text">Documentation</h1>
+            <p>Get started with AfriCode in minutes.</p>
+        </header>
+
+        <section class="doc-section">
+            <h2>Installation</h2>
+            <p>AfriCode is built with Bun for ultra-fast development. Start by cloning the repository:</p>
+            <div class="code-block">
+                <code>git clone https://github.com/africode/framework.git<br>cd framework<br>bun install</code>
+            </div>
+            <p>Then start the development server:</p>
+            <div class="code-block">
+                <code>bun run dev</code>
+            </div>
+            <div class="highlight-box">
+                <p>The server runs at <strong>http://localhost:3000</strong></p>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>Project Structure</h2>
+            <div class="code-block">
+                <code>
+/core<br>
+&nbsp;&nbsp;├── motion.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Rhythmic animation engine<br>
+&nbsp;&nbsp;├── patterns.js&nbsp;&nbsp;&nbsp;&nbsp;# Procedural SVG patterns<br>
+&nbsp;&nbsp;└── state.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Reactive state management<br>
+/styles<br>
+&nbsp;&nbsp;├── africanity.css&nbsp;# Design tokens & theme<br>
+&nbsp;&nbsp;└── typography.css&nbsp;# Custom type system<br>
+/components<br>
+&nbsp;&nbsp;└── *.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Web Components<br>
+/pages<br>
+&nbsp;&nbsp;└── *.html&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Demo pages
+        </code>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>Core Concepts</h2>
+            <p><strong>1. Fibonacci Spacing</strong> - All margins and paddings use Fibonacci values (1, 2, 3, 5, 8, 13,
+                21...):</p>
+            <div class="code-block">
+                <code>padding: var(--space-21);<br>margin-bottom: var(--space-34);</code>
+            </div>
+
+            <p><strong>2. Rhythmic Easing</strong> - Custom cubic-bezier curves for "strain and release" motion:</p>
+            <div class="code-block">
+                <code>transition: all 0.3s var(--ease-drum);</code>
+            </div>
+
+            <p><strong>3. Pattern Fills</strong> - Use procedural patterns as backgrounds:</p>
+            <div class="code-block">
+                <code>import { generateKente } from './core/patterns.js';<br><br>element.style.backgroundImage = `url("${generateKente()}")`;</code>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>Quick Start</h2>
+            <div class="code-block">
+                <code>&lt;link rel="stylesheet" href="/styles/africanity.css"&gt;<br>&lt;link rel="stylesheet" href="/styles/typography.css"&gt;<br><br>&lt;script type="module"&gt;<br>&nbsp;&nbsp;import { animateStaggered } from './core/motion.js';<br>&nbsp;&nbsp;animateStaggered('.card', { delay: 100 });<br>&lt;/script&gt;</code>
+            </div>
+        </section>
+    </div>
+</body>
+
+</html>

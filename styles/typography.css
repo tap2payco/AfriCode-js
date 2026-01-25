@@ -1,0 +1,141 @@
+/* 
+ * AFRICODE CUSTOM TYPOGRAPHY SYSTEM
+ * "Our Own Font" - Pattern-Driven Text
+ * 
+ * Instead of relying on external fonts, we create our own
+ * distinctive type using pattern fills, gradients, and effects.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    /* Base fonts - clean foundation */
+    --font-base: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-geo: var(--font-base);
+}
+
+body {
+    font-family: var(--font-base);
+    font-weight: 400;
+}
+
+/* 
+ * AFRICODE DISPLAY TYPE
+ * Bold, geometric, pattern-filled
+ */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-base);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.0;
+}
+
+/* 
+ * PATTERN-FILLED TEXT
+ * Text becomes a mask for our African patterns
+ */
+.afri-text {
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, var(--afri-green), var(--afri-gold));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+/* Pattern variants using SVG fills (set via JS) */
+.afri-text-pattern {
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background-size: 30px 30px;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+/* 
+ * GLOW EFFECT
+ * Adds depth and "vibrancy"
+ */
+.afri-text-glow {
+    text-shadow:
+        0 0 10px var(--afri-green),
+        0 0 20px rgba(30, 181, 58, 0.5),
+        0 0 40px rgba(30, 181, 58, 0.3);
+}
+
+/* 
+ * STROKE OUTLINE STYLE
+ * For headers that need impact
+ */
+.afri-text-outline {
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--afri-gold);
+    text-stroke: 2px var(--afri-gold);
+}
+
+/* 
+ * DUOTONE GRADIENT
+ * African sunset/earth tones
+ */
+.afri-text-earth {
+    font-weight: 900;
+    background: linear-gradient(180deg, #CD853F 0%, #8B4513 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.afri-text-sunset {
+    font-weight: 900;
+    background: linear-gradient(135deg, #FF6B00 0%, #FCD116 50%, #1EB53A 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* 
+ * STACKED/LAYERED TEXT
+ * Creates depth illusion
+ */
+.afri-text-stack {
+    position: relative;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--afri-gold);
+}
+
+.afri-text-stack::before {
+    content: attr(data-text);
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    color: var(--afri-green);
+    z-index: -1;
+}
+
+/* 
+ * VERNACULAR ACCENT
+ * For energetic callouts
+ */
+.vernacular {
+    font-weight: 800;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    transform: skewX(-5deg);
+    display: inline-block;
+}

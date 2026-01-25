@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AfriCode - New Design Components">
+    <title>AfriCode Design Elements</title>
+    <link rel="stylesheet" href="/styles/africanity.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            padding-bottom: 55px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 21px;
+        }
+
+        h2 {
+            margin-top: 34px;
+            margin-bottom: 21px;
+            color: #333;
+            border-bottom: 2px solid var(--tz-gold);
+            padding-bottom: 8px;
+        }
+
+        .demo-box {
+            background: white;
+            padding: 34px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 21px;
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 21px;
+            text-align: center;
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 13px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        .icon-name {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loader-row {
+            display: flex;
+            gap: 34px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <af-navbar theme="dark" logo="AfriCode Elements" sticky>
+        <a href="/">Home</a>
+        <a href="/components">Components</a>
+        <a href="/elements" class="active">Elements</a>
+    </af-navbar>
+
+    <div class="container">
+        <h1>New Design Elements</h1>
+        <p>Expanded library with Dividers, Loaders, and Iconography.</p>
+
+        <!-- Dividers -->
+        <section>
+            <h2>➗ Patterned Dividers</h2>
+            <div class="demo-box">
+                <p><strong>Zigzag (Bogolan style)</strong></p>
+                <af-divider pattern="zigzag" height="30" color="#8B4513"></af-divider>
+
+                <p style="margin-top: 21px;"><strong>Waves (Water/Ocean)</strong></p>
+                <af-divider pattern="waves" height="40" color="#00A3DD"></af-divider>
+
+                <p style="margin-top: 21px;"><strong>Triangles (Ndebele style)</strong></p>
+                <af-divider pattern="triangles" height="50" color="#4169E1"></af-divider>
+
+                <p style="margin-top: 21px;"><strong>Diamonds (Kuba/Tibeb style)</strong></p>
+                <af-divider pattern="diamonds" height="60" color="#009E60"></af-divider>
+            </div>
+        </section>
+
+        <!-- Loaders -->
+        <section>
+            <h2>⏳ Cultural Loaders</h2>
+            <div class="demo-box">
+                <div class="loader-row">
+                    <div>
+                        <af-loader type="spiral" size="50" color="#1EB53A"></af-loader>
+                        <p style="text-align: center; font-size: 12px;">Spiral (Growth)</p>
+                    </div>
+                    <div>
+                        <af-loader type="sun" size="50" color="#FCD116"></af-loader>
+                        <p style="text-align: center; font-size: 12px;">Sun (Energy)</p>
+                    </div>
+                    <div>
+                        <af-loader type="diamond" size="50" color="#FF0000"></af-loader>
+                        <p style="text-align: center; font-size: 12px;">Diamond (Unity)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Icons -->
+        <section>
+            <h2>🏛️ Adinkra Icons</h2>
+            <div class="demo-box">
+                <div class="icon-grid">
+                    <div class="icon-item">
+                        <af-icon symbol="sankofa" size="40" color="#333"></af-icon>
+                        <span class="icon-name">Sankofa</span>
+                    </div>
+                    <div class="icon-item">
+                        <af-icon symbol="gyenyame" size="40" color="#333"></af-icon>
+                        <span class="icon-name">Gye Nyame</span>
+                    </div>
+                    <div class="icon-item">
+                        <af-icon symbol="dwennimmen" size="40" color="#333"></af-icon>
+                        <span class="icon-name">Dwennimmen</span>
+                    </div>
+                    <div class="icon-item">
+                        <af-icon symbol="matemasie" size="40" color="#333"></af-icon>
+                        <span class="icon-name">Mate Masie</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script type="module">
+        import './components/index.js';
+    </script>
+</body>
+
+</html>

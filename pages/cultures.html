@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AfriCode - African Cultural Patterns Gallery">
+    <title>African Cultural Patterns | AfriCode</title>
+    <link rel="stylesheet" href="/styles/africanity.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #1EB53A 0%, #00A3DD 100%);
+            color: white;
+            padding: 55px 21px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 13px;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 34px 21px;
+        }
+
+        .section {
+            margin-bottom: 55px;
+        }
+
+        .section-header {
+            margin-bottom: 21px;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .cultural-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 21px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-card h3 {
+            color: #1EB53A;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .info-card p {
+            color: #555;
+            line-height: 1.7;
+            font-size: 0.9rem;
+        }
+
+        .color-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 13px;
+            margin-top: 21px;
+        }
+
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .color-info {
+            font-size: 0.85rem;
+        }
+
+        .color-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .color-meaning {
+            color: #888;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <af-navbar theme="dark" logo="AfriCode" sticky>
+        <a href="/">Home</a>
+        <a href="/components">Components</a>
+        <a href="/cultures" class="active">Cultures</a>
+    </af-navbar>
+
+    <header class="page-header">
+        <h1>African Cultural Patterns</h1>
+        <p>Explore the rich textile traditions of Africa, from the Kente cloth of Ghana to the beadwork of the Zulu
+            nation.</p>
+    </header>
+
+    <main class="main-content">
+        <!-- Pattern Gallery -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Pattern Gallery</h2>
+                <p>Click on any pattern to select it. Filter by region to explore specific traditions.</p>
+            </div>
+            <af-pattern-showcase region="all" size="md"></af-pattern-showcase>
+        </section>
+
+        <!-- Interactive Cultural Cards -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Interactive Cultural Cards</h2>
+                <p>Use the dropdown to explore different cultural patterns dynamically.</p>
+            </div>
+            <div class="cultural-grid">
+                <af-cultural-card culture="maasai" interactive>
+                    <p>The Maasai Shuka is a traditional blanket worn by the Maasai people of Kenya and Tanzania. The
+                        distinctive red color represents bravery and unity.</p>
+                </af-cultural-card>
+                <af-cultural-card culture="ashanti" interactive>
+                    <p>Kente cloth is a Ghanaian textile made of interwoven silk and cotton. It was originally worn by
+                        royalty and is now a symbol of African heritage worldwide.</p>
+                </af-cultural-card>
+                <af-cultural-card culture="zulu" interactive>
+                    <p>Zulu beadwork carries deep symbolic meaning, with colors representing different emotions and
+                        messages, often used in courtship and ceremony.</p>
+                </af-cultural-card>
+            </div>
+        </section>
+
+        <!-- Color Symbolism -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Color Symbolism Across Cultures</h2>
+                <p>Colors carry deep meaning in African traditions. Here are some common interpretations.</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Maasai Color Meanings</h3>
+                <div class="color-legend">
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #FF0000;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Red (Shuka)</div>
+                            <div class="color-meaning">Bravery, strength, unity</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #FFFFFF; border: 1px solid #ddd;"></div>
+                        <div class="color-info">
+                            <div class="color-name">White</div>
+                            <div class="color-meaning">Peace, purity, health</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #000000;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Black</div>
+                            <div class="color-meaning">Wisdom, holiness</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #0077BE;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Blue</div>
+                            <div class="color-meaning">Sky, rain, energy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card" style="margin-top: 21px;">
+                <h3>Ghanaian Kente Meanings</h3>
+                <div class="color-legend">
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #FFD700;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Gold</div>
+                            <div class="color-meaning">Royalty, wealth, spiritual purity</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #228B22;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Green</div>
+                            <div class="color-meaning">Growth, harvest, renewal</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #DC143C;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Red</div>
+                            <div class="color-meaning">Blood, sacrifice, struggle</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #4B0082;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Indigo</div>
+                            <div class="color-meaning">Dignity, spirituality</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import './components/index.js';
+    </script>
+</body>
+
+</html>

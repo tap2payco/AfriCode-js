@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfriCode: The Rhythmic Web</title>
+    <link rel="stylesheet" href="/styles/africanity.css">
+    <link rel="stylesheet" href="/styles/typography.css">
+    <style>
+        body {
+            background-color: var(--afri-black);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: var(--space-55);
+            position: relative;
+        }
+
+        .pindo-border {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--space-21);
+            z-index: 1000;
+            background-repeat: repeat-x;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-34);
+            padding: var(--space-34);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .vibe-card {
+            background: var(--afri-charcoal);
+            border: 1px solid var(--afri-obsidian);
+            padding: var(--space-34);
+            border-radius: var(--space-13);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 var(--space-8) var(--space-21) rgba(0, 0, 0, 0.6);
+        }
+
+        .vibe-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--space-5);
+            background: var(--afri-gold);
+        }
+
+        /* Custom Hero Title */
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 7rem);
+            line-height: 0.95;
+            margin-bottom: var(--space-21);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.5rem, 5vw, 3rem);
+        }
+
+        .btn-rhythm {
+            background: var(--afri-green);
+            color: white;
+            border: none;
+            padding: var(--space-13) var(--space-34);
+            font-family: var(--font-base);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-radius: var(--space-5);
+            cursor: pointer;
+            transition: transform 0.1s var(--ease-snap), box-shadow 0.3s ease;
+        }
+
+        .btn-rhythm:hover {
+            box-shadow: 0 0 20px var(--afri-green);
+        }
+
+        .btn-rhythm:active {
+            transform: scale(0.95);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: var(--space-13);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pindo-border" id="pindo"></div>
+
+    <section class="hero">
+        <!-- Vernacular Tagline -->
+        <span class="vernacular" style="color: var(--afri-gold); font-size: 1.2rem; margin-bottom: var(--space-21);">
+            The Rhythm of Code
+        </span>
+
+        <!-- Main Title with Pattern Fill -->
+        <h1 class="hero-title afri-text-pattern" id="pattern-title">
+            High Performance
+        </h1>
+
+        <!-- Subtitle with Gradient -->
+        <h2 class="hero-subtitle afri-text-sunset" style="margin-bottom: var(--space-34);">
+            Cultural Soul.
+        </h2>
+
+        <p
+            style="max-width: 600px; margin: 0 auto var(--space-34); color: var(--text-secondary); font-size: 1.1rem; line-height: 1.7;">
+            Powered by polyrhythmic easing and procedural fractal patterns.
+            Built with <strong style="color: var(--afri-green);">AfriCode</strong>.
+        </p>
+        <button class="btn-rhythm">Feel the Vibe</button>
+    </section>
+
+    <div class="card-grid" id="grid">
+        <div class="vibe-card">
+            <h2 class="card-title afri-text" style="background: linear-gradient(135deg, var(--afri-blue), #00ffff);">
+                Polyrhythm</h2>
+            <p>Animations that interlock like the ng'oma drums enacted with <code>animateStaggered()</code>.</p>
+        </div>
+        <div class="vibe-card">
+            <h2 class="card-title afri-text">Fractal</h2>
+            <p>Layouts spaced by the Fibonacci sequence (1, 1, 2, 3, 5, 8...) mirroring nature.</p>
+        </div>
+        <div class="vibe-card">
+            <h2 class="card-title afri-text" style="background: linear-gradient(135deg, var(--afri-gold), #FF6B00);">
+                Procedural</h2>
+            <p>Lightweight SVGs generated on the fly. No heavy images, just math.</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { animateStaggered } from './core/motion.js';
+        import { generateKangaBorder, generateKente } from './core/patterns.js';
+
+        // 1. Generate Pindo Pattern for border
+        const pindoUrl = generateKangaBorder({ size: 40 });
+        document.getElementById('pindo').style.backgroundImage = `url("${pindoUrl}")`;
+
+        // 2. Generate Pattern Fill for Hero Title (OUR OWN FONT LOOK)
+        const kentePattern = generateKente({ size: 20 });
+        const titleEl = document.getElementById('pattern-title');
+        titleEl.style.backgroundImage = `url("${kentePattern}")`;
+        titleEl.style.backgroundSize = '60px 60px';
+
+        // 3. Apply Rhythmic Staggered Animation
+        animateStaggered('.vibe-card', {
+            delay: 100,
+            y: 50,
+            duration: 800
+        });
+
+        animateStaggered('.hero > *', {
+            delay: 60,
+            y: 25
+        });
+    </script>
+</body>
+
+</html>

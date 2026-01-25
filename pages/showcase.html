@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component Showcase | AfriCode</title>
+    <link rel="stylesheet" href="/styles/africanity.css">
+    <link rel="stylesheet" href="/styles/typography.css">
+    <style>
+        /* Base Reset & Theme overrides to match premium aesthetic */
+        :root {
+            --bg-page: #0f172a;
+            /* Slate 900 like Tailwind */
+            --bg-card: #1e293b;
+            /* Slate 800 */
+            --text-main: #f8fafc;
+            --text-mute: #94a3b8;
+            --border-subtle: #334155;
+            --accent-primary: #1EB53A;
+            --accent-secondary: #FCD116;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .showcase-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        /* Hero Header */
+        .header {
+            text-align: center;
+            padding: 80px 0 60px;
+            background-image: radial-gradient(circle at top, #1e293b 0%, transparent 70%);
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #4ade80, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--text-mute);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid Layout */
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 32px;
+            margin-bottom: 80px;
+        }
+
+        /* Card Container - mimic Tailwind documentation examples */
+        .preview-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-header {
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .preview-canvas {
+            padding: 40px;
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-size: 20px 20px;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Navbar Style specifically for this page */
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            font-size: 1.25rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-mute);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        /* Component Overrides for Demo Context */
+        af-kanga-card {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        af-card {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        af-button {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="site-nav">
+        <a href="/" class="nav-logo">AfriCode</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/pages/components.html">Component List</a></li>
+            <li><a href="/pages/showcase.html" style="color: #38bdf8;">Showcase</a></li>
+        </ul>
+    </nav>
+
+    <div class="header">
+        <h1>Beautifully Cultural.</h1>
+        <p>A sovereign UI kit blending modern performance with the rich mathematical heritage of African design.</p>
+    </div>
+
+    <div class="showcase-container">
+
+        <!-- Cultural Cards Section -->
+        <h2
+            style="color: var(--text-mute); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px;">
+            Cultural Patterns</h2>
+        <div class="component-grid">
+
+            <!-- Maasai Card -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Maasai Shuka</span>
+                    <span
+                        style="font-size: 0.75rem; color: #ef4444; background: rgba(239,68,68,0.1); padding: 4px 8px; border-radius: 99px;">East
+                        Africa</span>
+                </div>
+                <div class="preview-canvas">
+                    <af-kanga-card theme="maasai" proverb="Meeta enkaji nabo."
+                        proverb-translation="A home is not just four walls.">
+                        <h3>Maasai Identity</h3>
+                        <p style="font-size: 0.9rem; color: #666;">Bold tartan patterns symbolizing bravery and unity
+                            across the savannah.</p>
+                    </af-kanga-card>
+                </div>
+            </div>
+
+            <!-- Tanzania Kanga -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Tanzania Kanga</span>
+                    <span
+                        style="font-size: 0.75rem; color: #22c55e; background: rgba(34,197,94,0.1); padding: 4px 8px; border-radius: 99px;">Swahili
+                        Coast</span>
+                </div>
+                <div class="preview-canvas">
+                    <af-kanga-card theme="tanzania" proverb="Haraka haraka haina baraka."
+                        proverb-translation="Hurry hurry has no blessing.">
+                        <h3>Kanga Culture</h3>
+                        <p style="font-size: 0.9rem; color: #666;">Integrating the 'Pindo' border and 'Jina' proverb
+                            slot for social communication.</p>
+                    </af-kanga-card>
+                </div>
+            </div>
+
+            <!-- Ndebele Geometric -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Ndebele Geometry</span>
+                    <span
+                        style="font-size: 0.75rem; color: #3b82f6; background: rgba(59,130,246,0.1); padding: 4px 8px; border-radius: 99px;">South
+                        Africa</span>
+                </div>
+                <div class="preview-canvas">
+                    <af-kanga-card theme="ndebele" proverb="Izandla ziyagezana."
+                        proverb-translation="Hands wash each other (Unity).">
+                        <h3>Geometric Home</h3>
+                        <p style="font-size: 0.9rem; color: #666;">Vibrant, high-contrast wall paintings translated into
+                            digital interfaces.</p>
+                    </af-kanga-card>
+                </div>
+            </div>
+        </div>
+
+        <!-- UI Primitives -->
+        <h2
+            style="color: var(--text-mute); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 24px;">
+            Interactive Elements</h2>
+        <div class="component-grid">
+
+            <!-- Buttons -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Action Buttons</span>
+                </div>
+                <div class="preview-canvas" style="flex-direction: column; gap: 16px;">
+                    <div style="display: flex; gap: 8px;">
+                        <af-button theme="tanzania">Save Changes</af-button>
+                        <af-button variant="secondary">Cancel</af-button>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <af-button theme="maasai">Delete</af-button>
+                        <af-button theme="ndebele" variant="ghost">Learn More →</af-button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Badges -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Status Indicators</span>
+                </div>
+                <div class="preview-canvas" style="flex-direction: column; gap: 16px;">
+                    <div style="display: flex; gap: 8px;">
+                        <af-badge variant="success">Online</af-badge>
+                        <af-badge variant="maasai">Busy</af-badge>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <af-badge variant="tanzania">Verified</af-badge>
+                        <af-badge variant="gold">Premium</af-badge>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inputs -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Input Fields</span>
+                </div>
+                <div class="preview-canvas" style="width: 100%; box-sizing: border-box;">
+                    <af-input placeholder="Enter your email..." icon="✉"
+                        style="width: 100%; max-width: 280px;"></af-input>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script type="module" src="../components/index.js"></script>
+</body>
+
+</html>
