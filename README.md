@@ -25,6 +25,14 @@ AfriCode is a full-stack UI framework built on **Bun** and **Vanilla JavaScript*
 bun add africode
 ```
 
+### Local Development (Pre-Publish)
+
+If you are developing the framework locally:
+
+1.  Register the link: `bun link` (inside framework folder)
+2.  Use in another project: `bun link africode`
+
+
 ### Usage (SDK)
 
  Import the core SDK to generate patterns or use the state engine:
