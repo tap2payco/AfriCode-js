@@ -10,8 +10,40 @@
  * @module bin/africode
  */
 
+// --- SSR DOM SHIM (Must be first) ---
+if (typeof globalThis.HTMLElement === 'undefined') {
+    globalThis.HTMLElement = class HTMLElement { };
+    globalThis.customElements = { define: () => { }, get: () => { } };
+    globalThis.document = {
+        createElement: () => ({
+            classList: { add: () => { } },
+            setAttribute: () => { },
+            style: {}
+        }),
+        head: { appendChild: () => { } },
+        body: { appendChild: () => { } }
+    };
+    globalThis.window = globalThis;
+    globalThis.CSSStyleSheet = class CSSStyleSheet { replaceSync() { } };
+}
+// ------------------------------------
+
 const args = process.argv.slice(2);
 const command = args[0];
+// Allows Web Components to be imported in Node/Bun environment
+if (typeof global !== 'undefined') {
+    global.HTMLElement = class HTMLElement { };
+    global.customElements = {
+        define: () => { },
+        get: () => { }
+    };
+    global.document = {
+        createElement: () => ({ classList: { add: () => { } }, setAttribute: () => { } }),
+        head: { appendChild: () => { } }
+    };
+    global.window = global;
+}
+// --------------------
 
 const colors = {
     green: '\x1b[32m',
