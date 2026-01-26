@@ -51,10 +51,15 @@ const server = Bun.serve({
             const file = Bun.file('.' + path);
 
             if (await file.exists()) {
-                const contentType = path.endsWith('.html') ? 'text/html' :
-                    path.endsWith('.css') ? 'text/css' :
-                        path.endsWith('.js') ? 'application/javascript' :
-                            'application/octet-stream';
+                // Feature: SSR for HTML pages
+                if (path.endsWith('.html')) {
+                    const { renderPage } = await import('./core/server/render.js');
+                    return await renderPage('.' + path);
+                }
+
+                const contentType = path.endsWith('.css') ? 'text/css' :
+                    path.endsWith('.js') ? 'application/javascript' :
+                        'application/octet-stream';
 
                 return new Response(file, {
                     headers: { 'Content-Type': contentType }
