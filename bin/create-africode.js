@@ -17,9 +17,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const FRAMEWORK_ROOT = path.resolve(__dirname, '..');
 
-const args = process.argv.slice(2);
-const projectName = args[0] || 'africode-app';
-
 const colors = {
   green: '\x1b[32m',
   gold: '\x1b[33m',
@@ -30,72 +27,82 @@ const colors = {
   dim: '\x1b[2m'
 };
 
-console.log(`
+export async function createProject(targetName) {
+  const projectName = targetName || 'africode-app';
+
+  console.log(`
 ${colors.gold}╔═══════════════════════════════════════╗
 ║   ${colors.green}Creating AfriCode Project${colors.gold}            ║
 ╚═══════════════════════════════════════╝${colors.reset}
 `);
 
-const projectDir = path.join(process.cwd(), projectName);
+  const projectDir = path.join(process.cwd(), projectName);
 
-if (existsSync(projectDir)) {
-  console.log(`${colors.red}✗ Directory "${projectName}" already exists${colors.reset}`);
-  process.exit(1);
+  if (existsSync(projectDir)) {
+    console.log(`${colors.red}✗ Directory "${projectName}" already exists${colors.reset}`);
+    process.exit(1);
+  }
+
+  console.log(`${colors.dim}  Creating ${projectName}...${colors.reset}\n`);
+
+  try {
+    // 1. Create Project Root
+    await mkdir(projectDir);
+
+    // 2. Copy Template Files
+    // We copy from templates/starter by default
+    const templateDir = path.join(FRAMEWORK_ROOT, 'templates', 'starter');
+
+    if (!existsSync(templateDir)) {
+      throw new Error(`Template not found at ${templateDir}`);
+    }
+
+    // Recursive copy of the template
+    await cp(templateDir, projectDir, { recursive: true });
+
+
+    // 3. Package.json is already copied from template
+    // We just need to update the name
+    const pkgPath = path.join(projectDir, 'package.json');
+    const pkgData = await readFile(pkgPath, 'utf8');
+    const pkgJson = JSON.parse(pkgData);
+
+    pkgJson.name = projectName;
+
+    await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
+
+    // 4. Create bin directory and copy CLI tool (africode.js)
+    // This allows 'bun run bin/africode.js dev' to work in the new project
+    const binSrc = path.join(FRAMEWORK_ROOT, 'bin', 'africode.js');
+    const binDestDir = path.join(projectDir, 'bin');
+    await mkdir(binDestDir, { recursive: true });
+
+    if (existsSync(binSrc)) {
+      await cp(binSrc, path.join(binDestDir, 'africode.js'));
+    } else {
+      console.error(`${colors.red}✗ Critical: CLI entry point not found${colors.reset}`);
+    }
+
+    // 5. Success Message
+    console.log(`${colors.green}✓ Project created successfully!${colors.reset}\n`);
+    console.log(`${colors.bold}Your project contains:${colors.reset}`);
+    console.log(`  ${colors.blue}core/${colors.reset}       - State & Pattern Engine`);
+    console.log(`  ${colors.blue}components/${colors.reset} - 24+ UI Components`);
+    console.log(`  ${colors.blue}styles/${colors.reset}     - Design Tokens`);
+    console.log(`  ${colors.blue}pages/${colors.reset}      - Documentation & Demos`);
+    console.log(`\n${colors.bold}Next steps:${colors.reset}`);
+    console.log(`  ${colors.dim}cd${colors.reset} ${projectName}`);
+    console.log(`  ${colors.dim}bun run${colors.reset} dev\n`);
+    console.log(`${colors.gold}Happy coding with the rhythm of the continent!${colors.reset}\n`);
+
+  } catch (err) {
+    console.error(`${colors.red}✗ Failed to create project:${colors.reset}`, err);
+    process.exit(1);
+  }
 }
 
-console.log(`${colors.dim}  Creating ${projectName}...${colors.reset}\n`);
-
-try {
-  // 1. Create Project Root
-  await mkdir(projectDir);
-
-  // 2. Copy Template Files
-  // We copy from templates/starter by default
-  const templateDir = path.join(FRAMEWORK_ROOT, 'templates', 'starter');
-
-  if (!existsSync(templateDir)) {
-    throw new Error(`Template not found at ${templateDir}`);
-  }
-
-  // Recursive copy of the template
-  await cp(templateDir, projectDir, { recursive: true });
-
-
-  // 3. Package.json is already copied from template
-  // We just need to update the name
-  const pkgPath = path.join(projectDir, 'package.json');
-  const pkgData = await readFile(pkgPath, 'utf8');
-  const pkgJson = JSON.parse(pkgData);
-
-  pkgJson.name = projectName;
-
-  await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
-
-  // 4. Create bin directory and copy CLI tool (africode.js)
-  // This allows 'bun run bin/africode.js dev' to work in the new project
-  const binSrc = path.join(FRAMEWORK_ROOT, 'bin', 'africode.js');
-  const binDestDir = path.join(projectDir, 'bin');
-  await mkdir(binDestDir, { recursive: true });
-
-  if (existsSync(binSrc)) {
-    await cp(binSrc, path.join(binDestDir, 'africode.js'));
-  } else {
-    console.error(`${colors.red}✗ Critical: CLI entry point not found${colors.reset}`);
-  }
-
-  // 5. Success Message
-  console.log(`${colors.green}✓ Project created successfully!${colors.reset}\n`);
-  console.log(`${colors.bold}Your project contains:${colors.reset}`);
-  console.log(`  ${colors.blue}core/${colors.reset}       - State & Pattern Engine`);
-  console.log(`  ${colors.blue}components/${colors.reset} - 24+ UI Components`);
-  console.log(`  ${colors.blue}styles/${colors.reset}     - Design Tokens`);
-  console.log(`  ${colors.blue}pages/${colors.reset}      - Documentation & Demos`);
-  console.log(`\n${colors.bold}Next steps:${colors.reset}`);
-  console.log(`  ${colors.dim}cd${colors.reset} ${projectName}`);
-  console.log(`  ${colors.dim}bun run${colors.reset} dev\n`);
-  console.log(`${colors.gold}Happy coding with the rhythm of the continent!${colors.reset}\n`);
-
-} catch (err) {
-  console.error(`${colors.red}✗ Failed to create project:${colors.reset}`, err);
-  process.exit(1);
+// Allow standalone execution if run directly
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  createProject(args[0]);
 }
