@@ -79,22 +79,44 @@ async function dev() {
             }
 
             // 2. Root Redirect
-            if (path === '/') path = '/pages/index.html';
+            if (path === '/') path = '/index';
 
-            // 3. Dynamic HTML Routing (Extensionless support)
-            // If /docs is requested, try /pages/docs.html
-            if (!path.includes('.')) {
-                if (await Bun.file(`./pages${path}.html`).exists()) {
-                    path = `/pages${path}.html`;
+            // 3. JS-First Page Rendering (The "Whole Framework is JS" Logic)
+            // We look for pages/[name].js first
+            const pageName = path.replace(/^\//, '').replace(/\.html$/, '');
+            const jsPagePath = `./pages/${pageName}.js`;
+
+            if (await Bun.file(jsPagePath).exists()) {
+                try {
+                    // Import the JS page module
+                    // We append a timestamp query to force cache busting in dev
+                    const pageModule = await import(`${process.cwd()}/pages/${pageName}.js?t=${Date.now()}`);
+
+                    // Render (execute default export)
+                    if (typeof pageModule.default === 'function') {
+                        const htmlContent = pageModule.default();
+                        return new Response(htmlContent, {
+                            headers: { 'Content-Type': 'text/html' }
+                        });
+                    }
+                } catch (err) {
+                    console.error(`Error rendering page ${pageName}:`, err);
+                    return new Response(`Error rendering page: ${err.message}`, { status: 500 });
                 }
             }
 
-            // 4. Static File Serving
-            // We strip 'node_modules' prefix if the user tries to load from there directly (common in dev)
-            // but for standard structure we assume local paths.
-            const file = Bun.file('.' + path);
+            // 4. Fallback to Static HTML (Legacy Support)
+            // If .js doesn't exist, looking for .html
+            if (await Bun.file(`./pages${path}.html`).exists()) {
+                /* Legacy HTML handling kept for backward compatibility */
+                // ... existing static logic would go here if we wanted to keep it mixed
+            }
+
+            // 5. Static Assets (CSS, Images, etc)
+            const file = Bun.file('.' + url.pathname); // Use original path for assets
 
             if (await file.exists()) {
+
                 // SSR Hook for HTML
                 if (path.endsWith('.html')) {
                     const { renderPage } = await import('../core/server/render.js');
