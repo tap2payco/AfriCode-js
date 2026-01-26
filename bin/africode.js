@@ -48,6 +48,7 @@ ${colors.bold}Commands:${colors.reset}
   ${colors.green}dev${colors.reset}       Start development server
   ${colors.green}build${colors.reset}     Create production build
   ${colors.green}add${colors.reset}       Add a component (e.g., africode add sidebar)
+  ${colors.green}migrate${colors.reset}   Run database migrations
   ${colors.green}help${colors.reset}      Show this help message
 
 ${colors.bold}Examples:${colors.reset}
@@ -166,6 +167,10 @@ switch (command) {
         break;
     case 'add':
         addComponent(args[1]);
+        break;
+    case 'migrate':
+        const { runMigrations } = await import('../core/cli/migrator.js');
+        await runMigrations();
         break;
     case 'help':
     case '--help':
