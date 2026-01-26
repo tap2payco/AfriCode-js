@@ -2,14 +2,14 @@
  * AfriCode HTML Template Engine
  * 
  * Provides the `html` tagged template literal for writing markup in JavaScript.
- * This is a lightweight, zero-compile template system.
+ * This is a lightweight, zero-compile template system (JSX alternative).
  * 
  * @module core/html
  */
 
 /**
  * Tagged template literal for HTML
- * Handles array joining and basic sanitization (extensible)
+ * Handles array joining and basic sanitization.
  * 
  * @param {TemplateStringsArray} strings 
  * @param  {...any} values 
@@ -29,7 +29,14 @@ export function html(strings, ...values) {
         else if (value === null || value === undefined || value === false) {
             result += '';
         }
-        // Render everything else as string
+        // Handle Functions/Components (Support <${Component} /> pattern)
+        else if (typeof value === 'function') {
+            // If it's a component function, we just want its name or result?
+            // For simple composition: <${Navbar} /> might pass the function toString which is ugly.
+            // Better pattern: ${Navbar({ logo: 'My App' })}
+            // But to support Tagged Templates fully, we treat it as string if simple value.
+            result += value;
+        }
         else {
             result += value;
         }
@@ -40,10 +47,10 @@ export function html(strings, ...values) {
 }
 
 /**
- * Base layout wrapper for pages
- * Ensures correct HTML structure and style injection
+ * Standard Root Layout
+ * Similar to Next.js layout.js concept
  */
-export function Layout({ title = 'AfriCode App', children }) {
+export function Layout({ title = 'AfriCode App', meta = '', children }) {
     return html`
 <!DOCTYPE html>
 <html lang="en">
@@ -51,6 +58,7 @@ export function Layout({ title = 'AfriCode App', children }) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${title}</title>
+    ${meta}
     <link rel="stylesheet" href="/styles/africanity.css">
     <script type="module" src="/core/sdk.js"></script>
     <script type="module" src="/components/index.js"></script>

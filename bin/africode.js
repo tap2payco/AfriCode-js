@@ -71,7 +71,7 @@ async function dev() {
             const url = new URL(req.url);
             let path = url.pathname;
 
-            // 1. API Route Delegation (Edge Router)
+            // 1. API Route Delegation
             if (path.startsWith('/api/')) {
                 const { handleApiRequest } = await import('../core/server/router.js');
                 const apiRes = await handleApiRequest(req);
@@ -81,18 +81,17 @@ async function dev() {
             // 2. Root Redirect
             if (path === '/') path = '/index';
 
-            // 3. JS-First Page Rendering (The "Whole Framework is JS" Logic)
-            // We look for pages/[name].js first
+            // 3. JS-First Page Rendering (Next.js Style)
+            // Route /about -> looks for pages/about.js
             const pageName = path.replace(/^\//, '').replace(/\.html$/, '');
             const jsPagePath = `./pages/${pageName}.js`;
 
             if (await Bun.file(jsPagePath).exists()) {
                 try {
-                    // Import the JS page module
-                    // We append a timestamp query to force cache busting in dev
+                    // Dynamic Import with Cache Busting (for Hot Reloading in Dev)
                     const pageModule = await import(`${process.cwd()}/pages/${pageName}.js?t=${Date.now()}`);
 
-                    // Render (execute default export)
+                    // Render Default Export
                     if (typeof pageModule.default === 'function') {
                         const htmlContent = pageModule.default();
                         return new Response(htmlContent, {
