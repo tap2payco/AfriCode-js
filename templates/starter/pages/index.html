@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to AfriCode</title>
+
+    <!-- Theme -->
+    <link rel="stylesheet" href="/node_modules/africode/styles/africanity.css">
+    <link rel="stylesheet" href="/node_modules/africode/styles/typography.css">
+    <link rel="stylesheet" href="/styles/main.css">
+
+    <!-- SDK & Components -->
+    <script type="module">
+        import 'africode/components';
+        import { store } from 'africode';
+
+        console.log('AfriCode State Engine:', store);
+    </script>
+</head>
+
+<body>
+    <af-navbar logo="Starter App" theme="dark"></af-navbar>
+
+    <main style="max-width: 1200px; margin: 0 auto; padding: 40px;">
+        <af-hero title="Umoja" subtitle="You are running on the AfriCode Framework." pattern="kente">
+        </af-hero>
+
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 40px;">
+            <af-card title="Getting Started">
+                <p>Edit <code>pages/index.html</code> to change this page.</p>
+                <af-button variant="primary">Read Docs</af-button>
+            </af-card>
+
+            <af-kanga-card proverb="Haba na haba hujaza kibaba.">
+                <h3>Steady Progress</h3>
+                <p>Little by little fills the measure.</p>
+            </af-kanga-card>
+        </div>
+    </main>
+</body>
+
+</html>

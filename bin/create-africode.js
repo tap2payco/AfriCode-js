@@ -49,41 +49,27 @@ try {
   // 1. Create Project Root
   await mkdir(projectDir);
 
-  // 2. Recursive Copy of Core Framework Directories
-  const dirsToCopy = ['core', 'styles', 'components', 'pages'];
+  // 2. Copy Template Files
+  // We copy from templates/starter by default
+  const templateDir = path.join(FRAMEWORK_ROOT, 'templates', 'starter');
 
-  for (const dir of dirsToCopy) {
-    const src = path.join(FRAMEWORK_ROOT, dir);
-    const dest = path.join(projectDir, dir);
-
-    // Check if source exists (during dev it might be patchy)
-    if (existsSync(src)) {
-      await cp(src, dest, { recursive: true });
-      // console.log(`${colors.green}✓ Copied ${dir}${colors.reset}`);
-    } else {
-      console.warn(`${colors.gold}⚠ Warning: Could not find source directory ${dir}${colors.reset}`);
-      await mkdir(dest, { recursive: true }); // Ensure empty dir exists at least
-    }
+  if (!existsSync(templateDir)) {
+    throw new Error(`Template not found at ${templateDir}`);
   }
 
-  // 3. Create Package.json
-  // We explicitly create a new package.json instead of copying the framework's one
-  // so the user gets a clean slate (no dev dependencies of the framework itself).
-  const packageJson = {
-    name: projectName,
-    version: "0.1.0",
-    type: "module",
-    scripts: {
-      dev: "bun run bin/africode.js dev",
-      build: "bun run bin/africode.js build"
-    },
-    dependencies: {}
-  };
+  // Recursive copy of the template
+  await cp(templateDir, projectDir, { recursive: true });
 
-  await writeFile(
-    path.join(projectDir, 'package.json'),
-    JSON.stringify(packageJson, null, 2)
-  );
+
+  // 3. Package.json is already copied from template
+  // We just need to update the name
+  const pkgPath = path.join(projectDir, 'package.json');
+  const pkgData = await readFile(pkgPath, 'utf8');
+  const pkgJson = JSON.parse(pkgData);
+
+  pkgJson.name = projectName;
+
+  await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
 
   // 4. Create bin directory and copy CLI tool (africode.js)
   // This allows 'bun run bin/africode.js dev' to work in the new project
