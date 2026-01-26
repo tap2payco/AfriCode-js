@@ -1,0 +1,14 @@
+{
+  "name": "test-design-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "africode dev",
+    "build": "africode build",
+    "migrate": "africode migrate"
+  },
+  "dependencies": {
+    "africode": "^1.0.0"
+  }
+}

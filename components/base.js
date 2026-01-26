@@ -20,13 +20,38 @@ export class AfriCodeComponent extends HTMLElement {
     /**
      * Load shared Africanity styles into Shadow DOM
      */
-    async loadStyles() {
-        const response = await fetch('/styles/africanity.css');
-        const css = await response.text();
+    // Static cache for Constructable Stylesheets to prevent fetch waterfall
+    static styleCache = new Map();
 
-        const styleSheet = new CSSStyleSheet();
-        styleSheet.replaceSync(css);
-        this.shadowRoot.adoptedStyleSheets = [styleSheet];
+    /**
+     * Load shared Africanity styles into Shadow DOM
+     * Optimized to fetch only once per session.
+     */
+    async loadStyles() {
+        const styleUrl = '/styles/africanity.css';
+
+        // 1. Check cache first
+        if (AfriCodeComponent.styleCache.has(styleUrl)) {
+            this.shadowRoot.adoptedStyleSheets = [AfriCodeComponent.styleCache.get(styleUrl)];
+            return;
+        }
+
+        // 2. Fetch if not cached (Single Request)
+        try {
+            const response = await fetch(styleUrl);
+            const css = await response.text();
+
+            const styleSheet = new CSSStyleSheet();
+            styleSheet.replaceSync(css);
+
+            // Cache it
+            AfriCodeComponent.styleCache.set(styleUrl, styleSheet);
+
+            // Apply
+            this.shadowRoot.adoptedStyleSheets = [styleSheet];
+        } catch (err) {
+            console.warn('AfriCode: Failed to load core styles', err);
+        }
     }
 
     /**

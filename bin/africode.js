@@ -71,31 +71,43 @@ async function dev() {
             const url = new URL(req.url);
             let path = url.pathname;
 
-            // Routing
-            if (path === '/') path = '/pages/index.html';
-            else if (path === '/docs') path = '/pages/docs.html';
-            else if (path === '/components') path = '/pages/components.html';
-            else if (path === '/patterns') path = '/pages/patterns.html';
-            else if (path === '/cultures') path = '/pages/cultures.html';
-            else if (path === '/animations') path = '/pages/animations.html';
+            // 1. API Route Delegation (Edge Router)
+            if (path.startsWith('/api/')) {
+                const { handleApiRequest } = await import('../core/server/router.js');
+                const apiRes = await handleApiRequest(req);
+                if (apiRes) return apiRes;
+            }
 
-            // Serve static files
-            const filePath = '.' + path;
-            const file = Bun.file(filePath);
+            // 2. Root Redirect
+            if (path === '/') path = '/pages/index.html';
+
+            // 3. Dynamic HTML Routing (Extensionless support)
+            // If /docs is requested, try /pages/docs.html
+            if (!path.includes('.')) {
+                if (await Bun.file(`./pages${path}.html`).exists()) {
+                    path = `/pages${path}.html`;
+                }
+            }
+
+            // 4. Static File Serving
+            // We strip 'node_modules' prefix if the user tries to load from there directly (common in dev)
+            // but for standard structure we assume local paths.
+            const file = Bun.file('.' + path);
 
             if (await file.exists()) {
+                // SSR Hook for HTML
+                if (path.endsWith('.html')) {
+                    const { renderPage } = await import('../core/server/render.js');
+                    return await renderPage('.' + path);
+                }
+
                 const ext = path.split('.').pop();
                 const types = {
-                    html: 'text/html',
-                    css: 'text/css',
-                    js: 'application/javascript',
-                    json: 'application/json',
-                    svg: 'image/svg+xml',
-                    png: 'image/png',
-                    jpg: 'image/jpeg'
+                    html: 'text/html', css: 'text/css', js: 'application/javascript',
+                    json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg'
                 };
                 return new Response(file, {
-                    headers: { 'Content-Type': types[ext] || 'text/plain' }
+                    headers: { 'Content-Type': types[ext] || 'application/octet-stream' }
                 });
             }
 
@@ -109,27 +121,47 @@ async function dev() {
 
 async function build() {
     logo();
-    console.log(`${colors.green}▶ Building for production...${colors.reset}\n`);
+    console.log(`${colors.green}▶ Building for production (Optimized)...${colors.reset}\n`);
 
-    const { mkdir, cp } = await import('fs/promises');
+    const { rm, cp, mkdir } = await import('fs/promises');
     const distDir = './dist';
 
     try {
-        await mkdir(distDir, { recursive: true });
-        await mkdir(`${distDir}/core`, { recursive: true });
-        await mkdir(`${distDir}/styles`, { recursive: true });
-        await mkdir(`${distDir}/components`, { recursive: true });
+        // Clean
+        await rm(distDir, { recursive: true, force: true });
+        await mkdir(distDir);
 
-        // Copy core files
-        await cp('./core', `${distDir}/core`, { recursive: true });
+        // 1. Bundle Core SDK & Components
+        console.log('  Bundling JavaScript...');
+        const buildResult = await Bun.build({
+            entrypoints: ['./core/sdk.js', './components/index.js'],
+            outdir: './dist/assets',
+            minify: true,
+            splitting: true,
+            target: 'browser'
+        });
+
+        if (!buildResult.success) {
+            throw new Error(buildResult.logs.join('\n'));
+        }
+
+        // 2. Copy Static Assets (Styles, Pages, Images)
+        console.log('  Copying Assets...');
         await cp('./styles', `${distDir}/styles`, { recursive: true });
-        await cp('./components', `${distDir}/components`, { recursive: true });
-        await cp('./pages', `${distDir}/pages`, { recursive: true });
+        await cp('./pages', `${distDir}`, { recursive: true }); // Move pages to root of dist
+
+        // 3. Create Server Entry (for Node/Bun adapters)
+        const serverBuild = await Bun.build({
+            entrypoints: ['./server.js'],
+            outdir: './dist',
+            target: 'bun'
+        });
 
         console.log(`${colors.green}✓ Build complete!${colors.reset}`);
-        console.log(`  Output: ${colors.blue}./dist${colors.reset}\n`);
+        console.log(`  Output: ${colors.blue}./dist${colors.reset} (Ready to deploy)\n`);
+
     } catch (err) {
-        console.error(`${colors.red}✗ Build failed:${colors.reset}`, err.message);
+        console.error(`${colors.red}✗ Build failed:${colors.reset}`, err.message || err);
     }
 }
 
