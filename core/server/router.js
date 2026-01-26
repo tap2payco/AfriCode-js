@@ -2,7 +2,7 @@
  * AfriCode Server-Side Router
  * 
  * Handles dynamic API routing by mapping URLs to the file system.
- * Supports: GET, POST, PUT, DELETE
+ * Edge-Ready: Uses strictly standard Request/Response objects.
  */
 
 const fs = require('fs');
@@ -13,14 +13,14 @@ const routeCache = new Map();
 
 /**
  * Discovers API routes in the /pages/api directory
+ * Note: In a pure Edge environment (Cloudflare), this would be replaced
+ * by a build-time manifest injection.
  */
 async function loadRoutes() {
     const apiDir = path.join(process.cwd(), 'pages', 'api');
 
     if (!fs.existsSync(apiDir)) return;
 
-    // Recursive scanner could go here, for now flat structure + 1 level depth
-    // TODO: Make recursive for robust nested routing
     const files = fs.readdirSync(apiDir);
 
     for (const file of files) {
@@ -34,50 +34,70 @@ async function loadRoutes() {
 }
 
 /**
+ * HTTP Method Handler
+ * @param {object} module - The imported API module
+ * @param {Request} req - The incoming request
+ * @returns {Promise<Response>}
+ */
+async function executeHandler(module, req) {
+    const method = req.method.toUpperCase();
+
+    if (module[method]) {
+        return await module[method](req);
+    } else if (module.default) {
+        return await module.default(req);
+    }
+
+    return new Response('Method Not Allowed', { status: 405 });
+}
+
+/**
  * Router Handler
  * @param {Request} req
- * @returns {Response}
+ * @returns {Promise<Response|null>}
  */
 export async function handleApiRequest(req) {
     const url = new URL(req.url);
     const pathname = url.pathname;
 
-    // Load routes lazily or on startup (we do lazy here for dev speed, move to startup for prod)
+    // Load routes lazily
     if (routeCache.size === 0) {
         await loadRoutes();
     }
 
-    // Exact match
+    // 1. Exact Match
     let modulePath = routeCache.get(pathname);
 
-    // Dynamic routes (basic implementation: /api/users/[id].js -> future work)
+    // 2. Dynamic Match (Basic implementation)
+    // If no exact match, look for dynamic routes [id].js? 
+    if (!modulePath) {
+        for (const [route, path] of routeCache.entries()) {
+            if (route.includes('[') && matchDynamicRoute(route, pathname)) {
+                modulePath = path;
+                // We would inject params into request here
+                break;
+            }
+        }
+    }
 
     if (modulePath) {
         try {
-            // Import the module fresh every time in dev to allow hot reload logic
-            // In production, we would want to cache the module import
+            // Import the module
             const module = await import(modulePath);
-
-            // Check for method handler (e.g., export function GET(req) {})
-            const method = req.method.toUpperCase();
-
-            if (module[method]) {
-                return await module[method](req);
-            } else if (module.default) {
-                // Fallback to default export handling everything
-                return await module.default(req);
-            } else {
-                return new Response('Method Not Allowed', { status: 405 });
-            }
-
+            return await executeHandler(module, req);
         } catch (err) {
-            console.error(`API Error at ${pathname}:`, err);
-            return new Response(JSON.stringify({ error: 'Internal Server Error' }), {
+            console.error(`Status 500 at ${pathname}:`, err);
+            return new Response(JSON.stringify({ error: err.message }), {
                 status: 500,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
     }
 
-    return null; // Not an API route
+    return null; // Not captured -> 404 handled by server.js
+}
+
+function matchDynamicRoute(routePattern, actualPath) {
+    // Placeholder logic for future expansion
+    return false;
 }
