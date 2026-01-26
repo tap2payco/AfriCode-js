@@ -5,7 +5,7 @@
  * "The primary requirement... is the optimization of the rendering pipeline." - Blueprint
  */
 
-import { Bun } from "bun";
+import { file } from "bun";
 
 // Registry of component definitions for SSR
 // In a real framework, this would parse the component class
@@ -35,8 +35,8 @@ const componentRegistry = {
 };
 
 export async function renderPage(filePath) {
-    const file = Bun.file(filePath);
-    let html = await file.text();
+    const fileRef = file(filePath);
+    let html = await fileRef.text();
 
     // 1. SSR: Inject Declarative Shadow DOM
     // Matches <af-tag ...></af-tag>

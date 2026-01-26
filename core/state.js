@@ -35,46 +35,46 @@ export function createReactiveState(initialState) {
   const handler = {
     get(target, property, receiver) {
       const value = Reflect.get(target, property, receiver);
-      
+
       // Recursively wrap nested objects
       if (value !== null && typeof value === 'object') {
         return createReactiveState(value);
       }
-      
+
       return value;
     },
 
     set(target, property, value, receiver) {
       const oldValue = Reflect.get(target, property, receiver);
-      
+
       // Only notify if value actually changed
       if (oldValue !== value) {
         const result = Reflect.set(target, property, value, receiver);
-        
+
         if (result) {
           notifySubscribers();
         }
-        
+
         return result;
       }
-      
+
       return true;
     },
 
     deleteProperty(target, property) {
       const result = Reflect.deleteProperty(target, property);
-      
+
       if (result) {
         notifySubscribers();
       }
-      
+
       return result;
     }
   };
 
   const proxy = new Proxy(initialState, handler);
   proxyCache.set(initialState, proxy);
-  
+
   return proxy;
 }
 
@@ -90,7 +90,7 @@ export function createReactiveState(initialState) {
  */
 export function subscribe(callback) {
   subscribers.add(callback);
-  
+
   // Return unsubscribe function
   return () => {
     subscribers.delete(callback);
@@ -156,7 +156,7 @@ export function computed(computeFn) {
 export function batch(updateFn) {
   const originalSubscribers = new Set(subscribers);
   subscribers.clear();
-  
+
   try {
     updateFn();
   } finally {
@@ -165,10 +165,66 @@ export function batch(updateFn) {
   }
 }
 
+/**
+ * Create a simple signal (getter/setter pair)
+ * 
+ * @param {*} initialValue - The initial value
+ * @returns {[Function, Function]} [getter, setter]
+ * 
+ * @example
+ * const [count, setCount] = createSignal(0);
+ * console.log(count()); // 0
+ * setCount(5);
+ * console.log(count()); // 5
+ */
+export function createSignal(initialValue) {
+  let value = initialValue;
+  const signalSubscribers = new Set();
+
+  const getter = () => {
+    return value;
+  };
+
+  const setter = (newValue) => {
+    if (value !== newValue) {
+      value = typeof newValue === 'function' ? newValue(value) : newValue;
+      signalSubscribers.forEach(fn => fn());
+      notifySubscribers();
+    }
+  };
+
+  // Allow effects to subscribe to this signal
+  getter.subscribe = (fn) => {
+    signalSubscribers.add(fn);
+    return () => signalSubscribers.delete(fn);
+  };
+
+  return [getter, setter];
+}
+
+/**
+ * Create an effect that runs when reactive dependencies change
+ * 
+ * @param {Function} effectFn - The effect function to run
+ * @returns {Function} Cleanup function
+ * 
+ * @example
+ * const [count, setCount] = createSignal(0);
+ * createEffect(() => console.log('Count is:', count()));
+ */
+export function createEffect(effectFn) {
+  // Run immediately
+  effectFn();
+  // Subscribe to future changes
+  return subscribe(effectFn);
+}
+
 // Default export for convenience
 export default {
   createReactiveState,
   subscribe,
   computed,
-  batch
+  batch,
+  createSignal,
+  createEffect
 };
