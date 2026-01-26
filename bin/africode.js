@@ -123,9 +123,21 @@ async function dev() {
                     // Dynamic Import with Cache Busting (for Hot Reloading in Dev)
                     const pageModule = await import(`${process.cwd()}/pages/${pageName}.js?t=${Date.now()}`);
 
+                    // execute loader if present
+                    let loaderData = {};
+                    if (typeof pageModule.loader === 'function') {
+                        try {
+                            loaderData = await pageModule.loader({ request: req, params: {} });
+                        } catch (loadErr) {
+                            console.error(`Loader failed for ${pageName}:`, loadErr);
+                            return new Response(`Loader Error: ${loadErr.message}`, { status: 500 });
+                        }
+                    }
+
                     // Render Default Export
                     if (typeof pageModule.default === 'function') {
-                        const htmlContent = pageModule.default();
+                        // Pass loader data to the component
+                        const htmlContent = pageModule.default({ data: loaderData });
                         return new Response(htmlContent, {
                             headers: { 'Content-Type': 'text/html' }
                         });
