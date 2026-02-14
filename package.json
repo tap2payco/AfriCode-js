@@ -1,6 +1,6 @@
 {
   "name": "africode",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "African-centric full-stack framework using Bun runtime and Vanilla JavaScript",
   "module": "core/sdk.js",
   "main": "core/sdk.js",
