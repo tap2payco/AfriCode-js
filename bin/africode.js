@@ -80,13 +80,13 @@ ${colors.bold}Commands:${colors.reset}
   ${colors.green}dev${colors.reset}       Start development server
   ${colors.green}build${colors.reset}     Create production build
   ${colors.green}add${colors.reset}       Add a component (e.g., africode add sidebar)
-  ${colors.green}new${colors.reset}       Create a new project
+  ${colors.green}new${colors.reset}       Create a new project (options: --template 3d)
   ${colors.green}migrate${colors.reset}   Run database migrations
   ${colors.green}help${colors.reset}      Show this help message
 
 ${colors.bold}Examples:${colors.reset}
   africode dev
-  africode build
+  africode new my-app --template 3d
   africode add toast
 
 ${colors.gold}Powered by the rhythm of the continent.${colors.reset}

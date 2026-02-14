@@ -1,0 +1,15 @@
+{
+    "name": "africode-starter",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "africode dev",
+        "build": "africode build",
+        "migrate": "africode migrate"
+    },
+    "dependencies": {
+        "africode": "^2.4.0",
+        "three": "^0.160.0"
+    }
+}

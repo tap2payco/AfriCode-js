@@ -33,6 +33,26 @@
    /* Deep Mute */
 
    /* =========================================
+     CULTURAL PALETTES (Design Tokens)
+     ========================================= */
+   /* Maasai (Kenya/Tanzania) */
+   --maasai-red: #E31C23;
+   --maasai-blue: #00A3DD;
+
+   /* Kente (Ghana) */
+   --kente-gold: #FFD700;
+   --kente-green: #00966C;
+
+   /* Tuareg (Sahara) */
+   --tuareg-indigo: #2D3D6B;
+   --tuareg-sky: #6B8CC7;
+   --sahara-sand: #F4A460;
+
+   /* Ndebele (South Africa) */
+   --ndebele-pink: #FF69B4;
+   --ndebele-turquoise: #40E0D0;
+
+   /* =========================================
      FRACTAL SPACING (FIBONACCI)
      1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89...
      ========================================= */

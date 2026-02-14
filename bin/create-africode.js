@@ -50,12 +50,24 @@ ${colors.gold}╔═════════════════════
     await mkdir(projectDir);
 
     // 2. Copy Template Files
-    // We copy from templates/starter by default
-    const templateDir = path.join(FRAMEWORK_ROOT, 'templates', 'starter');
+    // Support --template arg
+    // node bin/create-africode.js my-app --template 3d
+    const args = process.argv;
+    const templateIdx = args.indexOf('--template');
+    const templateName = templateIdx > -1 ? args[templateIdx + 1] : 'starter';
+
+    // Validate template
+    const validTemplates = ['starter', 'starter-3d', '3d'];
+    // Map '3d' alias to 'starter-3d'
+    const actualTemplate = templateName === '3d' ? 'starter-3d' : (templateName || 'starter');
+
+    const templateDir = path.join(FRAMEWORK_ROOT, 'templates', actualTemplate);
 
     if (!existsSync(templateDir)) {
-      throw new Error(`Template not found at ${templateDir}`);
+      throw new Error(`Template "${actualTemplate}" not found. Available: starter, 3d`);
     }
+
+    console.log(`${colors.blue}ℹ Using template: ${actualTemplate}${colors.reset}`);
 
     // Recursive copy of the template
     await cp(templateDir, projectDir, { recursive: true });

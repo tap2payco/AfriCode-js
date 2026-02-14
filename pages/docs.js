@@ -1,164 +1,82 @@
 import { html, Layout } from 'africode';
 
 /**
- * Refined Documentation Page
- * Enhanced visual design with glassmorphism and modern typography.
+ * Documentation Hub
+ * Route: /docs
  */
 export default function DocsPage() {
     return Layout({
-        title: "Documentation - AfriCode",
-        meta: html`<link rel="preconnect" href="https://fonts.googleapis.com">
-                   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">`,
+        title: "AfriCode Documentation",
         children: html`
-            <style>
-                /* Enhanced Design System */
-                body { font-family: 'Inter', system-ui, sans-serif; background: #0a0a0f; color: #e2e8f0; margin: 0; }
-                
-                /* Glassmorphism Sidebar */
-                .sidebar {
-                    width: 280px; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(16px);
-                    border-right: 1px solid rgba(255,255,255,0.05); padding: 30px 24px;
-                    position: fixed; bottom: 0; top: 70px; overflow-y: auto;
-                }
-                .sidebar h3 { 
-                    color: #fcd116; font-size: 0.7rem; text-transform: uppercase; 
-                    letter-spacing: 0.15em; margin-bottom: 16px; font-weight: 700;
-                }
-                .sidebar a { 
-                    display: block; color: #94a3b8; text-decoration: none; padding: 10px 16px;
-                    border-radius: 8px; margin-bottom: 4px; font-size: 0.9rem; transition: all 0.2s ease;
-                }
-                .sidebar a:hover { background: rgba(255,255,255,0.05); color: #fff; }
-                .sidebar .divider { height: 1px; background: rgba(255,255,255,0.05); margin: 24px 0; }
-
-                /* Main Content */
-                .content {
-                    margin-left: 280px; padding: 60px 80px; max-width: 900px;
-                }
-                .content h1 { 
-                    font-size: 3rem; font-weight: 800; letter-spacing: -0.03em;
-                    background: linear-gradient(to right, #fff, #94a3b8);
-                    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-                    margin-bottom: 16px;
-                }
-                .content p.lead { font-size: 1.2rem; color: #94a3b8; line-height: 1.7; margin-bottom: 40px; }
-
-                /* Code Blocks */
-                .code-block {
-                    background: linear-gradient(145deg, #1e293b, #0f172a);
-                    padding: 24px 28px; border-radius: 12px; font-family: 'Fira Code', monospace;
-                    border: 1px solid rgba(255,255,255,0.05); margin: 24px 0;
-                    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-                }
-                .code-block .prompt { color: #1eb53a; }
-                .code-block .cmd { color: #e2e8f0; }
-
-                /* Section Styling */
-                section { margin-bottom: 80px; }
-                section h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 16px; color: #fff; }
-                section p { color: #94a3b8; line-height: 1.7; }
-
-                /* File Tree */
-                .file-tree { 
-                    background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; 
-                    padding: 24px; font-family: 'Fira Code', monospace; font-size: 0.85rem;
-                }
-                .file-tree .folder { color: #fcd116; }
-                .file-tree .file { color: #94a3b8; }
-                .file-tree .comment { color: #475569; }
-            </style>
-
-            <af-navbar logo="AfriCode" theme="dark">
-                <a href="/">Home</a>
-                <a href="/docs" class="active">Docs</a>
-                <a href="/components">Components</a>
-            </af-navbar>
-
-            <div style="display: flex; min-height: 100vh; padding-top: 70px;">
+            <af-navbar logo="AfriCode Docs" theme="dark"></af-navbar>
+            
+            <div style="display: flex; min-height: 100vh; padding-top: 80px;">
                 <!-- Sidebar -->
-                <aside class="sidebar">
-                    <h3>Getting Started</h3>
-                    <a href="#install">Installation</a>
-                    <a href="#structure">Project Structure</a>
-                    <a href="#first-page">Your First Page</a>
-                    
-                    <div class="divider"></div>
-                    
-                    <h3>Core Concepts</h3>
-                    <a href="#js-first">JS-First Architecture</a>
-                    <a href="#routing">File-Based Routing</a>
-                    <a href="#components">Web Components</a>
-                    
-                    <div class="divider"></div>
-                    
-                    <h3>API Reference</h3>
-                    <a href="#html-tag">html\`\` Tag</a>
-                    <a href="#layout">Layout Component</a>
+                <aside style="width: 250px; position: fixed; height: calc(100vh - 80px); overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.1); padding: 20px;">
+                    <nav style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="font-weight: bold; color: var(--kente-gold); margin-bottom: 10px; margin-top: 20px;">GETTING STARTED</div>
+                        <a href="#intro" class="doc-link">Introduction</a>
+                        <a href="#install" class="doc-link">Installation</a>
+                        <a href="#structure" class="doc-link">Project Structure</a>
+                        
+                        <div style="font-weight: bold; color: var(--kente-gold); margin-bottom: 10px; margin-top: 20px;">CORE CONCEPTS</div>
+                        <a href="#islands" class="doc-link">Islands Architecture</a>
+                        <a href="#africanity" class="doc-link">Africanity Design</a>
+                        <a href="#3d" class="doc-link">3D Integration</a>
+
+                        <div style="font-weight: bold; color: var(--kente-gold); margin-bottom: 10px; margin-top: 20px;">COMPONENTS</div>
+                        <a href="#buttons" class="doc-link">Buttons</a>
+                        <a href="#cards" class="doc-link">Cards</a>
+                    </nav>
                 </aside>
 
-                <!-- Content -->
-                <main class="content">
-                    <h1>Getting Started</h1>
-                    <p class="lead">
-                        Build the next generation of African web experiences with a framework 
-                        designed for speed, sovereignty, and cultural expression.
-                    </p>
+                <!-- Main Content -->
+                <main style="margin-left: 250px; padding: 40px; max-width: 800px;">
+                    <section id="intro">
+                        <h1>Introduction</h1>
+                        <p class="lead">AfriCode is a full-stack framework designed to amplify African digital expression through performance and pattern.</p>
+                        <af-alert variant="info">
+                            <strong>New in v2.4.0:</strong> Islands Architecture and 3D Starter Templates!
+                        </af-alert>
+                    </section>
+
+                    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 40px 0;">
 
                     <section id="install">
                         <h2>Installation</h2>
-                        <p>Create a new project in seconds using the AfriCode CLI:</p>
+                        <p>Create a new project instantly using Bun:</p>
+                        <pre style="background: #1e1e24; padding: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); color: #a9b1d6;"><code>bunx create-africode my-app</code></pre>
                         
-                        <div class="code-block">
-                            <span class="prompt">$</span> <span class="cmd">bun x africode new my-app</span>
-                        </div>
-                        
-                        <p>Then start the development server:</p>
-                        
-                        <div class="code-block">
-                            <span class="prompt">$</span> <span class="cmd">cd my-app && bun run dev</span>
-                        </div>
+                        <h3>3D Starter</h3>
+                        <p>To start with Three.js pre-configured:</p>
+                        <pre style="background: #1e1e24; padding: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); color: #a9b1d6;"><code>bunx create-africode my-app --template 3d</code></pre>
                     </section>
 
-                    <section id="structure">
-                        <h2>Project Structure</h2>
-                        <p>AfriCode uses a file-based routing system. Create a file in <code>pages/</code> and it becomes a route.</p>
-
-                        <div class="file-tree">
-<pre>
-<span class="folder">my-app/</span>
-├── package.json
-├── <span class="folder">pages/</span>
-│   ├── index.js      <span class="comment">// → /</span>
-│   ├── about.js      <span class="comment">// → /about</span>
-│   └── <span class="folder">api/</span>
-│       └── users.js  <span class="comment">// → /api/users</span>
-├── <span class="folder">public/</span>
-└── <span class="folder">styles/</span>
-</pre>
-                        </div>
-                    </section>
-
-                    <section id="first-page">
-                        <h2>Your First Page</h2>
-                        <p>Every page exports a default function that returns HTML:</p>
-
-                        <div class="code-block">
-<pre style="margin: 0; color: #e2e8f0;">
-<span style="color: #c084fc;">import</span> { html, Layout } <span style="color: #c084fc;">from</span> <span style="color: #22d3ee;">'africode'</span>;
-
-<span style="color: #c084fc;">export default function</span> <span style="color: #fcd116;">HomePage</span>() {
-    <span style="color: #c084fc;">return</span> Layout({
-        title: <span style="color: #22d3ee;">"My App"</span>,
-        children: html\`
-            <span style="color: #94a3b8;">&lt;h1&gt;</span>Hello Africa<span style="color: #94a3b8;">&lt;/h1&gt;</span>
-        \`
-    });
-}
-</pre>
+                    <section id="africanity" style="margin-top: 60px;">
+                        <h2>The "Culture-as-Code" Strategy</h2>
+                        <p>We don't just use hex codes; we use history. Utilize our new design tokens:</p>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; margin-top: 20px;">
+                            <div class="color-swatch" style="--bg: var(--maasai-red)">Maasai Red</div>
+                            <div class="color-swatch" style="--bg: var(--maasai-blue)">Maasai Blue</div>
+                            <div class="color-swatch" style="--bg: var(--kente-gold); color: black;">Kente Gold</div>
+                            <div class="color-swatch" style="--bg: var(--kente-green)">Kente Green</div>
+                            <div class="color-swatch" style="--bg: var(--tuareg-indigo)">Tuareg Indigo</div>
                         </div>
                     </section>
                 </main>
             </div>
+
+            <style>
+                .doc-link { color: var(--text-muted); text-decoration: none; padding: 5px 0; transition: color 0.2s; }
+                .doc-link:hover { color: var(--text-primary); }
+                h1 { font-size: 3rem; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+                h2 { margin-top: 40px; color: var(--text-primary); }
+                .lead { font-size: 1.25rem; color: var(--text-secondary); line-height: 1.6; }
+                .color-swatch { 
+                    background: var(--bg); height: 100px; border-radius: 12px; 
+                    display: flex; align-items: flex-end; padding: 10px; font-weight: bold; font-size: 0.8rem;
+                }
+            </style>
         `
     });
 }

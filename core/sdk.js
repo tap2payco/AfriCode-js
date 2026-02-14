@@ -29,7 +29,7 @@ export {
     actions,
     patterns,
     motion,
-    components,
+    componentMap,
     html,
     Layout,
     init
@@ -42,7 +42,7 @@ export default {
     actions,
     patterns,
     motion,
-    components,
+    componentMap,
     html,
     Layout,
     init
