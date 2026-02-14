@@ -34,7 +34,9 @@ const componentRegistry = {
     `
 };
 
+// Bun-specific imports moved inside functions to allow browser-side evaluation without crashes
 export async function renderPage(filePath) {
+    const { file } = await import("bun");
     const fileRef = file(filePath);
     let html = await fileRef.text();
 

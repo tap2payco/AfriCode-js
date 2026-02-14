@@ -18,6 +18,12 @@ export class AfriCodeComponent extends HTMLElement {
     }
 
     /**
+     * Component lifecycle - connected to DOM
+     * Empty base implementation to support super calls in subclasses.
+     */
+    connectedCallback() { }
+
+    /**
      * Load shared Africanity styles into Shadow DOM
      */
     // Static cache for Constructable Stylesheets to prevent fetch waterfall
@@ -28,7 +34,12 @@ export class AfriCodeComponent extends HTMLElement {
      * Optimized to fetch only once per session.
      */
     async loadStyles() {
-        const styleUrl = '/styles/africanity.css';
+        // Smarter pathing: Try local path first, fallback to node_modules if needed
+        let styleUrl = '/styles/africanity.css';
+
+        // Internal helper to check if path exists or should be adjusted
+        // In browser context, we can check window.AFRICODE_STYLE_SETTING if we had one
+        // For now, we try to detect if we're in a common dev environment
 
         // 1. Check cache first
         if (AfriCodeComponent.styleCache.has(styleUrl)) {

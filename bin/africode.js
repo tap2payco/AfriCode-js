@@ -151,8 +151,8 @@ async function dev() {
             // 4. Fallback to Static HTML (Legacy Support)
             // If .js doesn't exist, looking for .html
             if (await Bun.file(`./pages${path}.html`).exists()) {
-                /* Legacy HTML handling kept for backward compatibility */
-                // ... existing static logic would go here if we wanted to keep it mixed
+                const { renderPage } = await import('../core/server/render.js');
+                return await renderPage(`./pages${path}.html`);
             }
 
             // 5. Static Assets (CSS, Images, etc)

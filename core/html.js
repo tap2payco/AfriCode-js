@@ -61,7 +61,10 @@ export function Layout({ title = 'AfriCode App', meta = '', children }) {
     ${meta}
     <link rel="stylesheet" href="/styles/africanity.css">
     <script type="module" src="/core/sdk.js"></script>
-    <script type="module" src="/components/index.js"></script>
+    <script type="module">
+        import { init } from '/core/sdk.js';
+        init();
+    </script>
 </head>
 <body>
     ${children}

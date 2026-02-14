@@ -7,14 +7,15 @@ import { createReactiveState, subscribe, createSignal, createEffect } from './st
 import { store, actions } from './store.js';
 import * as patterns from './patterns.js';
 import * as motion from './motion.js';
-import * as components from '../components/index.js';
+import { componentMap } from '../components/index.js';
+import { hydrate } from './hydration.js';
 import { html, Layout } from './html.js';
 
 // Utility to initialize the full framework
 function init() {
     if (typeof window !== 'undefined') {
-        console.log('🌍 AfriCode SDK Initialized');
-        // Components are auto-registered upon import
+        console.log('🌍 AfriCode SDK Initialized (Islands Mode)');
+        hydrate(componentMap);
     }
 }
 
