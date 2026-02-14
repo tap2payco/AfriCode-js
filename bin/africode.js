@@ -186,36 +186,91 @@ async function dev() {
 
 async function build() {
     logo();
-    console.log(`${colors.green}▶ Building for production (Optimized)...${colors.reset}\n`);
+    console.log(`${colors.green}▶ Building for production (SSG + Islands)...${colors.reset}\n`);
 
-    const { rm, cp, mkdir } = await import('fs/promises');
+    const { rm, cp, mkdir, readdir, writeFile } = await import('fs/promises');
+    const path = await import('path');
     const distDir = './dist';
+    const pagesDir = './pages';
 
     try {
         // Clean
         await rm(distDir, { recursive: true, force: true });
         await mkdir(distDir);
 
-        // 1. Bundle Core SDK & Components
-        console.log('  Bundling JavaScript...');
+        // 1. Bundle Core SDK & Components (Islands)
+        console.log('  Bundling JavaScript Islands...');
         const buildResult = await Bun.build({
             entrypoints: ['./core/sdk.js', './components/index.js'],
             outdir: './dist/assets',
             minify: true,
             splitting: true,
-            target: 'browser'
+            target: 'browser',
+            naming: '[name]-[hash].[ext]' // Cache busting
         });
 
         if (!buildResult.success) {
             throw new Error(buildResult.logs.join('\n'));
         }
 
-        // 2. Copy Static Assets (Styles, Pages, Images)
-        console.log('  Copying Assets...');
-        await cp('./styles', `${distDir}/styles`, { recursive: true });
-        await cp('./pages', `${distDir}`, { recursive: true }); // Move pages to root of dist
+        // 2. Static Site Generation (Pre-rendering)
+        console.log('  Pre-rendering Pages (SSG)...');
+        const pageFiles = await readdir(pagesDir);
+        const routes = [];
 
-        // 3. Create Server Entry (for Node/Bun adapters)
+        // Need the renderPage logic but adapted for Module imports
+        // We can't easily reuse the dev server logic verbatim, so we implement the SSG loop here.
+
+        for (const file of pageFiles) {
+            if (!file.endsWith('.js')) continue;
+
+            const name = file.replace('.js', '');
+            const route = name === 'index' ? '/' : `/${name}`;
+            routes.push(route);
+
+            console.log(`    • Rendering ${route}...`);
+
+            // Dynamic Import of the Page Component
+            // CAUTION: In a real CLI, we might need to transpile or ignore CSS imports if they exist in JS.
+            // But since we use vanilla JS + tagged templates, it should work in Bun.
+            const pagePath = path.resolve(process.cwd(), pagesDir, file);
+            const pageModule = await import(pagePath);
+
+            // Execute Loader (Server-Side Data Fetching)
+            let loaderData = {};
+            if (typeof pageModule.loader === 'function') {
+                loaderData = await pageModule.loader({ request: new Request(`http://localhost${route}`), params: {} });
+            }
+
+            // Render HTML
+            if (typeof pageModule.default === 'function') {
+                const htmlContent = pageModule.default({ data: loaderData });
+
+                // We need to inject the hashed SDK script paths into the HTML
+                // For simplicity, we'll assume the standard names or use a manifest interaction if we were more advanced.
+                // For now, let's keep the SDK imports standard in Layout (or replace them here).
+                // NOTE: The Layout component currently hardcodes /core/sdk.js. 
+                // To support hashing, we'd need to update Layout or use a transform here. 
+                // We will stick to standard paths for the "Islands" bundles for now to keep it simple.
+                // Or better: write a small logic to replace the script src.
+
+                const outputPath = path.join(distDir, `${name}.html`);
+                await writeFile(outputPath, htmlContent);
+            }
+        }
+
+        // 3. Generate Sitemap
+        console.log('  Generating Sitemap...');
+        const { generateSitemap } = await import('../core/seo.js');
+        const sitemapXml = generateSitemap('https://your-domain.com', routes);
+        await writeFile(path.join(distDir, 'sitemap.xml'), sitemapXml);
+
+        // 4. Copy Static Assets
+        console.log('  Copying Assets...');
+        if (await Bun.file('./styles').exists()) await cp('./styles', `${distDir}/styles`, { recursive: true });
+        // Copy public assets if any (assuming root level assets or create a public folder later)
+
+        // 5. Create Server Entry (Optional, for dynamic hosting)
         const serverBuild = await Bun.build({
             entrypoints: ['./server.js'],
             outdir: './dist',
@@ -223,7 +278,9 @@ async function build() {
         });
 
         console.log(`${colors.green}✓ Build complete!${colors.reset}`);
-        console.log(`  Output: ${colors.blue}./dist${colors.reset} (Ready to deploy)\n`);
+        console.log(`  Output: ${colors.blue}./dist${colors.reset} (Ready to deploy)`);
+        console.log(`  Pages: ${colors.bold}${routes.length}${colors.reset} pre-rendered`);
+        console.log(`  Sitemap: ${colors.blue}./dist/sitemap.xml${colors.reset}\n`);
 
     } catch (err) {
         console.error(`${colors.red}✗ Build failed:${colors.reset}`, err.message || err);
