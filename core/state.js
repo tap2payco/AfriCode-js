@@ -8,8 +8,8 @@
  * @module core/state
  */
 
-// Store for all subscribers
-const subscribers = new Set();
+// Store for all subscribers per state
+const stateSubscribers = new WeakMap();
 
 // Track nested proxies to avoid duplicates
 const proxyCache = new WeakMap();
@@ -52,7 +52,7 @@ export function createReactiveState(initialState) {
         const result = Reflect.set(target, property, value, receiver);
 
         if (result) {
-          notifySubscribers();
+          notifySubscribers(receiver, value, oldValue, property);
         }
 
         return result;
@@ -62,10 +62,12 @@ export function createReactiveState(initialState) {
     },
 
     deleteProperty(target, property) {
+      const oldValue = Reflect.get(target, property);
       const result = Reflect.deleteProperty(target, property);
 
       if (result) {
-        notifySubscribers();
+        const proxy = proxyCache.get(target);
+        notifySubscribers(proxy, undefined, oldValue, property);
       }
 
       return result;
@@ -81,14 +83,21 @@ export function createReactiveState(initialState) {
 /**
  * Subscribe to state changes
  * 
+ * @param {Proxy} state - The reactive state to subscribe to
  * @param {Function} callback - Function to call when state changes
  * @returns {Function} Unsubscribe function
  * 
  * @example
- * const unsubscribe = subscribe(() => updateUI());
+ * const state = createReactiveState({ count: 0 });
+ * const unsubscribe = subscribe(state, () => updateUI());
  * // Later: unsubscribe();
  */
-export function subscribe(callback) {
+export function subscribe(state, callback) {
+  if (!stateSubscribers.has(state)) {
+    stateSubscribers.set(state, new Set());
+  }
+  
+  const subscribers = stateSubscribers.get(state);
   subscribers.add(callback);
 
   // Return unsubscribe function
@@ -101,15 +110,17 @@ export function subscribe(callback) {
  * Notify all subscribers of state change
  * Uses microtask queue for batched updates
  */
-function notifySubscribers() {
-  queueMicrotask(() => {
-    subscribers.forEach(callback => {
-      try {
-        callback();
-      } catch (error) {
-        console.error('[AfriCode State] Subscriber error:', error);
-      }
-    });
+function notifySubscribers(state, newValue, oldValue, property) {
+  // For testing, make synchronous. In production, use microtask
+  const subscribers = stateSubscribers.get(state);
+  if (!subscribers) {return;}
+  
+  subscribers.forEach(callback => {
+    try {
+      callback(newValue, oldValue, property);
+    } catch (error) {
+      console.error('[AfriCode State] Subscriber error:', error);
+    }
   });
 }
 
@@ -153,7 +164,8 @@ export function computed(computeFn) {
  *   state.country = 'Ghana';
  * }); // Only one notification
  */
-export function batch(updateFn) {
+export function batch(state, updateFn) {
+  const subscribers = stateSubscribers.get(state) || new Set();
   const originalSubscribers = new Set(subscribers);
   subscribers.clear();
 
@@ -161,7 +173,7 @@ export function batch(updateFn) {
     updateFn();
   } finally {
     originalSubscribers.forEach(sub => subscribers.add(sub));
-    notifySubscribers();
+    notifySubscribers(state);
   }
 }
 

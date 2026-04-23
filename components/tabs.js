@@ -22,6 +22,52 @@ export class AfriTabs extends AfriCodeComponent {
 
     connectedCallback() {
         this._setupTabs();
+        this.addEventListener('keydown', this._handleKeydown.bind(this));
+    }
+
+    _handleKeydown(e) {
+        const tabSlot = this.querySelector('[slot="tabs"]');
+        const tabItems = tabSlot ? Array.from(tabSlot.children) : [];
+        
+        if (tabItems.length === 0) {return;}
+
+        switch (e.key) {
+            case 'ArrowLeft':
+                e.preventDefault();
+                this._activeTab = this._activeTab > 0 ? this._activeTab - 1 : tabItems.length - 1;
+                this.render();
+                this._setupTabs();
+                this._focusActiveTab();
+                break;
+            case 'ArrowRight':
+                e.preventDefault();
+                this._activeTab = this._activeTab < tabItems.length - 1 ? this._activeTab + 1 : 0;
+                this.render();
+                this._setupTabs();
+                this._focusActiveTab();
+                break;
+            case 'Home':
+                e.preventDefault();
+                this._activeTab = 0;
+                this.render();
+                this._setupTabs();
+                this._focusActiveTab();
+                break;
+            case 'End':
+                e.preventDefault();
+                this._activeTab = tabItems.length - 1;
+                this.render();
+                this._setupTabs();
+                this._focusActiveTab();
+                break;
+        }
+    }
+
+    _focusActiveTab() {
+        const tabs = this.shadowRoot.querySelectorAll('.tab-button');
+        if (tabs[this._activeTab]) {
+            tabs[this._activeTab].focus();
+        }
     }
 
     _setupTabs() {
@@ -128,7 +174,10 @@ export class AfriTabs extends AfriCodeComponent {
           ${tabItems.map((tab, i) => `
             <button class="tab-button ${i === this._activeTab ? 'active' : ''}" 
                     role="tab" 
-                    aria-selected="${i === this._activeTab}">
+                    aria-selected="${i === this._activeTab}"
+                    aria-controls="panel-${i}"
+                    tabindex="${i === this._activeTab ? '0' : '-1'}"
+                    id="tab-${i}">
               ${tab.getAttribute('label') || `Tab ${i + 1}`}
             </button>
           `).join('')}
@@ -136,7 +185,9 @@ export class AfriTabs extends AfriCodeComponent {
         <div class="tab-panels">
           ${tabItems.map((tab, i) => `
             <div class="tab-panel ${i === this._activeTab ? 'active' : ''}" 
-                 role="tabpanel">
+                 role="tabpanel"
+                 id="panel-${i}"
+                 aria-labelledby="tab-${i}">
               ${tab.innerHTML}
             </div>
           `).join('')}

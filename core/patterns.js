@@ -108,6 +108,131 @@ export function generateKangaBorder({
 }
 
 /**
+ * Generate Kanga traditional Swahili cloth pattern (East Africa)
+ */
+export function generateKanga({
+  primaryColor = '#FF6B00',
+  secondaryColor = '#002B5C',
+  backgroundColor = '#FFFFFF',
+  size = 40
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${backgroundColor}"/>
+      <!-- Border pattern -->
+      <rect x="0" y="0" width="${size}" height="${size * 0.1}" fill="${primaryColor}"/>
+      <rect x="0" y="${size * 0.9}" width="${size}" height="${size * 0.1}" fill="${primaryColor}"/>
+      <rect x="0" y="0" width="${size * 0.1}" height="${size}" fill="${primaryColor}"/>
+      <rect x="${size * 0.9}" y="0" width="${size * 0.1}" height="${size}" fill="${primaryColor}"/>
+      <!-- Center motif -->
+      <circle cx="${size * 0.5}" cy="${size * 0.5}" r="${size * 0.15}" fill="${secondaryColor}"/>
+      <text x="${size * 0.5}" y="${size * 0.55}" text-anchor="middle" fill="${primaryColor}" font-size="${size * 0.08}">KANGA</text>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
+ * Generate Kuba Border pattern (Congo)
+ */
+export function generateKubaBorder({
+  primaryColor = '#8B4513',
+  secondaryColor = '#DAA520',
+  backgroundColor = '#F5F5DC',
+  size = 30
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${backgroundColor}"/>
+      <!-- Kuba geometric border -->
+      <polygon points="0,0 ${size * 0.3},0 0,${size * 0.3}" fill="${primaryColor}"/>
+      <polygon points="${size},0 ${size * 0.7},0 ${size},${size * 0.3}" fill="${primaryColor}"/>
+      <polygon points="0,${size} ${size * 0.3},${size} 0,${size * 0.7}" fill="${primaryColor}"/>
+      <polygon points="${size},${size} ${size * 0.7},${size} ${size},${size * 0.7}" fill="${primaryColor}"/>
+      <!-- Center diamond -->
+      <polygon points="${size * 0.5},${size * 0.3} ${size * 0.7},${size * 0.5} ${size * 0.5},${size * 0.7} ${size * 0.3},${size * 0.5}" fill="${secondaryColor}"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
+ * Generate Zulu Beads pattern (South Africa)
+ */
+export function generateZuluBeads({
+  primaryColor = '#FF0000',
+  secondaryColor = '#000000',
+  accentColor = '#FFFFFF',
+  size = 40
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${accentColor}"/>
+      <!-- Bead pattern -->
+      <circle cx="${size * 0.2}" cy="${size * 0.2}" r="${size * 0.08}" fill="${primaryColor}"/>
+      <circle cx="${size * 0.5}" cy="${size * 0.2}" r="${size * 0.08}" fill="${secondaryColor}"/>
+      <circle cx="${size * 0.8}" cy="${size * 0.2}" r="${size * 0.08}" fill="${primaryColor}"/>
+      <circle cx="${size * 0.2}" cy="${size * 0.5}" r="${size * 0.08}" fill="${secondaryColor}"/>
+      <circle cx="${size * 0.5}" cy="${size * 0.5}" r="${size * 0.08}" fill="${primaryColor}"/>
+      <circle cx="${size * 0.8}" cy="${size * 0.5}" r="${size * 0.08}" fill="${secondaryColor}"/>
+      <circle cx="${size * 0.2}" cy="${size * 0.8}" r="${size * 0.08}" fill="${primaryColor}"/>
+      <circle cx="${size * 0.5}" cy="${size * 0.8}" r="${size * 0.08}" fill="${secondaryColor}"/>
+      <circle cx="${size * 0.8}" cy="${size * 0.8}" r="${size * 0.08}" fill="${primaryColor}"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
+ * Generate Maasai Shield pattern (Kenya/Tanzania)
+ */
+export function generateMasaiShield({
+  primaryColor = '#8B0000',
+  secondaryColor = '#FFD700',
+  backgroundColor = '#654321',
+  size = 50
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <ellipse cx="${size * 0.5}" cy="${size * 0.5}" rx="${size * 0.4}" ry="${size * 0.45}" fill="${backgroundColor}"/>
+      <!-- Shield patterns -->
+      <ellipse cx="${size * 0.5}" cy="${size * 0.3}" rx="${size * 0.2}" ry="${size * 0.15}" fill="${primaryColor}"/>
+      <rect x="${size * 0.4}" y="${size * 0.5}" width="${size * 0.2}" height="${size * 0.3}" fill="${secondaryColor}"/>
+      <!-- Decorative lines -->
+      <line x1="${size * 0.3}" y1="${size * 0.2}" x2="${size * 0.7}" y2="${size * 0.2}" stroke="${primaryColor}" stroke-width="3"/>
+      <line x1="${size * 0.3}" y1="${size * 0.8}" x2="${size * 0.7}" y2="${size * 0.8}" stroke="${primaryColor}" stroke-width="3"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
+ * Generate Ndebele Paint house pattern (South Africa)
+ */
+export function generateNdebelePaint({
+  primaryColor = '#FF1493',
+  secondaryColor = '#00FF00',
+  accentColor = '#FFFF00',
+  backgroundColor = '#FFFFFF',
+  size = 50
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${backgroundColor}"/>
+      <!-- Ndebele geometric patterns -->
+      <polygon points="${size * 0.2},${size * 0.2} ${size * 0.4},${size * 0.2} ${size * 0.3},${size * 0.4}" fill="${primaryColor}"/>
+      <polygon points="${size * 0.6},${size * 0.2} ${size * 0.8},${size * 0.2} ${size * 0.7},${size * 0.4}" fill="${secondaryColor}"/>
+      <polygon points="${size * 0.2},${size * 0.6} ${size * 0.4},${size * 0.6} ${size * 0.3},${size * 0.8}" fill="${accentColor}"/>
+      <polygon points="${size * 0.6},${size * 0.6} ${size * 0.8},${size * 0.6} ${size * 0.7},${size * 0.8}" fill="${primaryColor}"/>
+      <!-- Center design -->
+      <circle cx="${size * 0.5}" cy="${size * 0.5}" r="${size * 0.15}" fill="${secondaryColor}"/>
+      <rect x="${size * 0.45}" y="${size * 0.45}" width="${size * 0.1}" height="${size * 0.1}" fill="${accentColor}"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
  * Generate Kitenge floral pattern (East Africa)
  */
 export function generateKitenge({
@@ -591,8 +716,10 @@ export default {
   generatePolygon,
   generateShuka,
   generateHadzabe,
+  generateKanga,
   generateKangaBorder,
   generateKitenge,
+  generateMasaiShield,
   generateTibeb, // Ethiopia
   generateImigongo, // Rwanda
   // West Africa
@@ -604,13 +731,103 @@ export default {
   generateAdire, // Nigeria (Indigo)
   // Central Africa
   generateKuba, // DRC
+  generateKubaBorder,
   // North Africa
   generateBerber, // Amazigh
   // Southern Africa
   generateNdebele,
+  generateNdebelePaint,
   generateZulu,
+  generateZuluBeads,
   generateSwazi,
   generateXhosa,
   // Utilities
-  applyPattern
+  applyPattern,
+  // Tech Patterns
+  generateTuareg,
+  generateGeez,
+  generateBoli,
+  generateCircuit,
+  circuit: generateCircuit
 };
+
+/**
+ * Generate Tuareg Indigo pattern (Sahara/Berber)
+ * Inspired by the "Blue Men of the Sahara" and their geometric silver jewelry/stars
+ */
+export function generateTuareg({
+  primaryColor = '#2D3D6B', // Tuareg Indigo
+  secondaryColor = '#6B8CC7', // Sky Blue
+  accentColor = '#FFFFFF', // Silver/White
+  size = 60
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${primaryColor}"/>
+      <!-- Southern Cross / Tuareg Star -->
+      <path d="M${size * 0.5} 0 L${size * 0.6} ${size * 0.4} L${size} ${size * 0.5} L${size * 0.6} ${size * 0.6} L${size * 0.5} ${size} L${size * 0.4} ${size * 0.6} L0 ${size * 0.5} L${size * 0.4} ${size * 0.4} Z" 
+            fill="none" stroke="${accentColor}" stroke-width="2"/>
+      <circle cx="${size * 0.5}" cy="${size * 0.5}" r="${size * 0.1}" fill="${secondaryColor}"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
+ * Generate Ge'ez Script pattern (Ethiopia/Eritrea)
+ * Abstract calligraphic strokes inspired by one of the world's oldest scripts
+ */
+export function generateGeez({
+  inkColor = '#3A2E2C',
+  parchmentColor = '#F4E4BC',
+  size = 50
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${parchmentColor}"/>
+      <path d="M${size * 0.2} ${size * 0.2} L${size * 0.4} ${size * 0.2} M${size * 0.3} ${size * 0.2} L${size * 0.3} ${size * 0.5} Q${size * 0.4} ${size * 0.6} ${size * 0.2} ${size * 0.7}" 
+            fill="none" stroke="${inkColor}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M${size * 0.6} ${size * 0.3} C${size * 0.8} ${size * 0.3} ${size * 0.8} ${size * 0.6} ${size * 0.6} ${size * 0.6} L${size * 0.8} ${size * 0.8}" 
+            fill="none" stroke="${inkColor}" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+/**
+ * Generate Boli pattern (Mali/Bambara)
+ * Abstract organic shapes inspired by mud-based ritual objects
+ */
+export function generateBoli({
+  clayColor = '#4E342E',
+  earthColor = '#3E2723',
+  accentColor = '#BCAAA4',
+  size = 60
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" fill="${earthColor}"/>
+      <path d="M${size * 0.2} ${size * 0.5} Q${size * 0.3} ${size * 0.2} ${size * 0.5} ${size * 0.3} T${size * 0.8} ${size * 0.5} Q${size * 0.7} ${size * 0.8} ${size * 0.5} ${size * 0.7} T${size * 0.2} ${size * 0.5}" 
+            fill="${clayColor}" stroke="${accentColor}" stroke-width="2"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
+export function generateCircuit({
+  primaryColor = '#334155',
+  secondaryColor = '#1e293b',
+  size = 100
+} = {}) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">
+      <rect width="100" height="100" fill="${secondaryColor}"/>
+      <path d="M10 10 H90 V90 H10 Z" fill="none" stroke="${primaryColor}" stroke-width="0.5" opacity="0.3"/>
+      <path d="M20 20 V50 H50 V80 H80" fill="none" stroke="${primaryColor}" stroke-width="1"/>
+      <circle cx="20" cy="20" r="2" fill="${primaryColor}"/>
+      <circle cx="80" cy="80" r="2" fill="${primaryColor}"/>
+      <circle cx="50" cy="50" r="1.5" fill="${primaryColor}"/>
+    </svg>
+  `;
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}

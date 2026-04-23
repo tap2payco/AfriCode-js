@@ -1,12 +1,12 @@
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
-    __defProp(target, name, {
+    {__defProp(target, name, {
       get: all[name],
       enumerable: true,
       configurable: true,
       set: (newValue) => all[name] = () => newValue
-    });
+    });}
 };
 var __esm = (fn, res) => () => (fn && (res = fn(fn = 0)), res);
 
@@ -26,7 +26,7 @@ var init_base = __esm(() => {
     connectedCallback() {}
     static styleCache = new Map;
     async loadStyles() {
-      let styleUrl = "/styles/africanity.css";
+      const styleUrl = "/styles/africanity.css";
       if (AfriCodeComponent.styleCache.has(styleUrl)) {
         this.shadowRoot.adoptedStyleSheets = [AfriCodeComponent.styleCache.get(styleUrl)];
         return;
@@ -48,10 +48,10 @@ var init_base = __esm(() => {
     createElement(tag, { classes = [], attributes = {}, text = "" } = {}) {
       const el = document.createElement(tag);
       if (classes.length)
-        el.classList.add(...classes);
+        {el.classList.add(...classes);}
       Object.entries(attributes).forEach(([key, value]) => el.setAttribute(key, value));
       if (text)
-        el.textContent = text;
+        {el.textContent = text;}
       return el;
     }
     emit(name, detail) {
@@ -440,15 +440,15 @@ var init_navbar = __esm(() => {
         const navLinks = this.shadowRoot.querySelector(".nav-links");
         const toggle = this.shadowRoot.querySelector(".menu-toggle");
         if (navLinks)
-          navLinks.classList.toggle("open", this._isOpen);
+          {navLinks.classList.toggle("open", this._isOpen);}
         if (toggle)
-          toggle.classList.toggle("open", this._isOpen);
+          {toggle.classList.toggle("open", this._isOpen);}
       });
       this._unsubscribe = subscribe(() => {});
     }
     disconnectedCallback() {
       if (this._unsubscribe)
-        this._unsubscribe();
+        {this._unsubscribe();}
     }
     attributeChangedCallback() {
       this.render();
@@ -626,7 +626,7 @@ var init_input = __esm(() => {
     set value(val) {
       const input = this.shadowRoot.querySelector("input");
       if (input)
-        input.value = val;
+        {input.value = val;}
     }
     connectedCallback() {
       const input = this.shadowRoot.querySelector("input");
@@ -1172,7 +1172,7 @@ var init_table = __esm(() => {
     }
     _getSortedData() {
       if (!this._sortColumn)
-        return this._data;
+        {return this._data;}
       return [...this._data].sort((a, b) => {
         const aVal = a[this._sortColumn];
         const bVal = b[this._sortColumn];
@@ -2169,7 +2169,7 @@ var init_cultural_card = __esm(() => {
     }
     _setupInteraction() {
       if (!this.hasAttribute("interactive"))
-        return;
+        {return;}
       const selector = this.shadowRoot.querySelector(".culture-selector");
       selector?.addEventListener("change", (e) => {
         this.setAttribute("culture", e.target.value);

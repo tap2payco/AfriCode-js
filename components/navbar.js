@@ -29,22 +29,18 @@ export class AfriNavbar extends AfriCodeComponent {
     // Mobile toggle
     this.shadowRoot.querySelector('.menu-toggle')?.addEventListener('click', () => {
       this._isOpen = !this._isOpen;
-      // logic to update internal class for mobile menu ...
       const navLinks = this.shadowRoot.querySelector('.nav-links');
       const toggle = this.shadowRoot.querySelector('.menu-toggle');
-      if (navLinks) navLinks.classList.toggle('open', this._isOpen);
-      if (toggle) toggle.classList.toggle('open', this._isOpen);
-    });
-
-    // Subscribe to store for active page
-    this._unsubscribe = subscribe(() => {
-      // Logic to highlight active link could go here
-      // For now, we just ensure it re-renders if theme changes (future proofing)
+      if (navLinks) {navLinks.classList.toggle('open', this._isOpen);}
+      if (toggle) {
+        toggle.classList.toggle('open', this._isOpen);
+        toggle.setAttribute('aria-expanded', String(this._isOpen));
+      }
     });
   }
 
   disconnectedCallback() {
-    if (this._unsubscribe) this._unsubscribe();
+    if (this._unsubscribe) {this._unsubscribe();}
   }
 
   attributeChangedCallback() {
@@ -52,89 +48,111 @@ export class AfriNavbar extends AfriCodeComponent {
   }
 
   render() {
-    const theme = this.getAttribute('theme') || 'tanzania';
-    const logo = this.getAttribute('logo') || '🌍 AfriCode';
+    const theme = this.getAttribute('theme') || 'dark';
+    const logo = this.getAttribute('logo') || 'AfriCode';
     const sticky = this.hasAttribute('sticky');
-
-    const themes = {
-      tanzania: { bg: '#1EB53A', text: '#FFFFFF', accent: '#FCD116' },
-      maasai: { bg: '#8B0000', text: '#FFFFFF', accent: '#FF0000' },
-      ndebele: { bg: '#4169E1', text: '#FFFFFF', accent: '#FFD700' },
-      dark: { bg: '#1a1a2e', text: '#FFFFFF', accent: '#00A3DD' }
-    };
-    const t = themes[theme] || themes.tanzania;
 
     this.shadowRoot.innerHTML = `
       <style>
         :host {
           display: block;
-          font-family: 'Inter', system-ui, sans-serif;
+          --nav-height: 80px;
+          --glass-bg: rgba(15, 23, 42, 0.7);
+          --glass-border: rgba(255, 255, 255, 0.1);
+          --text-primary: #f8fafc;
+          --text-muted: #94a3b8;
+          --accent-gold: #fcd116;
+          --accent-green: #1eb53a;
         }
+
         nav {
-          background: ${t.bg}; 
-          color: ${t.text};
-          padding: 0 20px;
+          height: var(--nav-height);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          height: 70px;
-          ${sticky ? 'position: sticky; top: 0; z-index: 1000;' : ''}
-          border-bottom: 4px solid ${t.accent};
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          padding-inline: 5%;
+          background: var(--glass-bg);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border-bottom: 1px solid var(--glass-border);
+          position: fixed;
+          top: 0;
+          inset-inline: 0;
+          z-index: 1000;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Rainbow Border */
-        nav::after {
-          content: '';
-          position: absolute;
-          bottom: 0; left: 0; right: 0;
-          height: 2px;
-          background: linear-gradient(90deg, #1EB53A, #FCD116, #00A3DD, #1EB53A);
-          background-size: 200% 100%;
-          animation: borderFlow 10s linear infinite;
+        .logo-container {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          text-decoration: none;
+          z-index: 1002;
         }
 
-        @keyframes borderFlow {
-          0% { background-position: 0% 50%; }
-          100% { background-position: 100% 50%; }
+        .logo-mark {
+          width: 32px;
+          height: 32px;
+          background: linear-gradient(135deg, var(--accent-green), var(--accent-gold));
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 900;
+          color: black;
+          font-size: 1rem;
         }
 
-        .logo {
+        .logo-text {
+          font-family: 'Outfit', 'Space Grotesk', sans-serif;
           font-size: 1.5rem;
           font-weight: 800;
-          text-decoration: none;
-          color: white;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          color: var(--text-primary);
+          letter-spacing: -0.02em;
         }
 
         .nav-links {
           display: flex;
-          gap: 24px;
+          gap: 32px;
           align-items: center;
           list-style: none;
-          margin: 0; padding: 0;
+          margin: 0;
+          padding: 0;
         }
 
         .nav-links ::slotted(a) {
-          color: #94a3b8; /* --text-muted */
+          color: var(--text-muted);
           text-decoration: none;
-          padding: 8px 12px;
-          border-radius: 6px;
-          transition: all 0.2s ease;
+          font-size: 0.95rem;
           font-weight: 500;
-          font-size: 0.9rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          transition: all 0.2s ease;
+          position: relative;
+          padding: 8px 0;
         }
 
         .nav-links ::slotted(a:hover),
         .nav-links ::slotted(a.active) {
-          color: #FCD116; /* --afri-gold */
-          background: rgba(255, 255, 255, 0.05);
+          color: var(--text-primary);
         }
 
-        /* Hamburger Toggle */
+        .nav-links ::slotted(a)::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 0;
+          height: 2px;
+          background: var(--accent-gold);
+          transition: all 0.3s ease;
+          transform: translateX(-50%);
+        }
+
+        .nav-links ::slotted(a:hover)::after,
+        .nav-links ::slotted(a.active)::after {
+          width: 100%;
+        }
+
+        /* Mobile Toggle */
         .menu-toggle {
           display: none;
           flex-direction: column;
@@ -142,57 +160,77 @@ export class AfriNavbar extends AfriCodeComponent {
           background: none;
           border: none;
           cursor: pointer;
+          z-index: 1002;
           padding: 8px;
-          z-index: 1001;
         }
 
         .menu-toggle span {
           width: 24px;
           height: 2px;
-          background: white;
+          background: var(--text-primary);
           border-radius: 2px;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* Mobile State */
-        .menu-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
-        .menu-toggle.open span:nth-child(2) { opacity: 0; }
-        .menu-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
+        .menu-toggle.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .menu-toggle.open span:nth-child(2) { opacity: 0; transform: translateX(-10px); }
+        .menu-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-        @media(max-width: 768px) {
-          .menu-toggle { display: flex; }
+        @media (max-width: 768px) {
+          .menu-toggle {
+            display: flex;
+          }
+
           .nav-links {
             position: fixed;
-            top: 70px; left: 0; right: 0;
-            background: #0f172a;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #020617;
             flex-direction: column;
-            padding: 24px;
-            gap: 8px;
-            border-bottom: 1px solid #334155;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
             opacity: 0;
+            visibility: hidden;
             transform: translateY(-20px);
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.1, 0.9, 0.2, 1.0);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1001;
           }
+
           .nav-links.open {
-            opacity: 1; transform: translateY(0); pointer-events: auto;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
           }
+
           .nav-links ::slotted(a) {
-            width: 100%; display: block; text-align: center; padding: 16px; font-size: 1.1rem; border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
           }
-          .nav-links ::slotted(a:hover) { background: #1e293b; }
         }
       </style>
 
       <nav>
-        <a href="/" class="logo">${logo}</a>
-        <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="${this._isOpen}">
+        <a href="/" class="logo-container">
+          <div class="logo-mark">A</div>
+          <span class="logo-text">${logo}</span>
+        </a>
+
+        <button
+          class="menu-toggle"
+          aria-label="Toggle menu"
+          aria-controls="nav-links"
+          aria-expanded="${this._isOpen}"
+        >
           <span></span>
           <span></span>
           <span></span>
         </button>
-        <div class="nav-links">
+
+        <div id="nav-links" class="nav-links ${this._isOpen ? 'open' : ''}">
           <slot></slot>
         </div>
       </nav>

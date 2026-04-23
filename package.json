@@ -1,6 +1,6 @@
 {
   "name": "africode",
-  "version": "2.5.0",
+  "version": "3.0.0",
   "description": "African-centric full-stack framework using Bun runtime and Vanilla JavaScript",
   "module": "core/sdk.js",
   "main": "core/sdk.js",
@@ -8,8 +8,9 @@
   "exports": {
     ".": "./core/sdk.js",
     "./styles": "./styles/africanity.css",
-    "./core/*": "./core/*.js",
-    "./components": "./components/index.js"
+    "./core/*": "./core/*",
+    "./components": "./components/index.js",
+    "./components/*": "./components/*"
   },
   "bin": {
     "africode": "./bin/africode.js",
@@ -17,10 +18,24 @@
   },
   "scripts": {
     "dev": "bun run bin/africode.js dev",
-    "build": "bun run bin/africode.js build",
+    "build": "bun run build.ts",
     "start": "bun run server.js",
     "test": "bun test",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md,css}\"",
+    "benchmark": "bun run scripts/benchmark.js",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,ts}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css}": [
+      "prettier --write"
+    ]
   },
   "keywords": [
     "african",
@@ -34,7 +49,16 @@
   "author": "AfriCode Team",
   "license": "MIT",
   "devDependencies": {
-    "@types/bun": "latest"
+    "@eslint/js": "^10.0.1",
+    "@types/bun": "latest",
+    "eslint": "^10.2.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.5.0",
+    "happy-dom": "^20.9.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.3",
+    "zod": "^3.22.0"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -44,6 +68,7 @@
     "core",
     "components",
     "styles",
-    "templates"
+    "templates",
+    "dist"
   ]
 }

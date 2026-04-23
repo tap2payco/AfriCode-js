@@ -19,7 +19,7 @@ const routeCache = new Map();
 async function loadRoutes() {
     const apiDir = path.join(process.cwd(), 'pages', 'api');
 
-    if (!fs.existsSync(apiDir)) return;
+    if (!fs.existsSync(apiDir)) {return;}
 
     const files = fs.readdirSync(apiDir);
 

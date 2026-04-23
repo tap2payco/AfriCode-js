@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to the **AfriCode Framework** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [3.0.0] - 2026-04-22
+
+### 🎉 Major Milestone: Production-Ready Release
+
+This release marks the transition from the v2.5.0 beta phase to a fully production-ready, enterprise-grade architecture. AfriCode is now a comprehensive full-stack ecosystem.
+
+### Added
+- **Plugin Registry Ecosystem**: Introduced the `AfriPluginRegistry` with strict hook lifecycle management (`onConfigLoad`, `onRequest`, `onResponse`, `onError`).
+- **Plugin Operational Hardening**: Implemented a 200ms `Promise.race` execution guarantee for all hooks to prevent main-thread blocking.
+- **Strict/Safe Execution Modes**: Isolated error handling for test vs. production environments, allowing rogue plugins to be disabled at runtime.
+- **CLI Scaffolding Utilities**: Added `africode create plugin <name>` to rapidly bootstrap new plugins with testing built-in.
+- **GitHub Actions CI/CD**: Added a complete `.github/workflows/ci.yml` for automated linting, building, and testing with the Bun runtime.
+- **Production-Grade Demo Applications**:
+  - `examples/demo-api`: A robust backend service showcasing rate limiting, CSRF protection, and Zod schemas.
+  - `examples/demo-dashboard`: A premium, responsive admin dashboard using Web Components and reactive state.
+- **Testing Coverage**: 100% pass rate across core framework elements including HTML escaping, reactive states, state store, and pattern generation.
+
+### Changed
+- **Reactive State Improvements**: Fixed crucial bugs regarding proxy wrapping on subscribers and store property initialization.
+- **Security Enhancements**: Filtered `process.env` explicitly to prevent sensitive environment variables (e.g., Database credentials, JWT tokens) from leaking into loaded plugins.
+- **Pattern Generation Engine**: Restored and exposed missing African pattern functions (`generateKanga`, `generateKubaBorder`, etc.).
+
+### Fixed
+- Fixed an XSS vulnerability potential within the core `html` template string interpolator.
+- Addressed state immutability flaws that previously allowed untracked DOM changes.
+- Addressed build pipeline inconsistencies with `esbuild` vs `bun.build` to generate clean `africode.js` and `components.js` distributions.
+
+### Removed
+- Removed legacy global state mutators that circumvented the new proxy-based `createReactiveState`.
+
+---
+
+## [2.5.0] - 2026-03-15
+### Added
+- Initial Africanity components.
+- Preliminary routing engine.

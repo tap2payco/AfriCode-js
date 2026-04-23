@@ -11,86 +11,86 @@
  */
 
 import { AfriCodeComponent, registerComponent } from './base.js';
-import { generateKangaBorder, generateShuka } from '../core/patterns.js';
+import patterns from '../core/patterns.js';
 
 export class KangaCard extends AfriCodeComponent {
-    static get observedAttributes() {
-        return ['theme', 'proverb', 'proverb-translation'];
-    }
+  static get observedAttributes() {
+    return ['theme', 'proverb', 'proverb-translation'];
+  }
 
-    constructor() {
-        super();
-        this.render();
-    }
+  constructor() {
+    super();
+    this.render();
+  }
 
-    connectedCallback() {
-        this.loadStyles();
+  connectedCallback() {
+    this.loadStyles();
+    this.applyTheme();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue !== newValue) {
+      if (name === 'theme') {
         this.applyTheme();
+      } else {
+        this.render();
+      }
     }
+  }
 
-    attributeChangedCallback(name, oldValue, newValue) {
-        if (oldValue !== newValue) {
-            if (name === 'theme') {
-                this.applyTheme();
-            } else {
-                this.render();
-            }
-        }
+  /**
+   * Get theme colors based on attribute
+   */
+  getThemeColors() {
+    const theme = this.getAttribute('theme') || 'tanzania';
+
+    const themes = {
+      tanzania: {
+        primary: '#1EB53A',
+        accent: '#FCD116',
+        border: '#00A3DD',
+        text: '#000000'
+      },
+      maasai: {
+        primary: '#8B0000',
+        accent: '#FF0000',
+        border: '#000000',
+        text: '#FFFFFF'
+      },
+      ndebele: {
+        primary: '#4169E1',
+        accent: '#FFD700',
+        border: '#FF69B4',
+        text: '#000000'
+      }
+    };
+
+    return themes[theme] || themes.tanzania;
+  }
+
+  /**
+   * Apply theme-specific patterns and colors
+   */
+  applyTheme() {
+    const colors = this.getThemeColors();
+    const pindo = this.shadowRoot.querySelector('.pindo');
+
+    if (pindo) {
+      const pattern = generateKangaBorder({
+        primaryColor: colors.primary,
+        accentColor: colors.accent
+      });
+      pindo.style.backgroundImage = `url("${pattern}")`;
+      pindo.style.backgroundRepeat = 'repeat';
     }
+  }
 
-    /**
-     * Get theme colors based on attribute
-     */
-    getThemeColors() {
-        const theme = this.getAttribute('theme') || 'tanzania';
+  render() {
+    const proverb = this.getAttribute('proverb') || '';
+    const translation = this.getAttribute('proverb-translation') || '';
+    const colors = this.getThemeColors();
 
-        const themes = {
-            tanzania: {
-                primary: '#1EB53A',
-                accent: '#FCD116',
-                border: '#00A3DD',
-                text: '#000000'
-            },
-            maasai: {
-                primary: '#8B0000',
-                accent: '#FF0000',
-                border: '#000000',
-                text: '#FFFFFF'
-            },
-            ndebele: {
-                primary: '#4169E1',
-                accent: '#FFD700',
-                border: '#FF69B4',
-                text: '#000000'
-            }
-        };
-
-        return themes[theme] || themes.tanzania;
-    }
-
-    /**
-     * Apply theme-specific patterns and colors
-     */
-    applyTheme() {
-        const colors = this.getThemeColors();
-        const pindo = this.shadowRoot.querySelector('.pindo');
-
-        if (pindo) {
-            const pattern = generateKangaBorder({
-                primaryColor: colors.primary,
-                accentColor: colors.accent
-            });
-            pindo.style.backgroundImage = `url("${pattern}")`;
-            pindo.style.backgroundRepeat = 'repeat';
-        }
-    }
-
-    render() {
-        const proverb = this.getAttribute('proverb') || '';
-        const translation = this.getAttribute('proverb-translation') || '';
-        const colors = this.getThemeColors();
-
-        this.shadowRoot.innerHTML = `
+    this.shadowRoot.innerHTML = `
       <style>
         :host {
           display: block;
@@ -174,9 +174,9 @@ export class KangaCard extends AfriCodeComponent {
       </article>
     `;
 
-        // Re-apply theme after render
-        this.applyTheme();
-    }
+    // Re-apply theme after render
+    this.applyTheme();
+  }
 }
 
 // Register the component

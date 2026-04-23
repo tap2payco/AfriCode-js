@@ -8,6 +8,26 @@
  */
 
 /**
+ * Escape HTML special characters to prevent XSS
+ * 
+ * @param {any} str - Value to escape
+ * @returns {string} Escaped string
+ */
+function escapeHtml(str) {
+  if (typeof str !== 'string') {return str;}
+  
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  
+  return str.replace(/[&<>"']/g, char => map[char]);
+}
+
+/**
  * Tagged template literal for HTML
  * Handles array joining and basic sanitization.
  * 
@@ -35,10 +55,10 @@ export function html(strings, ...values) {
             // For simple composition: <${Navbar} /> might pass the function toString which is ugly.
             // Better pattern: ${Navbar({ logo: 'My App' })}
             // But to support Tagged Templates fully, we treat it as string if simple value.
-            result += value;
+            result += escapeHtml(value);
         }
         else {
-            result += value;
+            result += escapeHtml(value);
         }
     });
 
@@ -72,5 +92,6 @@ export function Layout({ title = 'AfriCode App', meta = '', children }) {
 </html>
     `;
 }
+
 
 export default { html, Layout };

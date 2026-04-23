@@ -1,5 +1,7 @@
 import { AfriCodeComponent, registerComponent } from './base.js';
 import { html } from '../core/html.js';
+import { store } from '../core/store.js';
+import { subscribe } from '../core/state.js';
 
 /**
  * AfriHero Component
@@ -25,8 +27,8 @@ export class AfriHero extends AfriCodeComponent {
     render() {
         const title = this.getAttribute('title') || 'AfriCode';
         const subtitle = this.getAttribute('subtitle') || '';
-        const pattern = this.getAttribute('pattern') || 'kente';
-        const overlay = this.hasAttribute('overlay');
+        const pattern = this.getAttribute('pattern') || '';
+        const variant = this.getAttribute('variant') || 'default';
 
         this.shadowRoot.innerHTML = `
             <style>
@@ -36,60 +38,96 @@ export class AfriHero extends AfriCodeComponent {
                     align-items: center;
                     justify-content: center;
                     text-align: center;
-                    padding: var(--space-55) var(--space-21);
-                    min-height: 400px;
-                    background: var(--afri-void);
+                    padding: 120px 5%;
+                    min-height: 60vh;
+                    background: var(--slate-950, #020617);
                     color: white;
                     position: relative;
                     overflow: hidden;
-                    border-radius: var(--radius-lg);
                 }
 
                 .content {
                     position: relative;
-                    z-index: 2;
-                    max-width: 800px;
+                    z-index: 10;
+                    max-width: 900px;
+                    opacity: 0;
+                    transform: translateY(20px);
+                    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                }
+
+                @keyframes fadeInUp {
+                    to { opacity: 1; transform: translateY(0); }
                 }
 
                 h1 {
-                    font-size: var(--font-size-5xl, 4rem);
+                    font-family: 'Outfit', 'Space Grotesk', sans-serif;
+                    font-size: clamp(3rem, 8vw, 5rem);
                     font-weight: 900;
-                    margin-bottom: var(--space-13);
-                    letter-spacing: -0.02em;
-                    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+                    line-height: 1.1;
+                    margin-bottom: 24px;
+                    letter-spacing: -0.04em;
+                    background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.5) 100%);
                     -webkit-background-clip: text;
                     -webkit-text-fill-color: transparent;
                 }
 
                 p {
-                    font-size: var(--font-size-lg, 1.25rem);
-                    color: var(--text-muted, #94a3b8);
-                    line-height: 1.6;
+                    font-family: 'Inter', sans-serif;
+                    font-size: clamp(1.1rem, 2vw, 1.5rem);
+                    color: var(--slate-400, #94a3b8);
+                    line-height: 1.5;
+                    margin-bottom: 40px;
+                    max-width: 700px;
+                    margin-left: auto;
+                    margin-right: auto;
                 }
 
-                /* Pattern Background */
-                .background {
+                /* Visual Accents */
+                .aura {
                     position: absolute;
-                    top: 0; left: 0; right: 0; bottom: 0;
-                    opacity: 0.1;
+                    inset: 0;
+                    background: radial-gradient(circle at 50% -20%, rgba(30,181,58,0.15), transparent 70%);
                     z-index: 1;
-                    background-size: 100px 100px;
                 }
 
-                ${overlay ? `
-                :host::after {
-                    content: '';
+                .mesh {
                     position: absolute;
-                    top: 0; left: 0; right: 0; bottom: 0;
-                    background: radial-gradient(circle at center, transparent 0%, var(--afri-void) 100%);
+                    inset: 0;
+                    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+                    background-size: 40px 40px;
+                    z-index: 2;
+                }
+
+                ${pattern ? `
+                .pattern-bg {
+                    position: absolute;
+                    inset: 0;
+                    background-image: url('${pattern}');
+                    background-size: cover;
+                    background-position: center;
+                    opacity: 0.15;
                     z-index: 1;
                 }
                 ` : ''}
+
+                ::slotted([slot="actions"]) {
+                    display: flex;
+                    gap: 16px;
+                    justify-content: center;
+                    flex-wrap: wrap;
+                }
             </style>
-            <div class="background" style="background-image: url('/api/pattern?type=${pattern}')"></div>
+            
+            <div class="aura"></div>
+            <div class="mesh"></div>
+            ${pattern ? `<div class="pattern-bg"></div>` : ''}
+            
             <div class="content">
                 <h1>${title}</h1>
                 ${subtitle ? `<p>${subtitle}</p>` : ''}
+                <div class="actions">
+                    <slot name="actions"></slot>
+                </div>
                 <slot></slot>
             </div>
         `;

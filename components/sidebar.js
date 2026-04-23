@@ -8,7 +8,7 @@
  */
 
 import { AfriCodeComponent, registerComponent } from './base.js';
-import { store, actions } from '../core/store.js';
+import { store } from '../core/store.js';
 import { subscribe } from '../core/state.js';
 
 export class AfriSidebar extends AfriCodeComponent {
@@ -48,10 +48,10 @@ export class AfriSidebar extends AfriCodeComponent {
     const content = this.shadowRoot.querySelector('.sidebar-content');
 
     // Apply changes if elements exist (shadowDOM might be lazy)
-    if (sidebar) sidebar.style.width = collapsed ? '60px' : '260px';
-    if (title) title.style.opacity = collapsed ? '0' : '1';
-    if (content) content.style.padding = collapsed ? '12px' : '20px';
-    if (toggleBtn) toggleBtn.innerHTML = collapsed ? '→' : '← Collapse';
+    if (sidebar) {sidebar.style.width = collapsed ? '60px' : '260px';}
+    if (title) {title.style.opacity = collapsed ? '0' : '1';}
+    if (content) {content.style.padding = collapsed ? '12px' : '20px';}
+    if (toggleBtn) {toggleBtn.innerHTML = collapsed ? '→' : '← Collapse';}
   }
 
   render() {

@@ -11,7 +11,7 @@ import { AfriCodeComponent, registerComponent } from './base.js';
 
 export class AfriButton extends AfriCodeComponent {
     static get observedAttributes() {
-        return ['variant', 'size', 'theme', 'disabled', 'loading', 'icon'];
+        return ['variant', 'size', 'theme', 'disabled', 'loading', 'icon', 'aria-label'];
     }
 
     constructor() {
@@ -20,7 +20,8 @@ export class AfriButton extends AfriCodeComponent {
     }
 
     connectedCallback() {
-        this.shadowRoot.querySelector('button')?.addEventListener('click', (e) => {
+        const button = this.shadowRoot.querySelector('button');
+        button?.addEventListener('click', (e) => {
             if (this.hasAttribute('disabled') || this.hasAttribute('loading')) {
                 e.preventDefault();
                 return;
@@ -40,6 +41,7 @@ export class AfriButton extends AfriCodeComponent {
         const isDisabled = this.hasAttribute('disabled');
         const isLoading = this.hasAttribute('loading');
         const icon = this.getAttribute('icon');
+        const ariaLabel = this.getAttribute('aria-label');
 
         const themes = {
             tanzania: { primary: '#1EB53A', accent: '#FCD116', text: '#FFFFFF' },
@@ -147,6 +149,8 @@ export class AfriButton extends AfriCodeComponent {
       <button 
         class="variant-${variant} size-${size}"
         ${isDisabled ? 'disabled' : ''}
+        ${ariaLabel ? `aria-label="${ariaLabel}"` : ''}
+        ${isLoading ? 'aria-busy="true"' : ''}
       >
         ${isLoading ? '<span class="spinner"></span>' : ''}
         ${icon && !isLoading ? `<span class="icon">${icon}</span>` : ''}

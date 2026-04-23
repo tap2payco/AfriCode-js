@@ -74,75 +74,117 @@ export default function ComponentsPage() {
                         <af-button variant="primary">Primary</af-button>
                         <af-button variant="secondary">Secondary</af-button>
                         <af-button variant="outline">Outline</af-button>
-                    </div>
-                    <p class="preview-note">Supports variants: primary, secondary, outline, ghost.</p>
-                </div>
-
-                <!-- Cards -->
-                <div class="demo-card">
-                    <h3>Cards</h3>
-                    <af-card title="Standard Card">
-                        <p>The fundamental container for any content block.</p>
-                    </af-card>
-                </div>
-
-                <!-- Cultural Card -->
-                <div class="demo-card">
-                    <h3>Kanga Card</h3>
-                    <af-kanga-card proverb="Haraka haraka haina baraka.">
-                        <p>Haste has no blessing.</p>
-                    </af-kanga-card>
-                </div>
-
-                <!-- Inputs -->
-                <div class="demo-card">
-                    <h3>Inputs</h3>
-                    <div class="preview" style="flex-direction: column;">
-                        <af-input placeholder="Username"></af-input>
-                        <af-input type="password" placeholder="Password"></af-input>
+                        <af-button variant="ghost">Ghost</af-button>
                     </div>
                 </div>
 
-                <!-- Alerts -->
+                <!-- Navigation -->
                 <div class="demo-card">
-                    <h3>Alerts</h3>
+                    <h3>Navigation & Structure</h3>
+                    <div class="preview" style="flex-direction: column; gap: 15px;">
+                        <af-accordion>
+                            <div slot="header">Accordion Item</div>
+                            <div slot="content">Content hidden by default.</div>
+                        </af-accordion>
+                        <af-tabs>
+                            <div slot="tab" data-target="t1">Tab 1</div>
+                            <div slot="tab" data-target="t2">Tab 2</div>
+                            <div id="t1" slot="panel">Panel 1 Content</div>
+                            <div id="t2" slot="panel">Panel 2 Content</div>
+                        </af-tabs>
+                    </div>
+                </div>
+
+                <!-- Data Display -->
+                <div class="demo-card">
+                    <h3>Data Display</h3>
                     <div class="preview" style="flex-direction: column;">
-                        <af-alert variant="success">Operation completed</af-alert>
-                        <af-alert variant="warning">Proceed with caution</af-alert>
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <af-badge variant="success">Active</af-badge>
+                            <af-badge variant="warning">Pending</af-badge>
+                            <af-badge variant="danger">Error</af-badge>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <af-avatar src="https://i.pravatar.cc/150?img=3" alt="User"></af-avatar>
+                            <af-avatar initials="AF" alt="AfriCode"></af-avatar>
+                        </div>
+                        <af-divider></af-divider>
+                        <af-progress value="75" label="Loading..."></af-progress>
+                    </div>
+                </div>
+
+                <!-- Overlays -->
+                <div class="demo-card">
+                    <h3>Overlays</h3>
+                    <div class="preview">
+                        <af-button onclick="document.querySelector('af-modal').open = true">Open Modal</af-button>
+                        <af-button onclick="const t = document.createElement('af-toast'); t.message='Hello World'; document.body.appendChild(t);">Trigger Toast</af-button>
+                        <span style="display: inline-block; padding: 10px;">
+                            <af-tooltip content="I am a tooltip!">Hover Me</af-tooltip>
+                        </span>
+                    </div>
+                    <af-modal title="Example Modal">
+                        <p>This is a modal window. You can put any content here.</p>
+                        <div slot="footer">
+                            <af-button variant="primary" onclick="this.closest('af-modal').open = false">Close</af-button>
+                        </div>
+                    </af-modal>
+                </div>
+
+                <!-- Form Elements -->
+                <div class="demo-card">
+                    <h3>Form Elements</h3>
+                    <div class="preview" style="flex-direction: column; gap: 15px;">
+                        <af-input placeholder="Text Input"></af-input>
+                        <af-select>
+                            <option value="" disabled selected>Select an option</option>
+                            <option value="1">Option 1</option>
+                            <option value="2">Option 2</option>
+                        </af-select>
+                        <af-dropdown trigger="Dropdown Menu">
+                            <a href="#">Action 1</a>
+                            <a href="#">Action 2</a>
+                            <button>Action 3</button>
+                        </af-dropdown>
                     </div>
                 </div>
 
                 <!-- Icons -->
                 <div class="demo-card">
                     <h3>Icons</h3>
-                    <div class="preview" style="color: #fcd116; font-size: 1.5rem;">
-                        <af-icon name="check" size="28"></af-icon>
-                        <af-icon name="x" size="28"></af-icon>
-                        <af-icon name="search" size="28"></af-icon>
-                        <af-icon name="menu" size="28"></af-icon>
-                        <af-icon name="arrow-right" size="28"></af-icon>
+                    <div class="preview" style="color: #fcd116; font-size: 1.5rem; flex-wrap: wrap;">
+                        <af-icon name="check" size="24"></af-icon>
+                        <af-icon name="x" size="24"></af-icon>
+                        <af-icon name="search" size="24"></af-icon>
+                        <af-icon name="menu" size="24"></af-icon>
+                        <af-icon name="user" size="24"></af-icon>
+                        <af-icon name="settings" size="24"></af-icon>
+                        <af-icon name="arrow-right" size="24"></af-icon>
+                        <af-icon name="chevron-down" size="24"></af-icon>
                     </div>
-                    <p class="preview-note">Built-in SVG icon library. Zero dependencies.</p>
                 </div>
 
-                <!-- Forms -->
+                <!-- Cards -->
                 <div class="demo-card">
-                    <h3>Smart Forms</h3>
-                    <af-form action="/api/subscribe" style="display: flex; gap: 10px;">
-                        <af-input placeholder="Enter your email"></af-input>
-                        <af-button type="submit" variant="primary">
-                            Go <af-icon name="arrow-right" size="14"></af-icon>
-                        </af-button>
-                    </af-form>
-                    <p class="preview-note">Auto-handles loading, JSON submission, and events.</p>
+                    <h3>Cards</h3>
+                    <af-card title="Standard Card" style="margin-bottom: 20px;">
+                        <p>Basic container.</p>
+                    </af-card>
+                    <af-kanga-card proverb="Haraka haraka haina baraka.">
+                        <p>Haste has no blessing.</p>
+                    </af-kanga-card>
                 </div>
-
-                <!-- Loaders -->
-                <div class="demo-card">
-                    <h3>Loaders</h3>
-                    <div class="preview" style="gap: 24px;">
+                
+                <!-- 3D & Media -->
+                <div class="demo-card" style="grid-column: span 1; md:grid-column: span 2;">
+                    <h3>3D & Media</h3>
+                    <div style="height: 200px; background: rgba(0,0,0,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <p style="color: #64748b;">(3D Viewer requires Three.js dependency)</p>
+                        <!-- <af-model-viewer></af-model-viewer> -->
+                    </div>
+                    <div style="margin-top: 15px;">
                         <af-loader></af-loader>
-                        <af-skeleton style="width: 150px; height: 20px;"></af-skeleton>
+                        <af-skeleton style="width: 100%; height: 20px; margin-top: 10px;"></af-skeleton>
                     </div>
                 </div>
             </div>

@@ -15,11 +15,48 @@ export class AfriTooltip extends AfriCodeComponent {
 
     constructor() {
         super();
+        this._tooltipId = `af-tooltip-${Math.random().toString(36).substr(2, 9)}`;
         this.render();
+    }
+
+    connectedCallback() {
+        this._setupTooltipListeners();
     }
 
     attributeChangedCallback() {
         this.render();
+        this._setupTooltipListeners();
+    }
+
+    _setupTooltipListeners() {
+        const trigger = this.shadowRoot.querySelector('.tooltip-trigger');
+        const content = this.shadowRoot.querySelector('.tooltip-content');
+
+        if (!trigger || !content) {return;}
+
+        trigger.addEventListener('focus', () => {
+            content.style.opacity = '1';
+            content.style.visibility = 'visible';
+            content.setAttribute('aria-hidden', 'false');
+        });
+
+        trigger.addEventListener('blur', () => {
+            content.style.opacity = '0';
+            content.style.visibility = 'hidden';
+            content.setAttribute('aria-hidden', 'true');
+        });
+
+        trigger.addEventListener('mouseenter', () => {
+            content.style.opacity = '1';
+            content.style.visibility = 'visible';
+            content.setAttribute('aria-hidden', 'false');
+        });
+
+        trigger.addEventListener('mouseleave', () => {
+            content.style.opacity = '0';
+            content.style.visibility = 'hidden';
+            content.setAttribute('aria-hidden', 'true');
+        });
     }
 
     render() {
@@ -80,6 +117,7 @@ export class AfriTooltip extends AfriCodeComponent {
         }
 
         .tooltip-trigger:hover + .tooltip-content,
+        .tooltip-trigger:focus + .tooltip-content,
         .tooltip-content:hover {
           opacity: 1;
           visibility: visible;
@@ -117,10 +155,10 @@ export class AfriTooltip extends AfriCodeComponent {
         }
       </style>
 
-      <span class="tooltip-trigger">
+      <span class="tooltip-trigger" tabindex="0" aria-describedby="${this._tooltipId}">
         <slot></slot>
       </span>
-      <div class="tooltip-content">${text}</div>
+      <div class="tooltip-content" id="${this._tooltipId}" role="tooltip" aria-hidden="true">${text}</div>
     `;
     }
 }

@@ -1,0 +1,37 @@
+:root {
+    /* Base palette */
+    --af-bg: #0F1117;
+    --af-surface: #1A1D27;
+    --af-surface-hover: #22252F;
+    --af-border: rgba(255,255,255,0.08);
+    --af-text: #E8E9ED;
+    --af-text-muted: #8B8D97;
+    --af-accent: #1EB53A;
+    --af-accent-glow: rgba(30,181,58,0.15);
+    --af-gold: #FCD116;
+    --af-red: #E5484D;
+    --af-blue: #3B82F6;
+
+    /* Spacing (Fibonacci) */
+    --sp-1: 2px;  --sp-2: 4px;  --sp-3: 8px;
+    --sp-5: 12px; --sp-8: 16px; --sp-13: 24px;
+    --sp-21: 32px; --sp-34: 48px;
+
+    /* Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+
+    /* Fonts */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: var(--font-sans);
+    background: var(--af-bg);
+    color: var(--af-text);
+    line-height: 1.6;
+}

@@ -11,6 +11,8 @@ import { createReactiveState } from './state.js';
 
 // Initial default state
 const initialState = {
+    theme: 'light',        // Top-level theme
+    language: 'en',        // Top-level language
     ui: {
         sidebarCollapsed: false,
         theme: 'dark', // 'dark', 'light', 'system'
@@ -31,18 +33,23 @@ export const store = createReactiveState(initialState);
 
 // Actions (Helper functions to modify state)
 export const actions = {
+    setTheme(theme) {
+        if (['dark', 'light', 'system'].includes(theme)) {
+            store.theme = theme;
+            // Also update ui.theme for consistency
+            store.ui.theme = theme;
+        }
+    },
+
+    setLanguage(language) {
+        store.language = language;
+    },
+
     toggleSidebar(collapsed) {
         if (typeof collapsed === 'boolean') {
             store.ui.sidebarCollapsed = collapsed;
         } else {
             store.ui.sidebarCollapsed = !store.ui.sidebarCollapsed;
-        }
-    },
-
-    setTheme(theme) {
-        if (['dark', 'light', 'system'].includes(theme)) {
-            store.ui.theme = theme;
-            // You could add side-effects here like updating document class
         }
     },
 

@@ -49,7 +49,7 @@ export class AfriTable extends AfriCodeComponent {
     }
 
     _getSortedData() {
-        if (!this._sortColumn) return this._data;
+        if (!this._sortColumn) {return this._data;}
 
         return [...this._data].sort((a, b) => {
             const aVal = a[this._sortColumn];

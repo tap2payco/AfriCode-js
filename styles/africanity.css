@@ -74,9 +74,28 @@
 
    /* Layout Standards */
    --page-max-width: 1280px;
-   --nav-height: 70px;
+   --nav-height: 80px;
    --radius-lg: 12px;
    --radius-md: 8px;
+
+   /* Premium Glassmorphism Defaults */
+   --glass-bg: rgba(15, 23, 42, 0.7);
+   --glass-border: rgba(255, 255, 255, 0.1);
+   --glass-blur: 12px;
+
+   /* =========================================
+     BACKWARD-COMPATIBLE ALIASES
+     Some pages/components reference these older names.
+     ========================================= */
+   --border-color: var(--glass-border);
+   --bg-base: var(--afri-black);
+   --brand-gold: var(--afri-gold);
+   --brand-green: var(--afri-green);
+   --text-main: var(--text-primary);
+   --slate-800: #1e293b;
+   --slate-900: #0f172a;
+   --slate-950: #020617;
+   --radius-sm: 6px;
 }
 
 body {
@@ -215,7 +234,6 @@ h3 {
    RESPONSIVE BREAKPOINTS
    ========================================= */
 
-/* Tablet & Mobile */
 @media (max-width: 768px) {
    :root {
       --space-34: 24px;
@@ -261,5 +279,34 @@ h3 {
 
    .page-container {
       padding: 85px 16px 40px;
+   }
+
+   /* =========================================
+   COMPONENT FALLBACKS (Headless Proofing)
+   ========================================= */
+
+   af-navbar:not(:defined) {
+      display: flex;
+      height: 80px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      align-items: center;
+      padding: 0 5%;
+      gap: 24px;
+   }
+
+   af-navbar:not(:defined) a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+   }
+
+   af-button:not(:defined) {
+      display: inline-flex;
+      padding: 12px 24px;
+      background: #1EB53A;
+      color: white;
+      border-radius: 8px;
+      font-weight: 600;
    }
 }

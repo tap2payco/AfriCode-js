@@ -42,6 +42,34 @@ export class AfriDropdown extends AfriCodeComponent {
                 this.close();
             }
         });
+
+        // Keyboard navigation
+        this.addEventListener('keydown', this._handleKeydown.bind(this));
+    }
+
+    _handleKeydown(e) {
+        const trigger = this.shadowRoot.getElementById('trigger');
+        
+        switch (e.key) {
+            case 'Enter':
+            case ' ':
+                e.preventDefault();
+                this.toggle();
+                break;
+            case 'Escape':
+                if (this._open) {
+                    e.preventDefault();
+                    this.close();
+                    trigger.focus();
+                }
+                break;
+            case 'ArrowDown':
+                if (!this._open) {
+                    e.preventDefault();
+                    this.toggle();
+                }
+                break;
+        }
     }
 
     render() {
@@ -123,11 +151,11 @@ export class AfriDropdown extends AfriCodeComponent {
         }
       </style>
 
-      <button class="dropdown-trigger" id="trigger">
+      <button class="dropdown-trigger" id="trigger" aria-expanded="${open}" aria-haspopup="menu">
         ${label}
-        <span class="dropdown-arrow">▼</span>
+        <span class="dropdown-arrow" aria-hidden="true">▼</span>
       </button>
-      <div class="dropdown-menu">
+      <div class="dropdown-menu" role="menu" ${open ? '' : 'aria-hidden="true"'}>
         <slot></slot>
       </div>
     `;

@@ -12,7 +12,7 @@
  * @param {Object} componentMap - Map of tag names to dynamic import functions
  */
 export function hydrate(componentMap) {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') {return;}
     if (!('IntersectionObserver' in window)) {
         // Fallback for ancient browsers: load everything immediately
         Object.values(componentMap).forEach(load => load());

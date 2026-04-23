@@ -72,12 +72,12 @@ async function dev() {
             let path = url.pathname;
 
             // Routing
-            if (path === '/') path = '/pages/index.html';
-            else if (path === '/docs') path = '/pages/docs.html';
-            else if (path === '/components') path = '/pages/components.html';
-            else if (path === '/patterns') path = '/pages/patterns.html';
-            else if (path === '/cultures') path = '/pages/cultures.html';
-            else if (path === '/animations') path = '/pages/animations.html';
+            if (path === '/') {path = '/pages/index.html';}
+            else if (path === '/docs') {path = '/pages/docs.html';}
+            else if (path === '/components') {path = '/pages/components.html';}
+            else if (path === '/patterns') {path = '/pages/patterns.html';}
+            else if (path === '/cultures') {path = '/pages/cultures.html';}
+            else if (path === '/animations') {path = '/pages/animations.html';}
 
             // Serve static files
             const filePath = '.' + path;

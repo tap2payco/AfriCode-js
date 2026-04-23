@@ -8,7 +8,7 @@
  */
 
 import { AfriCodeComponent, registerComponent } from './base.js';
-import * as patterns from '../core/patterns.js';
+import patterns from '../core/patterns.js';
 
 export class CulturalCard extends AfriCodeComponent {
   static get observedAttributes() {
@@ -47,7 +47,7 @@ export class CulturalCard extends AfriCodeComponent {
   }
 
   _setupInteraction() {
-    if (!this.hasAttribute('interactive')) return;
+    if (!this.hasAttribute('interactive')) {return;}
 
     const selector = this.shadowRoot.querySelector('.culture-selector');
     selector?.addEventListener('change', (e) => {

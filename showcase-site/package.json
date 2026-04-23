@@ -1,0 +1,19 @@
+{
+  "name": "showcase-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "africode dev",
+    "build": "africode build",
+    "migrate": "africode migrate"
+  },
+  "dependencies": {
+    "africode": "^2.4.0",
+    "chart.js": "^4.5.1",
+    "confetti-js": "^0.0.18",
+    "date-fns": "^4.1.0",
+    "motion": "^12.34.0",
+    "three": "^0.160.0"
+  }
+}

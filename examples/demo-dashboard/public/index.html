@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfriCode Operations Dashboard</title>
+    <link rel="stylesheet" href="/styles/app.css">
+    
+    <!-- Dashboard Logic -->
+    <script type="module" src="/app.js"></script>
+</head>
+<body>
+    <div id="root">
+        <!-- The JS app.js logic will bootstrap the shell here or mount the login page -->
+    </div>
+    <script>
+        window.addEventListener('error', function(e) {
+            document.body.innerHTML += '<div style="color:red; background:white; position:fixed; top:0; left:0; z-index:9999; padding:20px;">ERROR: ' + e.message + ' at ' + e.filename + ':' + e.lineno + '</div>';
+        });
+        window.addEventListener('unhandledrejection', function(e) {
+            document.body.innerHTML += '<div style="color:red; background:white; position:fixed; top:50px; left:0; z-index:9999; padding:20px;">PROMISE ERROR: ' + e.reason + '</div>';
+        });
+    </script>
+</body>
+</html>

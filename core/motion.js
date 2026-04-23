@@ -36,7 +36,7 @@ export function animateStaggered(selector, {
         ? document.querySelectorAll(selector)
         : selector;
 
-    if (!elements || elements.length === 0) return;
+    if (!elements || elements.length === 0) {return;}
 
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry, index) => {

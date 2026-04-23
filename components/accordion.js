@@ -17,6 +17,7 @@ export class AfriAccordion extends AfriCodeComponent {
     constructor() {
         super();
         this._openItems = new Set();
+        this._uniqueId = Math.random().toString(36).substr(2, 9);
         this.render();
     }
 
@@ -145,19 +146,33 @@ export class AfriAccordion extends AfriCodeComponent {
       </style>
 
       <div class="accordion">
-        ${items.map((item, i) => `
+        ${items.map((item, i) => {
+          const expanded = this._openItems.has(i);
+          const headerId = `accordion-header-${this._uniqueId}-${i}`;
+          const panelId = `accordion-panel-${this._uniqueId}-${i}`;
+          return `
           <div class="accordion-item">
-            <button class="accordion-header ${this._openItems.has(i) ? 'active' : ''}">
+            <button
+              class="accordion-header ${expanded ? 'active' : ''}"
+              aria-expanded="${expanded}"
+              aria-controls="${panelId}"
+              id="${headerId}"
+            >
               <span>${item.getAttribute('title') || `Item ${i + 1}`}</span>
               <span class="accordion-icon">▼</span>
             </button>
-            <div class="accordion-content ${this._openItems.has(i) ? 'open' : ''}">
+            <div
+              class="accordion-content ${expanded ? 'open' : ''}"
+              id="${panelId}"
+              role="region"
+              aria-labelledby="${headerId}"
+            >
               <div class="accordion-body">
                 ${item.innerHTML}
               </div>
             </div>
           </div>
-        `).join('')}
+        `}).join('')}
       </div>
       <slot name="items"></slot>
     `;

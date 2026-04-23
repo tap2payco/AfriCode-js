@@ -11,7 +11,7 @@ import { AfriCodeComponent, registerComponent } from './base.js';
 
 export class AfriModal extends AfriCodeComponent {
     static get observedAttributes() {
-        return ['open', 'theme', 'size'];
+        return ['open', 'theme', 'size', 'aria-label', 'aria-labelledby'];
     }
 
     constructor() {
@@ -42,17 +42,82 @@ export class AfriModal extends AfriCodeComponent {
                 this.close();
             }
         });
+
+        // Focus trapping
+        this.shadowRoot.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab' && this.hasAttribute('open')) {
+                this._handleTabKey(e);
+            }
+        });
+    }
+
+    _getFocusableElements() {
+        const modal = this.shadowRoot.querySelector('.modal');
+        const focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+        
+        // Modal internals
+        const shadowFocusables = Array.from(modal?.querySelectorAll(focusableSelectors) || []);
+        
+        // Slotted contents
+        const lightFocusables = Array.from(this.querySelectorAll(focusableSelectors));
+        
+        return [...shadowFocusables, ...lightFocusables];
+    }
+
+    _focusFirstFocusableElement() {
+        const focusableElements = this._getFocusableElements();
+        if (focusableElements.length > 0) {
+            focusableElements[0].focus();
+        } else {
+            this.shadowRoot.querySelector('.close-btn')?.focus();
+        }
+    }
+
+    _handleTabKey(e) {
+        const focusableElements = this._getFocusableElements();
+        if (focusableElements.length === 0) {
+            e.preventDefault();
+            return;
+        }
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (e.shiftKey) {
+            // Shift + Tab
+            if (document.activeElement === firstElement) {
+                e.preventDefault();
+                lastElement.focus();
+            }
+        } else {
+            // Tab
+            if (document.activeElement === lastElement) {
+                e.preventDefault();
+                firstElement.focus();
+            }
+        }
     }
 
     open() {
         this.setAttribute('open', '');
         document.body.style.overflow = 'hidden';
+        
+        // Focus management
+        this._previousFocus = document.activeElement;
+        this._focusFirstFocusableElement();
+        
         this.emit('af-open');
     }
 
     close() {
         this.removeAttribute('open');
         document.body.style.overflow = '';
+        
+        // Restore focus
+        if (this._previousFocus && this._previousFocus.focus) {
+            this._previousFocus.focus();
+        }
+        
         this.emit('af-close');
     }
 
@@ -81,6 +146,9 @@ export class AfriModal extends AfriCodeComponent {
             lg: '720px',
             full: '95vw'
         };
+
+        const ariaLabel = this.getAttribute('aria-label');
+        const ariaLabelledBy = this.getAttribute('aria-labelledby') || 'modal-title';
 
         this.shadowRoot.innerHTML = `
       <style>
@@ -173,10 +241,10 @@ export class AfriModal extends AfriCodeComponent {
       </style>
 
       <div class="backdrop">
-        <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal" role="dialog" aria-modal="true" ${ariaLabel ? `aria-label="${ariaLabel}"` : `aria-labelledby="${ariaLabelledBy}"`}>
           <div class="modal-header">
-            <slot name="header"></slot>
-            <button class="close-btn" aria-label="Close">×</button>
+            <slot name="header" id="modal-title"></slot>
+            <button class="close-btn" aria-label="Close modal">×</button>
           </div>
           <div class="modal-body">
             <slot></slot>
