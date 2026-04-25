@@ -1,6 +1,7 @@
 import { logo, colors } from '../ui.js';
 import * as nodePath from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createHMRServer } from '../../hmr.js';
 
 export async function dev() {
     logo();
@@ -10,6 +11,10 @@ export async function dev() {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = nodePath.dirname(__filename);
     const frameworkRoot = nodePath.resolve(__dirname, '../../../');
+
+    // Initialize HMR server
+    const hmr = createHMRServer(PORT);
+    const clients = new Set();
 
     const server = Bun.serve({
         port: PORT,
@@ -43,7 +48,9 @@ export async function dev() {
                         loaderData = await pageModule.loader({ request: req, params: {} });
                     }
                     if (typeof pageModule.default === 'function') {
-                        const htmlContent = pageModule.default({ data: loaderData });
+                        let htmlContent = pageModule.default({ data: loaderData });
+                        // Inject HMR client
+                        htmlContent = injectHMRClient(htmlContent);
                         const end = performance.now();
                         console.log(`${colors.blue}  ⚡ Rendered ${pageName} in ${(end - start).toFixed(2)}ms${colors.reset}`);
                         return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
@@ -57,7 +64,11 @@ export async function dev() {
             // 4. Fallback to Static HTML
             if (await Bun.file(`./pages${pathname}.html`).exists()) {
                 const { renderPage } = await import('../../server/render.js');
-                return await renderPage(`./pages${pathname}.html`);
+                let response = await renderPage(`./pages${pathname}.html`);
+                let htmlContent = await response.text();
+                // Inject HMR client
+                htmlContent = injectHMRClient(htmlContent);
+                return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
             }
 
             // 5. Static Assets
@@ -65,7 +76,11 @@ export async function dev() {
             if (await file.exists()) {
                 if (pathname.endsWith('.html')) {
                     const { renderPage } = await import('../../server/render.js');
-                    return await renderPage('.' + pathname);
+                    let response = await renderPage('.' + pathname);
+                    let htmlContent = await response.text();
+                    // Inject HMR client
+                    htmlContent = injectHMRClient(htmlContent);
+                    return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
                 }
                 const ext = pathname.split('.').pop();
                 const types = {
@@ -87,9 +102,124 @@ export async function dev() {
             }
 
             return new Response('404 Not Found', { status: 404 });
+        },
+        websocket: {
+            open(ws) {
+                console.log(`${colors.green}[HMR] Client connected${colors.reset}`);
+                clients.add(ws);
+            },
+            message(ws, message) {
+                try {
+                    const data = JSON.parse(message);
+                    if (data.type === 'ping') {
+                        ws.send(JSON.stringify({ type: 'pong' }));
+                    }
+                } catch (e) {
+                    // Invalid message, ignore
+                }
+            },
+            close(ws) {
+                clients.delete(ws);
+                console.log(`${colors.gold}[HMR] Client disconnected${colors.reset}`);
+            }
         }
     });
 
+    // Helper function to inject HMR client into HTML
+    function injectHMRClient(htmlContent) {
+        if (typeof htmlContent !== 'string') {
+            return htmlContent;
+        }
+
+        const hmrScript = `<script>
+    (async function() {
+        let ws = null;
+        let reconnecting = false;
+        
+        function connect() {
+            if (reconnecting) return;
+            if (ws && ws.readyState === WebSocket.OPEN) return;
+            
+            ws = new WebSocket('ws://' + location.hostname + ':' + location.port);
+            ws.onopen = () => {
+                console.log('%c[HMR] Connected', 'color: green; font-weight: bold;');
+                reconnecting = false;
+            };
+            ws.onmessage = (e) => {
+                try {
+                    const msg = JSON.parse(e.data);
+                    if (msg.type === 'update') {
+                        console.log('%c[HMR] Reloading...', 'color: #4CAF50; font-weight: bold;');
+                        setTimeout(() => location.reload(), 100);
+                    }
+                } catch (err) {}
+            };
+            ws.onclose = () => {
+                console.log('%c[HMR] Disconnected', 'color: orange;');
+                if (!reconnecting) {
+                    reconnecting = true;
+                    setTimeout(connect, 1000);
+                }
+            };
+        }
+        
+        connect();
+    })();
+</script>`;
+
+        // Inject before closing </body> tag if it exists, otherwise at the end
+        if (htmlContent.includes('</body>')) {
+            return htmlContent.replace('</body>', hmrScript + '</body>');
+        } else if (htmlContent.includes('</html>')) {
+            return htmlContent.replace('</html>', hmrScript + '</html>');
+        } else {
+            return htmlContent + hmrScript;
+        }
+    }
+
+    // File watching for HMR
+    async function watchFiles() {
+        const { watch } = await import('node:fs');
+        const ignoreDirs = new Set(['node_modules', '.git', 'dist', '.bun', 'build']);
+
+        function watchDir(dir) {
+            try {
+                const watcher = watch(dir, { recursive: true }, (eventType, filename) => {
+                    if (!filename) return;
+                    
+                    const dirName = filename.split(nodePath.sep)[0];
+                    if (ignoreDirs.has(dirName) || filename.includes('node_modules')) return;
+                    
+                    const validExts = ['.js', '.jsx', '.ts', '.tsx', '.css', '.html'];
+                    if (!validExts.some(ext => filename.endsWith(ext))) return;
+
+                    console.log(`${colors.blue}[HMR] File changed: ${filename}${colors.reset}`);
+                    
+                    // Broadcast to all clients
+                    const message = JSON.stringify({
+                        type: 'update',
+                        file: filename,
+                        timestamp: Date.now()
+                    });
+                    
+                    for (const client of clients) {
+                        try {
+                            client.send(message);
+                        } catch (err) {}
+                    }
+                });
+            } catch (err) {
+                console.error('[HMR] Watch error:', err);
+            }
+        }
+
+        watchDir(process.cwd());
+    }
+
+    // Start file watching
+    watchFiles();
+
     console.log(`${colors.green}✓ Server running at ${colors.blue}http://localhost:${server.port}${colors.reset}`);
+    console.log(`${colors.green}✓ HMR enabled - Changes will reload automatically${colors.reset}`);
     console.log(`${colors.gold}  Press Ctrl+C to stop${colors.reset}\n`);
 }

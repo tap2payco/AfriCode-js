@@ -95,15 +95,50 @@ ${colors.gold}╔═════════════════════
       console.error(`${colors.red}✗ Critical: CLI entry point not found${colors.reset}`);
     }
 
-    // 5. Success Message
+    // 5. Auto-generate index.js if missing
+    const indexPath = path.join(projectDir, 'index.js');
+    if (!existsSync(indexPath)) {
+      const indexContent = `/**
+ * AfriCode App Entry Point
+ * 
+ * This file exports your app. Modify as needed for your use case:
+ * - Server-side rendering: import Layout from core
+ * - Static site: export your components here
+ * - SPA: import and initialize your router here
+ */
+
+import { Layout } from './core/server/render.js';
+import { html } from './core/html.js';
+
+// Example: Simple HTML page export
+export default function App() {
+  return Layout({
+    title: 'Welcome to AfriCode',
+    children: html\`
+      <main>
+        <h1>Welcome to AfriCode!</h1>
+        <p>Your African-centric full-stack framework is ready.</p>
+        <p><a href="/components">View Components</a> | <a href="/docs">Read Docs</a></p>
+      </main>
+    \`
+  });
+}
+`;
+      await writeFile(indexPath, indexContent);
+      console.log(`${colors.blue}ℹ Generated index.js entry point${colors.reset}`);
+    }
+
+    // 6. Success Message
     console.log(`${colors.green}✓ Project created successfully!${colors.reset}\n`);
     console.log(`${colors.bold}Your project contains:${colors.reset}`);
     console.log(`  ${colors.blue}core/${colors.reset}       - State & Pattern Engine`);
     console.log(`  ${colors.blue}components/${colors.reset} - 24+ UI Components`);
     console.log(`  ${colors.blue}styles/${colors.reset}     - Design Tokens`);
     console.log(`  ${colors.blue}pages/${colors.reset}      - Documentation & Demos`);
+    console.log(`  ${colors.blue}index.js${colors.reset}   - App Entry Point (auto-generated)`);
     console.log(`\n${colors.bold}Next steps:${colors.reset}`);
     console.log(`  ${colors.dim}cd${colors.reset} ${projectName}`);
+    console.log(`  ${colors.dim}bun install${colors.reset} (if needed)`);
     console.log(`  ${colors.dim}bun run${colors.reset} dev\n`);
     console.log(`${colors.gold}Happy coding with the rhythm of the continent!${colors.reset}\n`);
 

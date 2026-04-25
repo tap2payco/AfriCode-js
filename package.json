@@ -1,7 +1,7 @@
 {
   "name": "africode",
-  "version": "3.0.0",
-  "description": "African-centric full-stack framework using Bun runtime and Vanilla JavaScript",
+  "version": "4.0.0",
+  "description": "African-centric full-stack framework with WebSocket, middleware, ORM, and HMR - built with Bun",
   "module": "core/sdk.js",
   "main": "core/sdk.js",
   "type": "module",
@@ -40,14 +40,33 @@
   "keywords": [
     "african",
     "framework",
+    "full-stack",
+    "websocket",
+    "middleware",
+    "orm",
     "ui",
     "components",
     "patterns",
     "bun",
-    "vanilla-js"
+    "vanilla-js",
+    "real-time"
   ],
-  "author": "AfriCode Team",
+  "author": "tap2payco",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tap2payco/AfriCode-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tap2payco/AfriCode-js/issues"
+  },
+  "homepage": "https://github.com/tap2payco/AfriCode-js#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "zod": "^3.22.0"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/bun": "latest",
@@ -57,8 +76,7 @@
     "happy-dom": "^20.9.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
-    "prettier": "^3.8.3",
-    "zod": "^3.22.0"
+    "prettier": "^3.8.3"
   },
   "peerDependencies": {
     "typescript": "^5"

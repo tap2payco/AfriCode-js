@@ -238,6 +238,14 @@ export const Session = {
         WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
     `, [id]),
 
+    update: (id, updates) => {
+        const fields = Object.keys(updates);
+        const values = Object.values(updates);
+        const setClause = fields.map(field => `${field} = ?`).join(', ');
+        const sql = `UPDATE sessions SET ${setClause} WHERE id = ?`;
+        return run(sql, [...values, id]);
+    },
+
     delete: (id) => run('DELETE FROM sessions WHERE id = ?', [id]),
 
     cleanup: () => run('DELETE FROM sessions WHERE expires_at <= CURRENT_TIMESTAMP')

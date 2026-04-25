@@ -60,6 +60,23 @@ export async function handleApiRequest(req) {
     const url = new URL(req.url);
     const pathname = url.pathname;
 
+    // 0. Handle built-in auth endpoints
+    if (pathname.startsWith('/api/auth/')) {
+        try {
+            const { handleAuthRequest } = await import('./auth-endpoints.js');
+            const authResponse = await handleAuthRequest(req, pathname);
+            if (authResponse) {
+                return authResponse;
+            }
+        } catch (err) {
+            console.error(`Auth endpoint error at ${pathname}:`, err);
+            return new Response(JSON.stringify({ error: err.message }), {
+                status: 500,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+    }
+
     // Load routes lazily
     if (routeCache.size === 0) {
         await loadRoutes();
