@@ -46,7 +46,6 @@ class PatternRenderer {
   static generateNdebele(w = 240, h = 240) {
     const pal=['#E8001C','#009A44','#FFD700','#0032A0','#FFFFFF','#FF6B00','#8B008B'];
     let out='';
-    const cx=w/2, cy=h/2;
     // Nested rectangles from outside in
     const layers=[
       {off:4,  fill:pal[0]},
@@ -138,7 +137,6 @@ class PatternRenderer {
     const bandSeq=[0,2,1,3,2,4,2,1,5,2,1,6,2,0,2,1,3,2,4,2,1,0,2,5,2,4,2,3];
     let beads='';
     for(let r=0;r<rows;r++){
-      const rowColor=pal[bandSeq[r%bandSeq.length]];
       for(let c=0;c<cols;c++){
         // chevron shift: mirror at center column
         const shift=Math.abs(c-cols/2);
@@ -258,7 +256,7 @@ function setLanguage(lang) {
 document.addEventListener('DOMContentLoaded', () => {
     // Add click handlers to language buttons
     document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', () => {
             const lang = btn.getAttribute('data-lang');
             if (lang) {
                 setLanguage(lang);
@@ -275,18 +273,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize procedurally generated African patterns
     if (typeof PatternRenderer !== 'undefined') {
         const patterns = [
-            { id: 'pattern-masai', type: 'Masai' },
-            { id: 'pattern-hadzabe', type: 'Hadzabe' },
-            { id: 'pattern-zulu', type: 'Zulu' },
-            { id: 'pattern-kuba', type: 'Kuba' },
-            { id: 'pattern-ndebele', type: 'Ndebele' },
-            { id: 'pattern-kente', type: 'Kente' }
+            { id: 'pattern-hero', type: 'Kente', width: 300, height: 300 },
+            { id: 'pattern-masai', type: 'Masai', width: 240, height: 240 },
+            { id: 'pattern-hadzabe', type: 'Hadzabe', width: 240, height: 240 },
+            { id: 'pattern-zulu', type: 'Zulu', width: 240, height: 240 },
+            { id: 'pattern-kuba', type: 'Kuba', width: 240, height: 240 },
+            { id: 'pattern-ndebele', type: 'Ndebele', width: 240, height: 240 },
+            { id: 'pattern-kente', type: 'Kente', width: 240, height: 240 }
         ];
 
         patterns.forEach(pattern => {
             const element = document.getElementById(pattern.id);
             if (element) {
-                element.innerHTML = PatternRenderer[`generate${pattern.type}`](240, 240);
+                element.innerHTML = PatternRenderer[`generate${pattern.type}`](pattern.width, pattern.height);
             }
         });
     }
@@ -299,35 +298,6 @@ function scrollTo(selector) {
     if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
     }
-}
-
-// Copy code to clipboard
-function copyCode(btn) {
-    const codeBlock = btn.parentElement;
-    const code = codeBlock.querySelector('pre').textContent;
-    
-    navigator.clipboard.writeText(code).then(() => {
-        btn.textContent = 'Copied!';
-        setTimeout(() => {
-            btn.textContent = 'Copy';
-        }, 2000);
-    }).catch(err => {
-        console.error('Failed to copy:', err);
-    });
-}
-
-// Copy install command
-function copyCommand(command) {
-    navigator.clipboard.writeText(command).then(() => {
-        alert('Copied: ' + command);
-    }).catch(err => {
-        console.error('Failed to copy:', err);
-    });
-}
-
-// Smooth scroll to top
-function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // Add scroll spy for active nav links

@@ -16,78 +16,41 @@
 <body>
     <!-- Navigation -->
     <nav class="navbar">
-        <div class="container">
+        <div class="container navbar-container">
             <div class="navbar-brand">
                 <h1 class="logo">🌍 AfriCode</h1>
-                <p class="logo-tagline">Usanidi wa Teknolohia</p>
-            </div>
-            <div class="language-switcher">
-                <af-theme-toggle></af-theme-toggle>
-                <button class="lang-btn active" data-lang="en">English</button>
-                <button class="lang-btn" data-lang="sw">Kiswahili</button>
-                <button class="lang-btn" data-lang="yo">Yorùbá</button>
-                <button class="lang-btn" data-lang="am">አማርኛ</button>
             </div>
             <ul class="navbar-menu">
                 <li><a href="#features" class="nav-link">Features</a></li>
                 <li><a href="components.html" class="nav-link">Components</a></li>
                 <li><a href="docs.html" class="nav-link">Documentation</a></li>
-                <li><a href="#cta" class="nav-link cta-link">Get Started</a></li>
             </ul>
+            <div class="navbar-controls">
+                <div class="language-switcher">
+                    <button class="lang-btn active" data-lang="en">EN</button>
+                    <button class="lang-btn" data-lang="sw">SW</button>
+                    <button class="lang-btn" data-lang="yo">YO</button>
+                    <button class="lang-btn" data-lang="am">AM</button>
+                </div>
+                <af-theme-toggle></af-theme-toggle>
+            </div>
         </div>
     </nav>
 
-    <!-- Hero Section with Pattern Background -->
+    <!-- Hero Section -->
     <section class="hero">
-        <div class="hero-patterns">
-            <svg class="pattern kente" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <pattern id="kente-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                        <rect x="0" y="0" width="20" height="20" fill="#C55A11"/>
-                        <rect x="20" y="0" width="20" height="20" fill="#FFD700"/>
-                        <rect x="0" y="20" width="20" height="20" fill="#FFD700"/>
-                        <rect x="20" y="20" width="20" height="20" fill="#C55A11"/>
-                    </pattern>
-                </defs>
-                <rect width="400" height="400" fill="url(#kente-pattern)"/>
-            </svg>
-            <svg class="pattern ndebele" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <pattern id="ndebele-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-                        <line x1="0" y1="0" x2="60" y2="60" stroke="#164B35" stroke-width="3"/>
-                        <line x1="60" y1="0" x2="0" y2="60" stroke="#FF6B35" stroke-width="3"/>
-                        <circle cx="30" cy="30" r="8" fill="#003D82"/>
-                    </pattern>
-                </defs>
-                <rect width="400" height="400" fill="url(#ndebele-pattern)"/>
-            </svg>
-            <svg class="pattern masai" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <pattern id="masai-pattern" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
-                        <circle cx="20" cy="20" r="8" fill="#FF6B35"/>
-                        <circle cx="60" cy="20" r="8" fill="#C55A11"/>
-                        <circle cx="20" cy="60" r="8" fill="#C55A11"/>
-                        <circle cx="60" cy="60" r="8" fill="#FF6B35"/>
-                        <line x1="0" y1="40" x2="80" y2="40" stroke="#FFD700" stroke-width="2"/>
-                        <line x1="40" y1="0" x2="40" y2="80" stroke="#FFD700" stroke-width="2"/>
-                    </pattern>
-                </defs>
-                <rect width="400" height="400" fill="url(#masai-pattern)"/>
-            </svg>
-        </div>
-
-        <div class="container hero-content">
+        <div class="container hero-container">
             <div class="hero-text">
-                <h2 class="hero-title" data-en="The Design System of Sovereignty" data-sw="Muafaka wa Usanidi wa Ukombozi" data-yo="Ìdọ̀ Adán Ọ̀jọ̀síré" data-am="የስርዓት ንድፍ ለቅna">The Design System of Sovereignty</h2>
-                <p class="hero-subtitle" data-en="Building African digital futures with modern performance and cultural authenticity" data-sw="Kujenga kinabadonimu cha Afrika na utendaji wa kidijitali" data-yo="Ìmọ̀ àwọn Ọmọ ilẹ̀ Afrika pẹ̀lú àsà" data-am="ጆ digitial ወደፊት አፍሪካ ከዘመናዊ አፈጻጸም እና ባህላዊ ህትመት ጋር 構築">Building African digital futures with modern performance and cultural authenticity</p>
-                <p class="hero-description" data-en="AfriCode v4.0.0 is a full-stack framework built on Bun with WebSocket, advanced ORM, and 33 Web Components—designed for developers who value performance, cultural consciousness, and sovereignty." data-sw="AfriCode v4.0.0 ni muafaka kamili iliyojengwa kwa Bun yenye WebSocket na Sehemu 33 za Wavuti" data-yo="AfriCode v4.0.0 jẹ́ mẹ̀ta-ẹ̀tọ́ tí a ṣẹ̀dá fún ẹgbẹ́ ọ̀rẹ́ Afrika">AfriCode v4.0.0 is a full-stack framework built on Bun with WebSocket, advanced ORM, and 33 Web Components—designed for developers who value performance, cultural consciousness, and sovereignty.</p>
+                <h1 class="hero-title" data-en="The Design System of Sovereignty" data-sw="Muafaka wa Usanidi wa Ukombozi" data-yo="Ìdọ̀ Adán Ọ̀jọ̀síré" data-am="የስርዓት ንድፍ ለቅna">The Design System of Sovereignty</h1>
+                <p class="hero-subtitle" data-en="Building African digital futures with modern performance and cultural authenticity" data-sw="Kujenga kinabadonimu cha Afrika na utendaji wa kidijitali" data-yo="Ìmọ̀ àwọn Ọmọ ilẹ̀ Afrika pẹ̀lú àsà" data-am="ጆ digitial ወደፊት አፍሪካ ከዘመናዊ አፈጻጸም እና ባህላዊ ህትመት ጋር">Building African digital futures with modern performance and cultural authenticity</p>
+                <p class="hero-description" data-en="AfriCode v4.0.0 is a full-stack framework built on Bun with WebSocket, advanced ORM, and 33 Web Components—designed for developers who value performance, cultural consciousness, and sovereignty." data-sw="AfriCode v4.0.0 ni muafaka kamili iliyojengwa kwa Bun yenye WebSocket na Sehemu 33 za Wavuti" data-yo="AfriCode v4.0.0 jẹ́ mẹ̀ta-ẹ̀tọ́ tí a ṣẹ̀dá fún ẹgbẹ́ ọ̀rẹ́ Afrika" data-am="AfriCode v4.0.0 ni mfumo kamili iliyojengwa">AfriCode v4.0.0 is a full-stack framework built on Bun with WebSocket, advanced ORM, and 33 Web Components—designed for developers who value performance, cultural consciousness, and sovereignty.</p>
                 <div class="hero-buttons">
                     <button class="btn btn-primary" onclick="scrollTo('#cta')">📦 Install Now</button>
                     <a href="https://github.com/tap2payco/AfriCode-js" class="btn btn-secondary" target="_blank">💻 View on GitHub</a>
                 </div>
                 <div class="hero-stats">
                     <div class="stat">
-                        <strong>389</strong>
+                        <strong>484</strong>
                         <span data-en="Tests Passing" data-sw="Mitihani inayopita" data-yo="Àdẹ̀kọ̀ ní àǹfàní">Tests Passing</span>
                     </div>
                     <div class="stat">
@@ -95,27 +58,19 @@
                         <span data-en="Web Components" data-sw="Sehemu za Wavuti" data-yo="Àwọn Àpilẹ̀kí Wẹ́bù">Web Components</span>
                     </div>
                     <div class="stat">
+                        <strong>6</strong>
+                        <span data-en="Tribal Patterns" data-sw="Muundo wa Kabila" data-yo="Àwọn Ìdọ̀ Ẹlòmọ̀">Tribal Patterns</span>
+                    </div>
+                    <div class="stat">
                         <strong>v4.0.0</strong>
                         <span data-en="Production Ready" data-sw="Tayari kwa Uzalishaji" data-yo="Ní ìpele fún Iṣẹ">Production Ready</span>
                     </div>
-                    <div class="stat">
-                        <strong>0</strong>
-                        <span data-en="External Dependencies" data-sw="Tegemezi za Nje" data-yo="Àṣà Ìta">External Dependencies</span>
-                    </div>
                 </div>
             </div>
+            
             <div class="hero-visual">
-                <svg class="cultural-pattern" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Kuba Pattern inspired -->
-                    <circle cx="150" cy="150" r="140" fill="#164B35" opacity="0.1"/>
-                    <path d="M 150 30 L 250 100 L 220 220 L 80 220 L 50 100 Z" fill="#C55A11" opacity="0.8"/>
-                    <circle cx="150" cy="150" r="80" fill="#FFD700"/>
-                    <polygon points="150,90 190,140 170,200 130,200 110,140" fill="#FF6B35"/>
-                    <circle cx="150" cy="150" r="40" fill="#003D82"/>
-                    <!-- Geometric patterns -->
-                    <line x1="80" y1="150" x2="220" y2="150" stroke="#FFD700" stroke-width="3"/>
-                    <line x1="150" y1="80" x2="150" y2="220" stroke="#FFD700" stroke-width="3"/>
-                </svg>
+                <!-- Procedurally generated pattern showcase -->
+                <div id="pattern-hero" class="hero-pattern-display"></div>
             </div>
         </div>
     </section>
