@@ -57,14 +57,15 @@ ${colors.gold}╔═════════════════════
     const templateName = templateIdx > -1 ? args[templateIdx + 1] : 'starter';
 
     // Validate template
-    const validTemplates = ['starter', 'starter-3d', '3d'];
-    // Map '3d' alias to 'starter-3d'
-    const actualTemplate = templateName === '3d' ? 'starter-3d' : (templateName || 'starter');
+    const validTemplates = ['starter', 'starter-3d', 'starter-tailwind', 'starter-react', '3d', 'tailwind', 'react'];
+    // Map short aliases to full template directory names
+    const aliasMap = { '3d': 'starter-3d', 'tailwind': 'starter-tailwind', 'react': 'starter-react' };
+    const actualTemplate = aliasMap[templateName] || templateName || 'starter';
 
     const templateDir = path.join(FRAMEWORK_ROOT, 'templates', actualTemplate);
 
     if (!existsSync(templateDir)) {
-      throw new Error(`Template "${actualTemplate}" not found. Available: starter, 3d`);
+      throw new Error(`Template "${actualTemplate}" not found. Available: starter, tailwind, react, 3d`);
     }
 
     console.log(`${colors.blue}ℹ Using template: ${actualTemplate}${colors.reset}`);
@@ -96,7 +97,9 @@ ${colors.gold}╔═════════════════════
     }
 
     // 5. Auto-generate index.js if missing
-    const indexPath = path.join(projectDir, 'index.js');
+    const srcDir = path.join(projectDir, 'src');
+    await mkdir(srcDir, { recursive: true });
+    const indexPath = path.join(srcDir, 'index.js');
     if (!existsSync(indexPath)) {
       const indexContent = `/**
  * AfriCode App Entry Point
@@ -131,11 +134,11 @@ export default function App() {
     // 6. Success Message
     console.log(`${colors.green}✓ Project created successfully!${colors.reset}\n`);
     console.log(`${colors.bold}Your project contains:${colors.reset}`);
-    console.log(`  ${colors.blue}core/${colors.reset}       - State & Pattern Engine`);
-    console.log(`  ${colors.blue}components/${colors.reset} - 24+ UI Components`);
-    console.log(`  ${colors.blue}styles/${colors.reset}     - Design Tokens`);
-    console.log(`  ${colors.blue}pages/${colors.reset}      - Documentation & Demos`);
-    console.log(`  ${colors.blue}index.js${colors.reset}   - App Entry Point (auto-generated)`);
+    console.log(`  ${colors.blue}africode.config.js${colors.reset} - Framework Configuration`);
+    console.log(`  ${colors.blue}src/components/${colors.reset}    - 24+ UI Components`);
+    console.log(`  ${colors.blue}src/styles/${colors.reset}        - Design Tokens`);
+    console.log(`  ${colors.blue}src/pages/${colors.reset}         - Documentation & Demos`);
+    console.log(`  ${colors.blue}src/index.js${colors.reset}       - App Entry Point (auto-generated)`);
     console.log(`\n${colors.bold}Next steps:${colors.reset}`);
     console.log(`  ${colors.dim}cd${colors.reset} ${projectName}`);
     console.log(`  ${colors.dim}bun install${colors.reset} (if needed)`);

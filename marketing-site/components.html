@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Components - AfriCode Framework</title>
+    <meta name="description" content="33 production-ready Web Components for building full-stack applications with AfriCode.">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="scripts/main.js" defer></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1 class="logo"><a href="index.html">🌍 AfriCode</a></h1>
+            </div>
+            <div class="language-switcher">
+                <button class="lang-btn active" data-lang="en">English</button>
+                <button class="lang-btn" data-lang="sw">Kiswahili</button>
+                <button class="lang-btn" data-lang="yo">Yorùbá</button>
+                <button class="lang-btn" data-lang="am">አማርኛ</button>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="index.html#features" class="nav-link">Features</a></li>
+                <li><a href="components.html" class="nav-link active">Components</a></li>
+                <li><a href="docs.html" class="nav-link">Documentation</a></li>
+                <li><a href="index.html#cta" class="nav-link cta-link">Get Started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 data-en="Component Library" data-sw="Maktaba ya Sehemu" data-yo="Ilé Àpilẹ̀kí" data-am="አካል ቅጣቁ">Component Library</h1>
+            <p data-en="33 production-ready Web Components across 8 categories" data-sw="Sehemu 33 za Wavuti zilizohaitiwa kwa uzalishaji katika kategoria 8" data-yo="Sehemu Wavuti 33 tí a munibinu fún iṣedare" data-am="33 ምርት-ዝግጁ ድር ክፍሎች በ8 ምድቦች ውስጥ">33 production-ready Web Components across 8 categories</p>
+        </div>
+    </section>
+
+    <!-- Components Grid -->
+    <section class="components-section">
+        <div class="container">
+            <!-- Navigation Components -->
+            <h2 class="component-category">Navigation (4 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <nav style="background: #f0f0f0; padding: 12px; border-radius: 8px;">
+                            <strong>Navbar</strong>
+                        </nav>
+                    </div>
+                    <h4>Navbar</h4>
+                    <code>&lt;af-navbar&gt;</code>
+                    <p>Responsive navigation bar with mobile menu support</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <aside style="background: #f0f0f0; padding: 12px; border-radius: 8px; width: 150px;">
+                            <strong>Sidebar</strong>
+                        </aside>
+                    </div>
+                    <h4>Sidebar</h4>
+                    <code>&lt;af-sidebar&gt;</code>
+                    <p>Collapsible sidebar for navigation and content</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="display: flex; gap: 8px; background: #f0f0f0; padding: 12px; border-radius: 8px;">
+                            <span style="background: #007bff; color: white; padding: 4px 8px; border-radius: 4px;">Home</span>
+                            <span style="padding: 4px 8px;">About</span>
+                        </div>
+                    </div>
+                    <h4>Tabs</h4>
+                    <code>&lt;af-tabs&gt;</code>
+                    <p>Tabbed interface for organizing content</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="display: flex; gap: 4px; background: #f0f0f0; padding: 12px; border-radius: 8px;">
+                            <button style="padding: 6px 12px; background: #e0e0e0; border: none; border-radius: 4px; cursor: pointer;">◀</button>
+                            <span style="padding: 6px 12px;">1 / 5</span>
+                            <button style="padding: 6px 12px; background: #e0e0e0; border: none; border-radius: 4px; cursor: pointer;">▶</button>
+                        </div>
+                    </div>
+                    <h4>Pagination</h4>
+                    <code>&lt;af-pagination&gt;</code>
+                    <p>Pagination controls for large datasets</p>
+                </div>
+            </div>
+
+            <!-- Layout Components -->
+            <h2 class="component-category">Layout (5 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f0f0f0; padding: 12px; border-radius: 8px;">
+                            <div style="background: #ddd; padding: 8px; border-radius: 4px;">Column 1</div>
+                            <div style="background: #ddd; padding: 8px; border-radius: 4px;">Column 2</div>
+                        </div>
+                    </div>
+                    <h4>Grid</h4>
+                    <code>&lt;af-grid&gt;</code>
+                    <p>Responsive CSS Grid layout system</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="display: flex; gap: 8px; background: #f0f0f0; padding: 12px; border-radius: 8px;">
+                            <div style="background: #ddd; padding: 8px; border-radius: 4px; flex: 1;">Item</div>
+                            <div style="background: #ddd; padding: 8px; border-radius: 4px; flex: 1;">Item</div>
+                        </div>
+                    </div>
+                    <h4>Section</h4>
+                    <code>&lt;af-section&gt;</code>
+                    <p>Semantic container for page sections</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: linear-gradient(to bottom, #007bff, #0056b3); color: white; padding: 24px 12px; border-radius: 8px; text-align: center;">
+                            <strong>Hero Section</strong>
+                        </div>
+                    </div>
+                    <h4>Hero</h4>
+                    <code>&lt;af-hero&gt;</code>
+                    <p>Full-width hero banner with call-to-action</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="border-left: 4px solid #007bff; padding: 12px; background: #f0f0f0; border-radius: 4px;">
+                            <strong>Card Title</strong>
+                            <p style="font-size: 12px; margin-top: 4px;">Card content here</p>
+                        </div>
+                    </div>
+                    <h4>Card</h4>
+                    <code>&lt;af-card&gt;</code>
+                    <p>Versatile card component for content grouping</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 8px; border-top: 2px solid #007bff;"></div>
+                    </div>
+                    <h4>Divider</h4>
+                    <code>&lt;af-divider&gt;</code>
+                    <p>Visual separator between sections</p>
+                </div>
+            </div>
+
+            <!-- Form Components -->
+            <h2 class="component-category">Forms (6 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <input type="text" placeholder="Enter text..." style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; width: 100%;">
+                    </div>
+                    <h4>Input</h4>
+                    <code>&lt;af-input&gt;</code>
+                    <p>Text input with validation and error states</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <select style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; width: 100%;">
+                            <option>Select an option...</option>
+                            <option>Option 1</option>
+                            <option>Option 2</option>
+                        </select>
+                    </div>
+                    <h4>Select</h4>
+                    <code>&lt;af-select&gt;</code>
+                    <p>Dropdown select with searchable options</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <label style="display: block; margin-bottom: 8px;">
+                                <input type="checkbox"> Checkbox
+                            </label>
+                        </div>
+                    </div>
+                    <h4>Form</h4>
+                    <code>&lt;af-form&gt;</code>
+                    <p>Form container with built-in validation</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <label style="margin-right: 16px;">
+                                <input type="radio" name="opt"> Radio 1
+                            </label>
+                            <label>
+                                <input type="radio" name="opt"> Radio 2
+                            </label>
+                        </div>
+                    </div>
+                    <h4>Radio Group</h4>
+                    <code>&lt;af-radio-group&gt;</code>
+                    <p>Radio button group for single selection</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <textarea placeholder="Enter text..." style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; width: 100%; font-family: inherit; resize: vertical;"></textarea>
+                    </div>
+                    <h4>Textarea</h4>
+                    <code>&lt;af-textarea&gt;</code>
+                    <p>Multi-line text input with auto-expand</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <label style="display: block; margin-bottom: 4px; font-size: 12px; color: #666;">File Upload</label>
+                            <input type="file" style="font-size: 12px;">
+                        </div>
+                    </div>
+                    <h4>File Input</h4>
+                    <code>&lt;af-file-input&gt;</code>
+                    <p>File upload with drag & drop support</p>
+                </div>
+            </div>
+
+            <!-- Data Display Components -->
+            <h2 class="component-category">Data Display (5 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr style="background: #f0f0f0;">
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Header</th>
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd;">Data</th>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px; border-bottom: 1px solid #ddd;">Row 1</td>
+                                <td style="padding: 8px; border-bottom: 1px solid #ddd;">Value</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <h4>Table</h4>
+                    <code>&lt;af-table&gt;</code>
+                    <p>Data table with sorting and pagination</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <div style="display: flex; align-items: center;">
+                                <div style="background: #007bff; width: 60%; height: 8px; border-radius: 4px;"></div>
+                                <span style="margin-left: 8px; font-size: 12px;">60%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <h4>Progress Bar</h4>
+                    <code>&lt;af-progress&gt;</code>
+                    <p>Progress indicator with custom styling</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; text-align: center;">
+                            <div style="width: 40px; height: 40px; border: 4px solid #f0f0f0; border-top-color: #007bff; border-radius: 50%; margin: 0 auto; animation: spin 1s linear infinite;"></div>
+                        </div>
+                    </div>
+                    <h4>Loader</h4>
+                    <code>&lt;af-loader&gt;</code>
+                    <p>Loading spinner with multiple animation styles</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="display: flex; gap: 8px; background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <span style="background: #e3f2fd; color: #007bff; padding: 4px 8px; border-radius: 12px; font-size: 12px;">Tag 1</span>
+                            <span style="background: #f3e5f5; color: #9c27b0; padding: 4px 8px; border-radius: 12px; font-size: 12px;">Tag 2</span>
+                        </div>
+                    </div>
+                    <h4>Badge</h4>
+                    <code>&lt;af-badge&gt;</code>
+                    <p>Badges for status, tags, and labels</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; text-align: center;">
+                            <div style="background: #ddd; height: 40px; border-radius: 4px; margin-bottom: 8px;"></div>
+                            <div style="background: #ddd; height: 12px; border-radius: 2px; margin-bottom: 8px;"></div>
+                            <div style="background: #ddd; height: 12px; border-radius: 2px;"></div>
+                        </div>
+                    </div>
+                    <h4>Skeleton</h4>
+                    <code>&lt;af-skeleton&gt;</code>
+                    <p>Loading skeleton for content placeholders</p>
+                </div>
+            </div>
+
+            <!-- Feedback Components -->
+            <h2 class="component-category">Feedback (5 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 4px;">
+                            <strong style="color: #856404;">Alert</strong>
+                        </div>
+                    </div>
+                    <h4>Alert</h4>
+                    <code>&lt;af-alert&gt;</code>
+                    <p>Alert messages with success, error, warning, info</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; text-align: center;">
+                            <strong>Modal Title</strong>
+                            <p style="font-size: 12px; margin-top: 8px;">Modal content</p>
+                        </div>
+                    </div>
+                    <h4>Modal</h4>
+                    <code>&lt;af-modal&gt;</code>
+                    <p>Modal dialog with backdrop and animations</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; position: relative;">
+                            <strong>Hover me</strong>
+                            <div style="position: absolute; top: 100%; left: 0; background: #333; color: white; padding: 6px 10px; border-radius: 4px; font-size: 12px; white-space: nowrap; margin-top: 4px;">Tooltip text</div>
+                        </div>
+                    </div>
+                    <h4>Tooltip</h4>
+                    <code>&lt;af-tooltip&gt;</code>
+                    <p>Tooltips with auto-positioning</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #d4edda; border: 1px solid #28a745; padding: 12px; border-radius: 4px;">
+                            <strong style="color: #155724;">Success message</strong>
+                        </div>
+                    </div>
+                    <h4>Toast</h4>
+                    <code>&lt;af-toast&gt;</code>
+                    <p>Toast notifications with auto-dismiss</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; position: relative;">
+                            <button style="padding: 8px 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Menu ▼</button>
+                            <div style="position: absolute; top: 100%; left: 0; background: white; border: 1px solid #ddd; border-radius: 4px; margin-top: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; min-width: 150px;">
+                                <div style="padding: 8px 12px; border-bottom: 1px solid #ddd;">Option 1</div>
+                                <div style="padding: 8px 12px;">Option 2</div>
+                            </div>
+                        </div>
+                    </div>
+                    <h4>Dropdown</h4>
+                    <code>&lt;af-dropdown&gt;</code>
+                    <p>Dropdown menu with keyboard navigation</p>
+                </div>
+            </div>
+
+            <!-- User Profile Components -->
+            <h2 class="component-category">User Profile (4 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; width: 60px; height: 60px; border-radius: 50%; margin: 0 auto;"></div>
+                    </div>
+                    <h4>Avatar</h4>
+                    <code>&lt;af-avatar&gt;</code>
+                    <p>User avatar with fallback and status indicator</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <div style="width: 40px; height: 40px; background: #ddd; border-radius: 50%; margin-bottom: 8px;"></div>
+                            <strong style="font-size: 12px;">Username</strong>
+                            <p style="font-size: 11px; color: #666; margin-top: 4px;">User info</p>
+                        </div>
+                    </div>
+                    <h4>User Profile Card</h4>
+                    <code>&lt;af-user-card&gt;</code>
+                    <p>Compact user profile display</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <div style="width: 100%; height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 8px;"></div>
+                            <div style="width: 80%; height: 8px; background: #ddd; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                    <h4>Kanga Card</h4>
+                    <code>&lt;af-kanga-card&gt;</code>
+                    <p>Cultural pattern card with Kanga textile design</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; text-align: center;">
+                            <div style="width: 100%; height: 12px; background: #007bff; border-radius: 2px; margin-bottom: 4px;"></div>
+                            <div style="width: 100%; height: 12px; background: #9c27b0; border-radius: 2px;"></div>
+                        </div>
+                    </div>
+                    <h4>Cultural Card</h4>
+                    <code>&lt;af-cultural-card&gt;</code>
+                    <p>Card with cultural pattern showcase</p>
+                </div>
+            </div>
+
+            <!-- Advanced Components -->
+            <h2 class="component-category">Advanced (4 components)</h2>
+            <div class="components-grid">
+                <div class="component-item">
+                    <div class="component-preview">
+                        <button style="padding: 8px 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Primary Button</button>
+                    </div>
+                    <h4>Button</h4>
+                    <code>&lt;af-button&gt;</code>
+                    <p>Button component with variants and sizes</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <strong>Pattern Gallery</strong>
+                            <p style="font-size: 12px; margin-top: 4px;">Showcasing African patterns</p>
+                        </div>
+                    </div>
+                    <h4>Pattern Showcase</h4>
+                    <code>&lt;af-pattern-showcase&gt;</code>
+                    <p>Interactive gallery for pattern exploration</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px; text-align: center;">
+                            <span style="font-size: 24px;">🎨</span>
+                        </div>
+                    </div>
+                    <h4>Icon</h4>
+                    <code>&lt;af-icon&gt;</code>
+                    <p>SVG icon library with customizable sizing</p>
+                </div>
+
+                <div class="component-item">
+                    <div class="component-preview">
+                        <div style="background: #f0f0f0; padding: 12px; border-radius: 4px;">
+                            <div style="display: flex; gap: 4px;">
+                                <label><input type="checkbox"> Option 1</label>
+                                <label><input type="checkbox"> Option 2</label>
+                            </div>
+                        </div>
+                    </div>
+                    <h4>Language Switcher</h4>
+                    <code>&lt;af-language-switcher&gt;</code>
+                    <p>Multi-language support component</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Ready to Build?</h2>
+            <p>Start using AfriCode components in your project today</p>
+            <div class="cta-buttons">
+                <a href="index.html#cta" class="btn btn-primary">Install AfriCode</a>
+                <a href="docs.html" class="btn btn-secondary">View Documentation</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>AfriCode</h4>
+                    <p>A full-stack framework for African web applications.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links</h4>
+                    <ul>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="https://github.com/tap2payco/AfriCode-js" target="_blank">GitHub</a></li>
+                        <li><a href="https://www.npmjs.com/package/africode" target="_blank">npm Package</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Version</h4>
+                    <p>v4.0.0</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 tap2payco. Licensed under AGPL v3. <a href="LICENSE_COMMERCIAL">Commercial license available</a>.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js"></script>
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>

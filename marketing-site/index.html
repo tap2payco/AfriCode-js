@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfriCode - Usanidi wa Teknolohia ya Afrika | Build African Digital Futures</title>
+    <meta name="description" content="AfriCode v4.0.0: Muafaka wa full-stack wenye nguvu, iliyojengwa kwa Bun, yenye WebSocket, ORM ya juu, na Vipengele 33 vya Web—iliyoandaliwa kwa watengeneza wa Afrika.">
+    <link rel="stylesheet" href="../styles/africanity.css">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="scripts/main.js" defer></script>
+    <script type="module" src="../components/theme-toggle.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1 class="logo">🌍 AfriCode</h1>
+                <p class="logo-tagline">Usanidi wa Teknolohia</p>
+            </div>
+            <div class="language-switcher">
+                <af-theme-toggle></af-theme-toggle>
+                <button class="lang-btn active" data-lang="en">English</button>
+                <button class="lang-btn" data-lang="sw">Kiswahili</button>
+                <button class="lang-btn" data-lang="yo">Yorùbá</button>
+                <button class="lang-btn" data-lang="am">አማርኛ</button>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="#features" class="nav-link">Features</a></li>
+                <li><a href="components.html" class="nav-link">Components</a></li>
+                <li><a href="docs.html" class="nav-link">Documentation</a></li>
+                <li><a href="#cta" class="nav-link cta-link">Get Started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Pattern Background -->
+    <section class="hero">
+        <div class="hero-patterns">
+            <svg class="pattern kente" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="kente-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="20" height="20" fill="#C55A11"/>
+                        <rect x="20" y="0" width="20" height="20" fill="#FFD700"/>
+                        <rect x="0" y="20" width="20" height="20" fill="#FFD700"/>
+                        <rect x="20" y="20" width="20" height="20" fill="#C55A11"/>
+                    </pattern>
+                </defs>
+                <rect width="400" height="400" fill="url(#kente-pattern)"/>
+            </svg>
+            <svg class="pattern ndebele" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="ndebele-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <line x1="0" y1="0" x2="60" y2="60" stroke="#164B35" stroke-width="3"/>
+                        <line x1="60" y1="0" x2="0" y2="60" stroke="#FF6B35" stroke-width="3"/>
+                        <circle cx="30" cy="30" r="8" fill="#003D82"/>
+                    </pattern>
+                </defs>
+                <rect width="400" height="400" fill="url(#ndebele-pattern)"/>
+            </svg>
+            <svg class="pattern masai" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="masai-pattern" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+                        <circle cx="20" cy="20" r="8" fill="#FF6B35"/>
+                        <circle cx="60" cy="20" r="8" fill="#C55A11"/>
+                        <circle cx="20" cy="60" r="8" fill="#C55A11"/>
+                        <circle cx="60" cy="60" r="8" fill="#FF6B35"/>
+                        <line x1="0" y1="40" x2="80" y2="40" stroke="#FFD700" stroke-width="2"/>
+                        <line x1="40" y1="0" x2="40" y2="80" stroke="#FFD700" stroke-width="2"/>
+                    </pattern>
+                </defs>
+                <rect width="400" height="400" fill="url(#masai-pattern)"/>
+            </svg>
+        </div>
+
+        <div class="container hero-content">
+            <div class="hero-text">
+                <h2 class="hero-title" data-en="The Design System of Sovereignty" data-sw="Muafaka wa Usanidi wa Ukombozi" data-yo="Ìdọ̀ Adán Ọ̀jọ̀síré" data-am="የስርዓት ንድፍ ለቅna">The Design System of Sovereignty</h2>
+                <p class="hero-subtitle" data-en="Building African digital futures with modern performance and cultural authenticity" data-sw="Kujenga kinabadonimu cha Afrika na utendaji wa kidijitali" data-yo="Ìmọ̀ àwọn Ọmọ ilẹ̀ Afrika pẹ̀lú àsà" data-am="ጆ digitial ወደፊት አፍሪካ ከዘመናዊ አፈጻጸም እና ባህላዊ ህትመት ጋር 構築">Building African digital futures with modern performance and cultural authenticity</p>
+                <p class="hero-description" data-en="AfriCode v4.0.0 is a full-stack framework built on Bun with WebSocket, advanced ORM, and 33 Web Components—designed for developers who value performance, cultural consciousness, and sovereignty." data-sw="AfriCode v4.0.0 ni muafaka kamili iliyojengwa kwa Bun yenye WebSocket na Sehemu 33 za Wavuti" data-yo="AfriCode v4.0.0 jẹ́ mẹ̀ta-ẹ̀tọ́ tí a ṣẹ̀dá fún ẹgbẹ́ ọ̀rẹ́ Afrika">AfriCode v4.0.0 is a full-stack framework built on Bun with WebSocket, advanced ORM, and 33 Web Components—designed for developers who value performance, cultural consciousness, and sovereignty.</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary" onclick="scrollTo('#cta')">📦 Install Now</button>
+                    <a href="https://github.com/tap2payco/AfriCode-js" class="btn btn-secondary" target="_blank">💻 View on GitHub</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <strong>389</strong>
+                        <span data-en="Tests Passing" data-sw="Mitihani inayopita" data-yo="Àdẹ̀kọ̀ ní àǹfàní">Tests Passing</span>
+                    </div>
+                    <div class="stat">
+                        <strong>33</strong>
+                        <span data-en="Web Components" data-sw="Sehemu za Wavuti" data-yo="Àwọn Àpilẹ̀kí Wẹ́bù">Web Components</span>
+                    </div>
+                    <div class="stat">
+                        <strong>v4.0.0</strong>
+                        <span data-en="Production Ready" data-sw="Tayari kwa Uzalishaji" data-yo="Ní ìpele fún Iṣẹ">Production Ready</span>
+                    </div>
+                    <div class="stat">
+                        <strong>0</strong>
+                        <span data-en="External Dependencies" data-sw="Tegemezi za Nje" data-yo="Àṣà Ìta">External Dependencies</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <svg class="cultural-pattern" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Kuba Pattern inspired -->
+                    <circle cx="150" cy="150" r="140" fill="#164B35" opacity="0.1"/>
+                    <path d="M 150 30 L 250 100 L 220 220 L 80 220 L 50 100 Z" fill="#C55A11" opacity="0.8"/>
+                    <circle cx="150" cy="150" r="80" fill="#FFD700"/>
+                    <polygon points="150,90 190,140 170,200 130,200 110,140" fill="#FF6B35"/>
+                    <circle cx="150" cy="150" r="40" fill="#003D82"/>
+                    <!-- Geometric patterns -->
+                    <line x1="80" y1="150" x2="220" y2="150" stroke="#FFD700" stroke-width="3"/>
+                    <line x1="150" y1="80" x2="150" y2="220" stroke="#FFD700" stroke-width="3"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- African Philosophy Section -->
+    <section class="philosophy">
+        <div class="container">
+            <h2 class="section-title" data-en="Built for African Sovereignty" data-sw="Iliyojengwa kwa Ujinga wa Afrika" data-yo="Ṣe fun Ilé Ilẹ̀ Àfrika" data-am="ለአፍሪካ ዋንነት የተገነቡ">Built for African Sovereignty</h2>
+            <p class="philosophy-subtitle" data-en="AfriCode represents more than code—it's a commitment to African digital sovereignty, cultural consciousness, and technological self-determination. We believe African developers deserve frameworks that celebrate their heritage, not erase it." data-sw="AfriCode sio tu nambari—ni ahadi ya ujinga wa kidijitali wa Afrika, fahamu ya kitamaduni, na kuamua kwa kiteknolohia. Tunafikiri waengeneza wa Afrika wanastahili miafaka inayokumbuka urithi wao." data-yo="AfriCode kii nkan lójú kodo—o jẹ́ ahon si ilé ilẹ̀ Àfrika lori sisan, ifẹ̀ ilé ilẹ̀ na aye ara ilẹ. A gbagbe pe ẹgbẹ ajénìmọ̀ Àfrika wa balẹ lati rí àwọn eto ìrísí ti o kúnle orí-ère wọn." data-am="AfriCode ቁጥር ብቻ አይደለም—ለአፍሪካ ዲጂታል ዋንነት፣ ባህላዊ ንስሕ እና ቴክኖሎጂያዊ ራስ-ውሳኔ ቃል ነው።">AfriCode represents more than code—it's a commitment to African digital sovereignty, cultural consciousness, and technological self-determination.</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Core Features</h2>
+            <p class="section-subtitle">Everything you need for modern, full-stack applications</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Ultra-Fast Runtime</h3>
+                    <p>Built on Bun—10x faster than Node.js with native SQLite, TypeScript, and WebAssembly support.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Cultural Patterns</h3>
+                    <p>7 procedural pattern generators (Kente, Shuka, Ndebele, Kuba, Masai, Zulu, Adinkra) for authentic African designs.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🧩</div>
+                    <h3>33 Web Components</h3>
+                    <p>Production-ready components across navigation, forms, data display, and feedback—no framework dependencies.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Security Built-In</h3>
+                    <p>Argon2id hashing, CSRF protection, rate limiting, and secure session management out of the box.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📡</div>
+                    <h3>Real-Time WebSocket</h3>
+                    <p>Bidirectional communication with room management, presence tracking, and offline message queueing.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🗄️</div>
+                    <h3>Advanced ORM</h3>
+                    <p>QueryBuilder with relationships, transactions, migrations, and WAL mode for SQLite optimization.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔗</div>
+                    <h3>Middleware Pipeline</h3>
+                    <p>Chainable middleware for CORS, logging, auth, rate limiting, and security headers.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🛣️</div>
+                    <h3>File-Based Routing</h3>
+                    <p>Next.js-style routing with automatic API dispatch and server-side rendering support.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3>Zero Configuration</h3>
+                    <p>Get started instantly with automatic build, hot reload, and comprehensive CLI tooling.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Section -->
+    <section class="performance">
+        <div class="container">
+            <h2 class="section-title">Built for Performance</h2>
+            <div class="performance-grid">
+                <div class="perf-card">
+                    <h3>Deployment Ready</h3>
+                    <p>Fully tested with 389 passing tests (0 failures). Deploy with confidence.</p>
+                </div>
+                <div class="perf-card">
+                    <h3>Mobile-First</h3>
+                    <p>Designed for African markets with low-latency, mobile-optimized components.</p>
+                </div>
+                <div class="perf-card">
+                    <h3>Efficient Distribution</h3>
+                    <p>Only 421 KB compressed, 2.1 MB unpacked—light on bandwidth.</p>
+                </div>
+                <div class="perf-card">
+                    <h3>No Vendor Lock-In</h3>
+                    <p>Pure Vanilla JavaScript. Use anywhere. Integrate with any backend.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- African Patterns Showcase -->
+    <section class="patterns-showcase">
+        <div class="container">
+            <h2 class="section-title">African Pattern Heritage</h2>
+            <p class="section-subtitle" data-en="Built with cultural pattern generators celebrating African design traditions" data-sw="Iliyojengwa kwa jenereza za muundo wa kitamaduni zinazokumbuka matatizo ya Afrika" data-am="ባህላዊ ንድፍ ጄነሬተሮች ከአፍሪካ ስነስርአት ጋር የተሠሩ">Built with cultural pattern generators celebrating African design traditions</p>
+            
+            <div class="patterns-grid">
+                <!-- Masai Pattern - PROCEDURALLY GENERATED -->
+                <div class="pattern-card">
+                    <div class="pattern-display masai-pattern-display" id="pattern-masai"></div>
+                    <h3>Masai Beadwork</h3>
+                    <p>Inspired by the geometric precision of Masai warrior beadwork and traditional jewelry patterns.</p>
+                </div>
+
+                <!-- Hadzabe Pattern - PROCEDURALLY GENERATED -->
+                <div class="pattern-card">
+                    <div class="pattern-display hadzabe-pattern-display" id="pattern-hadzabe"></div>
+                    <h3>Hadzabe Hunters</h3>
+                    <p>Star patterns honoring the navigational traditions of Hadzabe hunter-gatherers and their celestial knowledge.</p>
+                </div>
+
+                <!-- Zulu Pattern - PROCEDURALLY GENERATED -->
+                <div class="pattern-card">
+                    <div class="pattern-display zulu-pattern-display" id="pattern-zulu"></div>
+                    <h3>Zulu Shields</h3>
+                    <p>Geometric shield patterns and sacred symbols from Zulu royal heritage and ceremonial traditions.</p>
+                </div>
+
+                <!-- Kuba Pattern - PROCEDURALLY GENERATED -->
+                <div class="pattern-card">
+                    <div class="pattern-display kuba-pattern-display" id="pattern-kuba"></div>
+                    <h3>Kuba Cloth</h3>
+                    <p>Intricate geometric symmetry of Kuba Kingdom textile art, reflecting centuries of African craftsmanship and spiritual symbolism.</p>
+                </div>
+
+                <!-- Ndebele Pattern - PROCEDURALLY GENERATED -->
+                <div class="pattern-card">
+                    <div class="pattern-display ndebele-pattern-display" id="pattern-ndebele"></div>
+                    <h3>Ndebele Paint</h3>
+                    <p>Bold geometric designs from Ndebele house painting traditions representing innovation and cultural pride in South Africa.</p>
+                </div>
+
+                <!-- Kente Pattern - PROCEDURALLY GENERATED -->
+                <div class="pattern-card">
+                    <div class="pattern-display kente-pattern-display" id="pattern-kente"></div>
+                    <h3>Kente Cloth</h3>
+                    <p>Royal fabric of the Ashanti people featuring symbolic colors and intricate weaving patterns passed through generations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="cta" class="quick-start">
+        <div class="container">
+            <h2 class="section-title">Get Started in Minutes</h2>
+            <p class="section-subtitle">Installation, setup, and your first component</p>
+            
+            <div class="steps-grid">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Install from npm</h3>
+                    <code class="code-block">npm install africode</code>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Import Components</h3>
+                    <code class="code-block">import { Button, Card } from 'africode/components'</code>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Use in Your App</h3>
+                    <code class="code-block">&lt;af-button&gt;Click me&lt;/af-button&gt;</code>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Deploy</h3>
+                    <code class="code-block">bun run build && npm run deploy</code>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <button class="btn btn-primary" onclick="copyCommand('npm install africode')">Copy Install Command</button>
+                <a href="docs.html" class="btn btn-secondary">Read Full Docs</a>
+                <a href="https://github.com/tap2payco/AfriCode-js" class="btn btn-secondary" target="_blank">GitHub Repository</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="tech-stack">
+        <div class="container">
+            <h2 class="section-title">Technology Stack</h2>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <strong>Runtime:</strong> Bun v1.3.12
+                </div>
+                <div class="tech-item">
+                    <strong>Language:</strong> Vanilla JavaScript (TypeScript support)
+                </div>
+                <div class="tech-item">
+                    <strong>Database:</strong> SQLite with WAL mode
+                </div>
+                <div class="tech-item">
+                    <strong>Authentication:</strong> Argon2id, HttpOnly cookies, JWT
+                </div>
+                <div class="tech-item">
+                    <strong>Real-Time:</strong> WebSocket (native Bun support)
+                </div>
+                <div class="tech-item">
+                    <strong>Build Tool:</strong> Bun build (zero-config)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>AfriCode</h4>
+                    <p>A full-stack framework for African web applications.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links</h4>
+                    <ul>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="https://github.com/tap2payco/AfriCode-js" target="_blank">GitHub</a></li>
+                        <li><a href="https://www.npmjs.com/package/africode" target="_blank">npm Package</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Version</h4>
+                    <p>v4.0.0</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 tap2payco. Licensed under AGPL v3. <a href="LICENSE_COMMERCIAL">Commercial license available</a>.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

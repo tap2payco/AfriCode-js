@@ -2,39 +2,14 @@
 
 :root {
    /* =========================================
-     CULTURAL PALETTE "PROFOUND DARK"
-     Improved visibility on dark backgrounds
+     CULTURAL PALETTES (Immutable Design Tokens)
      ========================================= */
-   --afri-black: #050505;
-   /* Deepest void */
-   --afri-void: #0f172a;
-   /* Page Background (Slate 900) */
-   --afri-charcoal: #1e293b;
-   /* Surface 1 (Slate 800) */
-   --afri-obsidian: #334155;
-   /* Surface 2 (Slate 700) */
-
    /* Accents */
-   --afri-green: #1EB53A;
-   /* Growth (Tanzania) */
-   --afri-gold: #FCD116;
-   /* Wealth */
-   --afri-blue: #00A3DD;
-   /* Water */
-   --afri-red: #EF3340;
-   /* Vitality */
+   --afri-green: #1EB53A; /* Growth (Tanzania) */
+   --afri-gold: #FCD116;  /* Wealth */
+   --afri-blue: #00A3DD;  /* Water */
+   --afri-red: #EF3340;   /* Vitality */
 
-   /* Text System (High Contrast) */
-   --text-primary: #f8fafc;
-   /* Bright White */
-   --text-secondary: #cbd5e1;
-   /* Muted Gray */
-   --text-muted: #94a3b8;
-   /* Deep Mute */
-
-   /* =========================================
-     CULTURAL PALETTES (Design Tokens)
-     ========================================= */
    /* Maasai (Kenya/Tanzania) */
    --maasai-red: #E31C23;
    --maasai-blue: #00A3DD;
@@ -54,7 +29,6 @@
 
    /* =========================================
      FRACTAL SPACING (FIBONACCI)
-     1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89...
      ========================================= */
    --space-5: 5px;
    --space-8: 8px;
@@ -77,25 +51,61 @@
    --nav-height: 80px;
    --radius-lg: 12px;
    --radius-md: 8px;
-
-   /* Premium Glassmorphism Defaults */
-   --glass-bg: rgba(15, 23, 42, 0.7);
-   --glass-border: rgba(255, 255, 255, 0.1);
+   --radius-sm: 6px;
    --glass-blur: 12px;
 
-   /* =========================================
-     BACKWARD-COMPATIBLE ALIASES
-     Some pages/components reference these older names.
-     ========================================= */
-   --border-color: var(--glass-border);
-   --bg-base: var(--afri-black);
+   /* Backward-compatible aliases */
    --brand-gold: var(--afri-gold);
    --brand-green: var(--afri-green);
-   --text-main: var(--text-primary);
    --slate-800: #1e293b;
    --slate-900: #0f172a;
    --slate-950: #020617;
-   --radius-sm: 6px;
+}
+
+/* =========================================
+  THEME: PROFOUND DARK (Default)
+  ========================================= */
+:root, [data-theme="dark"] {
+   /* Base Backgrounds */
+   --afri-black: #050505;
+   --afri-void: #0f172a;      /* Page Background */
+   --afri-charcoal: #1e293b;  /* Surface 1 */
+   --afri-obsidian: #334155;  /* Surface 2 */
+
+   /* Text System */
+   --text-primary: #f8fafc;
+   --text-secondary: #cbd5e1;
+   --text-muted: #94a3b8;
+
+   /* Structural Variables */
+   --bg-base: var(--afri-void);
+   --glass-bg: rgba(15, 23, 42, 0.7);
+   --glass-border: rgba(255, 255, 255, 0.1);
+   --border-color: var(--glass-border);
+   --text-main: var(--text-primary);
+}
+
+/* =========================================
+  THEME: RADIANT LIGHT
+  ========================================= */
+[data-theme="light"] {
+   /* Base Backgrounds */
+   --afri-black: #ffffff;
+   --afri-void: #f8fafc;      /* Page Background */
+   --afri-charcoal: #ffffff;  /* Surface 1 */
+   --afri-obsidian: #e2e8f0;  /* Surface 2 */
+
+   /* Text System */
+   --text-primary: #0f172a;
+   --text-secondary: #334155;
+   --text-muted: #64748b;
+
+   /* Structural Variables */
+   --bg-base: var(--afri-void);
+   --glass-bg: rgba(255, 255, 255, 0.7);
+   --glass-border: rgba(0, 0, 0, 0.1);
+   --border-color: var(--glass-border);
+   --text-main: var(--text-primary);
 }
 
 body {

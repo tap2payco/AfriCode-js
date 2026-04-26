@@ -40,8 +40,8 @@ export class AfriHero extends AfriCodeComponent {
                     text-align: center;
                     padding: 120px 5%;
                     min-height: 60vh;
-                    background: var(--slate-950, #020617);
-                    color: white;
+                    background: var(--bg-base, #020617);
+                    color: var(--text-main, white);
                     position: relative;
                     overflow: hidden;
                 }
@@ -66,7 +66,7 @@ export class AfriHero extends AfriCodeComponent {
                     line-height: 1.1;
                     margin-bottom: 24px;
                     letter-spacing: -0.04em;
-                    background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.5) 100%);
+                    background: linear-gradient(135deg, var(--text-main, #fff) 30%, var(--text-muted, rgba(255,255,255,0.5)) 100%);
                     -webkit-background-clip: text;
                     -webkit-text-fill-color: transparent;
                 }
@@ -74,7 +74,7 @@ export class AfriHero extends AfriCodeComponent {
                 p {
                     font-family: 'Inter', sans-serif;
                     font-size: clamp(1.1rem, 2vw, 1.5rem);
-                    color: var(--slate-400, #94a3b8);
+                    color: var(--text-secondary, #94a3b8);
                     line-height: 1.5;
                     margin-bottom: 40px;
                     max-width: 700px;

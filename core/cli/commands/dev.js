@@ -35,12 +35,15 @@ export async function dev() {
 
             // 3. JS-First Page Rendering
             const pageName = pathname.replace(/^\//, '').replace(/\.html$/, '');
-            const jsPagePath = `./pages/${pageName}.js`;
+            const cwd = process.cwd();
+            const hasSrc = await Bun.file(nodePath.join(cwd, 'src/pages')).exists() || await Bun.file(nodePath.join(cwd, 'src')).exists();
+            const pagesDir = hasSrc ? 'src/pages' : 'pages';
+            const jsPagePath = `./${pagesDir}/${pageName}.js`;
 
             if (await Bun.file(jsPagePath).exists()) {
                 const start = performance.now();
                 try {
-                    const absPath = nodePath.resolve(process.cwd(), 'pages', `${pageName}.js`);
+                    const absPath = nodePath.resolve(cwd, pagesDir, `${pageName}.js`);
                     const moduleUrl = pathToFileURL(absPath).href + `?t=${Date.now()}`;
                     const pageModule = await import(moduleUrl);
                     let loaderData = {};
@@ -62,9 +65,9 @@ export async function dev() {
             }
 
             // 4. Fallback to Static HTML
-            if (await Bun.file(`./pages${pathname}.html`).exists()) {
+            if (await Bun.file(`./${pagesDir}${pathname}.html`).exists()) {
                 const { renderPage } = await import('../../server/render.js');
-                let response = await renderPage(`./pages${pathname}.html`);
+                let response = await renderPage(`./${pagesDir}${pathname}.html`);
                 let htmlContent = await response.text();
                 // Inject HMR client
                 htmlContent = injectHMRClient(htmlContent);

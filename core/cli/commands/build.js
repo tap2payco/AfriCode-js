@@ -3,6 +3,7 @@
  */
 import { logo, colors } from '../ui.js';
 import { rm, cp, mkdir, readdir, writeFile } from 'fs/promises';
+import { existsSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -11,7 +12,11 @@ export async function build() {
     console.log(`${colors.green}▶ Building for production (SSG + Islands)...${colors.reset}\n`);
 
     const distDir = './dist';
-    const pagesDir = './pages';
+    const cwd = process.cwd();
+    const hasSrc = existsSync(path.join(cwd, 'src'));
+    const pagesDir = hasSrc ? './src/pages' : './pages';
+    const componentsDir = hasSrc ? './src/components' : './components';
+    const stylesDir = hasSrc ? './src/styles' : './styles';
 
     try {
         const buildStart = performance.now();
@@ -26,7 +31,7 @@ export async function build() {
         const __dirname = path.dirname(__filename);
         const frameworkCoreDir = path.resolve(__dirname, '../../');
         const sdkPath = path.join(frameworkCoreDir, 'sdk.js');
-        const projectComponentsPath = path.resolve(process.cwd(), './components/index.js');
+        const projectComponentsPath = path.resolve(cwd, `${componentsDir}/index.js`);
 
         // Check if paths exist before building
         if (!await Bun.file(sdkPath).exists()) {throw new Error(`SDK not found at ${sdkPath}`);}
@@ -99,7 +104,7 @@ export async function build() {
         await writeFile(path.join(distDir, 'sitemap.xml'), sitemapXml);
 
         console.log('  Copying Assets...');
-        if (await Bun.file('./styles').exists()) {await cp('./styles', `${distDir}/styles`, { recursive: true });}
+        if (await Bun.file(stylesDir).exists()) {await cp(stylesDir, `${distDir}/styles`, { recursive: true });}
 
         if (await Bun.file('./server.js').exists()) {
             console.log('  Bundling Production Server...');

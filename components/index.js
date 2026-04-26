@@ -49,6 +49,12 @@ export const componentMap = {
 
     // Auth
     'af-auth': () => import('./auth.js'),
+
+    // Interoperability
+    'af-react': () => import('./react.js'),
+
+    // Theming
+    'af-theme-toggle': () => import('./theme-toggle.js'),
 };
 
 export default componentMap;

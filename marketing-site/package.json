@@ -1,0 +1,28 @@
+{
+  "name": "africode-marketing-site",
+  "version": "1.0.0",
+  "description": "Official marketing site for AfriCode framework v4.0.0",
+  "main": "index.html",
+  "scripts": {
+    "dev": "bun run --allow-all ./server.js",
+    "start": "bun run --allow-all ./server.js",
+    "build": "echo 'Static site - no build needed'",
+    "serve": "npx http-server . -p 3000"
+  },
+  "keywords": [
+    "africode",
+    "framework",
+    "web-components",
+    "websocket",
+    "orm",
+    "middleware",
+    "bun",
+    "vanilla-javascript"
+  ],
+  "author": "tap2payco (elespio)",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tap2payco/AfriCode-js.git"
+  }
+}

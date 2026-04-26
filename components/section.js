@@ -28,9 +28,9 @@ export class AfriSection extends AfriCodeComponent {
                     color: var(--text-primary);
                 }
                 
-                :host([variant="muted"]) { background: rgba(30, 41, 59, 0.3); }
+                :host([variant="muted"]) { background: var(--bg-surface, rgba(30, 41, 59, 0.3)); }
                 :host([variant="brand"]) { 
-                    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+                    background: linear-gradient(135deg, var(--bg-base) 0%, var(--bg-surface) 100%);
                     border-top: 1px solid var(--glass-border);
                     border-bottom: 1px solid var(--glass-border);
                 }

@@ -71,20 +71,42 @@ export class AfriCodeComponent extends HTMLElement {
     static styleCache = new Map();
 
     /**
-     * Load shared Africanity styles into Shadow DOM
+     * Global stylesheets injected by adapters (e.g. Tailwind, custom design systems).
+     * Each entry must be a CSSStyleSheet instance.
+     * Usage: AfriCodeComponent.injectGlobalSheet(sheet)
+     * @type {CSSStyleSheet[]}
+     */
+    static globalSheets = [];
+
+    /**
+     * Inject a global CSSStyleSheet into every AfriCode component's Shadow DOM.
+     * This is the primary integration point for external CSS frameworks like Tailwind.
+     * @param {CSSStyleSheet} sheet - A Constructable Stylesheet instance
+     */
+    static injectGlobalSheet(sheet) {
+        if (!(sheet instanceof CSSStyleSheet)) {
+            console.error('[AfriCode] injectGlobalSheet requires a CSSStyleSheet instance.');
+            return;
+        }
+        if (!AfriCodeComponent.globalSheets.includes(sheet)) {
+            AfriCodeComponent.globalSheets.push(sheet);
+        }
+    }
+
+    /**
+     * Load shared Africanity styles into Shadow DOM.
      * Optimized to fetch only once per session.
+     * Also adopts any globally injected sheets (e.g. Tailwind utilities).
      */
     async loadStyles() {
-        // Smarter pathing: Try local path first, fallback to node_modules if needed
         const styleUrl = '/styles/africanity.css';
-
-        // Internal helper to check if path exists or should be adjusted
-        // In browser context, we can check window.AFRICODE_STYLE_SETTING if we had one
-        // For now, we try to detect if we're in a common dev environment
 
         // 1. Check cache first
         if (AfriCodeComponent.styleCache.has(styleUrl)) {
-            this.shadowRoot.adoptedStyleSheets = [AfriCodeComponent.styleCache.get(styleUrl)];
+            this.shadowRoot.adoptedStyleSheets = [
+                AfriCodeComponent.styleCache.get(styleUrl),
+                ...AfriCodeComponent.globalSheets
+            ];
             return;
         }
 
@@ -99,8 +121,11 @@ export class AfriCodeComponent extends HTMLElement {
             // Cache it
             AfriCodeComponent.styleCache.set(styleUrl, styleSheet);
 
-            // Apply
-            this.shadowRoot.adoptedStyleSheets = [styleSheet];
+            // Apply core + any global sheets
+            this.shadowRoot.adoptedStyleSheets = [
+                styleSheet,
+                ...AfriCodeComponent.globalSheets
+            ];
         } catch (err) {
             console.warn('AfriCode: Failed to load core styles', err);
         }

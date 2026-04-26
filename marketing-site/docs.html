@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation - AfriCode Framework</title>
+    <meta name="description" content="Complete documentation for AfriCode v4.0.0 - installation, usage, API reference, and deployment guides.">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <script src="scripts/main.js" defer></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1 class="logo"><a href="index.html">🌍 AfriCode</a></h1>
+            </div>
+            <div class="language-switcher">
+                <button class="lang-btn active" data-lang="en">English</button>
+                <button class="lang-btn" data-lang="sw">Kiswahili</button>
+                <button class="lang-btn" data-lang="yo">Yorùbá</button>
+                <button class="lang-btn" data-lang="am">አማርኛ</button>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="index.html#features" class="nav-link">Features</a></li>
+                <li><a href="components.html" class="nav-link">Components</a></li>
+                <li><a href="docs.html" class="nav-link active">Documentation</a></li>
+                <li><a href="index.html#cta" class="nav-link cta-link">Get Started</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 data-en="Documentation" data-sw="Hati za Maelezo" data-yo="Alaye" data-am="ሰነድ">Documentation</h1>
+            <p data-en="Complete guides for installing, using, and deploying AfriCode" data-sw="Mwongozo kamili wa kuongeza, kutumia, na kuweka kupya AfriCode" data-yo="Itọ́sọn kòmòlẹ fún fi siso, lilo, ati igbewolé AfriCode" data-am="AfriCode ለማስተካከል ፣ ለመጠቀም እና ለማስተናገድ ጠቅላላ መመሪያ">Complete guides for installing, using, and deploying AfriCode</p>
+        </div>
+    </section>
+
+    <!-- Documentation Content -->
+    <section class="docs-section">
+        <div class="container docs-grid">
+            <aside class="docs-sidebar">
+                <nav class="docs-nav">
+                    <h3>Getting Started</h3>
+                    <ul>
+                        <li><a href="#installation">Installation</a></li>
+                        <li><a href="#quick-start">Quick Start</a></li>
+                        <li><a href="#project-structure">Project Structure</a></li>
+                    </ul>
+
+                    <h3>Core Concepts</h3>
+                    <ul>
+                        <li><a href="#components">Web Components</a></li>
+                        <li><a href="#routing">File-Based Routing</a></li>
+                        <li><a href="#state">Reactive State</a></li>
+                    </ul>
+
+                    <h3>Advanced</h3>
+                    <ul>
+                        <li><a href="#database">Database & ORM</a></li>
+                        <li><a href="#websocket">WebSocket</a></li>
+                        <li><a href="#middleware">Middleware Pipeline</a></li>
+                        <li><a href="#authentication">Authentication</a></li>
+                    </ul>
+
+                    <h3>Deployment</h3>
+                    <ul>
+                        <li><a href="#build">Building</a></li>
+                        <li><a href="#deployment">Deployment Guide</a></li>
+                        <li><a href="#performance">Performance</a></li>
+                    </ul>
+
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="https://github.com/tap2payco/AfriCode-js" target="_blank">GitHub Repository</a></li>
+                        <li><a href="https://www.npmjs.com/package/africode" target="_blank">npm Package</a></li>
+                        <li><a href="https://bun.sh" target="_blank">Bun Runtime</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main class="docs-content">
+                <!-- Installation -->
+                <section id="installation" class="doc-section">
+                    <h2>Installation</h2>
+                    <p>AfriCode requires Node.js v16+ and npm v8+ (or equivalent package manager).</p>
+                    
+                    <h3>Install from npm</h3>
+                    <div class="code-block">
+                        <pre>npm install africode</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+
+                    <h3>Install Bun Runtime (Optional but Recommended)</h3>
+                    <p>For best performance, install Bun:</p>
+                    <div class="code-block">
+                        <pre>curl -fsSL https://bun.sh/install | bash</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <p>Or on Windows:</p>
+                    <div class="code-block">
+                        <pre>winget install oven-sh.bun</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+
+                    <h3>Verify Installation</h3>
+                    <div class="code-block">
+                        <pre>npm list africode
+bun --version</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Quick Start -->
+                <section id="quick-start" class="doc-section">
+                    <h2>Quick Start</h2>
+                    
+                    <h3>1. Create HTML File</h3>
+                    <div class="code-block">
+                        <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;My AfriCode App&lt;/title&gt;
+    &lt;link rel="stylesheet" href="node_modules/africode/styles/main.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;af-button&gt;Click me&lt;/af-button&gt;
+    &lt;script type="module" src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+
+                    <h3>2. Create JavaScript Module</h3>
+                    <div class="code-block">
+                        <pre>// app.js
+import { Button, Card } from 'africode/components';
+
+// Components are now available
+const button = document.querySelector('af-button');
+button.addEventListener('click', () => {
+    console.log('Button clicked!');
+});</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+
+                    <h3>3. Start Development Server</h3>
+                    <div class="code-block">
+                        <pre>bun dev
+# or with npm
+npm run dev</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Web Components -->
+                <section id="components" class="doc-section">
+                    <h2>Web Components</h2>
+                    <p>AfriCode provides 33 production-ready Web Components. All components follow the Web Components standard and work with any JavaScript framework (or no framework).</p>
+
+                    <h3>Using Components</h3>
+                    <div class="code-block">
+                        <pre>// Import component
+import { Button } from 'africode/components';
+
+// Use as HTML element
+&lt;af-button variant="primary" size="lg"&gt;
+    Click me
+&lt;/af-button&gt;</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+
+                    <p>See the <a href="components.html">Components page</a> for a complete gallery of all 33 components.</p>
+                </section>
+
+                <!-- Routing -->
+                <section id="routing" class="doc-section">
+                    <h2>File-Based Routing</h2>
+                    <p>AfriCode uses Next.js-style file-based routing. Create files in the <code>pages/</code> directory:</p>
+                    <div class="code-block">
+                        <pre>pages/
+├── index.html        → /
+├── about.html        → /about
+├── blog/
+│   └── post.html     → /blog/post
+└── api/
+    └── users.js      → /api/users</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Reactive State -->
+                <section id="state" class="doc-section">
+                    <h2>Reactive State Management</h2>
+                    <p>Use proxy-based reactive state with no virtual DOM:</p>
+                    <div class="code-block">
+                        <pre>import { createReactiveState, createSignal, createEffect } from 'africode/core';
+
+// Create reactive state
+const state = createReactiveState({ count: 0 });
+
+// Create signals
+const [count, setCount] = createSignal(0);
+
+// Create effects
+createEffect(() => {
+    console.log('Count:', count());
+});</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Database -->
+                <section id="database" class="doc-section">
+                    <h2>Database & ORM</h2>
+                    <p>AfriCode includes a powerful ORM for SQLite with QueryBuilder, transactions, and migrations:</p>
+                    <div class="code-block">
+                        <pre>import { QueryBuilder, Model, db } from 'africode/core';
+
+// Define model
+class User extends Model {
+    static table = 'users';
+    static schema = {
+        id: 'INTEGER PRIMARY KEY',
+        name: 'TEXT NOT NULL',
+        email: 'TEXT UNIQUE'
+    };
+}
+
+// Use QueryBuilder
+const users = await QueryBuilder
+    .from('users')
+    .where('active', '=', true)
+    .orderBy('created_at', 'DESC')
+    .limit(10)
+    .execute();</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- WebSocket -->
+                <section id="websocket" class="doc-section">
+                    <h2>Real-Time WebSocket</h2>
+                    <p>Built-in WebSocket support with room management and presence tracking:</p>
+                    <div class="code-block">
+                        <pre>import { WebSocketServer, WebSocketClient } from 'africode/core';
+
+// Server-side
+const server = new WebSocketServer();
+server.on('message', (connectionId, event) => {
+    server.broadcast('response', { 
+        message: 'Echo: ' + event.data 
+    });
+});
+
+// Client-side
+const client = new WebSocketClient('ws://localhost:3000', userId);
+client.on('response', (payload) => {
+    console.log('Received:', payload.message);
+});
+client.send({ type: 'message', data: 'Hello!' });</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Middleware -->
+                <section id="middleware" class="doc-section">
+                    <h2>Middleware Pipeline</h2>
+                    <p>Chainable middleware for cross-cutting concerns:</p>
+                    <div class="code-block">
+                        <pre>import { MiddlewareApp } from 'africode/core';
+
+const app = new MiddlewareApp();
+
+app
+    .use(cors({ origin: '*' }))
+    .use(logging('combined'))
+    .use(authRequired())
+    .use(rateLimit({ max: 100, window: 60000 }))
+    .use(securityHeaders());
+
+// Execute middleware chain
+await app.executeMiddlewares(request, response);</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Authentication -->
+                <section id="authentication" class="doc-section">
+                    <h2>Authentication</h2>
+                    <p>Secure authentication with Argon2id hashing and HttpOnly cookies:</p>
+                    <div class="code-block">
+                        <pre>import { handleRegister, handleLogin, handleLogout } from 'africode/core';
+
+// Register new user
+POST /api/auth/register
+{
+    "email": "user@example.com",
+    "password": "SecurePass123",
+    "name": "John Doe"
+}
+
+// Login
+POST /api/auth/login
+{
+    "email": "user@example.com",
+    "password": "SecurePass123"
+}
+
+// Response includes HttpOnly cookie
+// Set-Cookie: session_token=...; HttpOnly; SameSite=Strict</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Building -->
+                <section id="build" class="doc-section">
+                    <h2>Building for Production</h2>
+                    <div class="code-block">
+                        <pre>bun build
+# or
+npm run build
+
+# Output files are in dist/</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <p>The build process:</p>
+                    <ul>
+                        <li>Bundles all components and core modules</li>
+                        <li>Minifies CSS and JavaScript</li>
+                        <li>Generates source maps</li>
+                        <li>Optimizes for production</li>
+                    </ul>
+                </section>
+
+                <!-- Deployment -->
+                <section id="deployment" class="doc-section">
+                    <h2>Deployment Guide</h2>
+                    <p>AfriCode apps can be deployed to any static hosting or Node.js platform.</p>
+
+                    <h3>Static Hosting (Vercel, Netlify, GitHub Pages)</h3>
+                    <ol>
+                        <li>Run: <code>npm run build</code></li>
+                        <li>Deploy <code>dist/</code> directory</li>
+                        <li>Configure build command: <code>npm run build</code></li>
+                        <li>Configure output directory: <code>dist</code></li>
+                    </ol>
+
+                    <h3>Heroku Deployment</h3>
+                    <div class="code-block">
+                        <pre>heroku create my-africode-app
+git push heroku main
+
+# Or set buildpack:
+heroku buildpacks:add https://github.com/oven-sh/bun-buildpack</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+
+                    <h3>Docker Deployment</h3>
+                    <div class="code-block">
+                        <pre>FROM oven/bun:latest
+
+WORKDIR /app
+COPY . .
+
+RUN bun install
+RUN bun run build
+
+EXPOSE 3000
+CMD ["bun", "start"]</pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </section>
+
+                <!-- Performance -->
+                <section id="performance" class="doc-section">
+                    <h2>Performance Tips</h2>
+                    <ul>
+                        <li><strong>Use Bun Runtime</strong> - 10x faster than Node.js</li>
+                        <li><strong>Enable Database WAL Mode</strong> - Improves concurrent access</li>
+                        <li><strong>Implement Caching</strong> - Cache frequently accessed data</li>
+                        <li><strong>Use Rate Limiting</strong> - Protect against abuse</li>
+                        <li><strong>Optimize Images</strong> - Serve responsive images</li>
+                        <li><strong>Enable Compression</strong> - Use gzip/brotli</li>
+                        <li><strong>Lazy Load Components</strong> - Load components on demand</li>
+                    </ul>
+                </section>
+
+                <!-- Support -->
+                <section id="support" class="doc-section">
+                    <h2>Getting Help</h2>
+                    <ul>
+                        <li><a href="https://github.com/tap2payco/AfriCode-js/issues" target="_blank">GitHub Issues</a> - Report bugs and request features</li>
+                        <li><a href="https://github.com/tap2payco/AfriCode-js/discussions" target="_blank">GitHub Discussions</a> - Ask questions and share ideas</li>
+                        <li><a href="https://www.npmjs.com/package/africode" target="_blank">npm Documentation</a> - Package information</li>
+                        <li><a href="https://bun.sh/docs" target="_blank">Bun Documentation</a> - Runtime reference</li>
+                    </ul>
+                </section>
+            </main>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>AfriCode</h4>
+                    <p>A full-stack framework for African web applications.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links</h4>
+                    <ul>
+                        <li><a href="docs.html">Documentation</a></li>
+                        <li><a href="https://github.com/tap2payco/AfriCode-js" target="_blank">GitHub</a></li>
+                        <li><a href="https://www.npmjs.com/package/africode" target="_blank">npm Package</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Version</h4>
+                    <p>v4.0.0</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 tap2payco. Licensed under AGPL v3. <a href="LICENSE_COMMERCIAL">Commercial license available</a>.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js"></script>
+</body>
+</html>

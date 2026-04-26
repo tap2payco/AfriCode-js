@@ -65,6 +65,7 @@
     "access": "public"
   },
   "dependencies": {
+    "framer-motion": "^12.38.0",
     "zod": "^3.22.0"
   },
   "devDependencies": {

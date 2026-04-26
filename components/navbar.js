@@ -57,12 +57,6 @@ export class AfriNavbar extends AfriCodeComponent {
         :host {
           display: block;
           --nav-height: 80px;
-          --glass-bg: rgba(15, 23, 42, 0.7);
-          --glass-border: rgba(255, 255, 255, 0.1);
-          --text-primary: #f8fafc;
-          --text-muted: #94a3b8;
-          --accent-gold: #fcd116;
-          --accent-green: #1eb53a;
         }
 
         nav {
@@ -93,7 +87,7 @@ export class AfriNavbar extends AfriCodeComponent {
         .logo-mark {
           width: 32px;
           height: 32px;
-          background: linear-gradient(135deg, var(--accent-green), var(--accent-gold));
+          background: linear-gradient(135deg, var(--afri-green, #1eb53a), var(--afri-gold, #fcd116));
           border-radius: 8px;
           display: flex;
           align-items: center;
@@ -142,7 +136,7 @@ export class AfriNavbar extends AfriCodeComponent {
           left: 50%;
           width: 0;
           height: 2px;
-          background: var(--accent-gold);
+          background: var(--afri-gold, #fcd116);
           transition: all 0.3s ease;
           transform: translateX(-50%);
         }
@@ -188,7 +182,7 @@ export class AfriNavbar extends AfriCodeComponent {
             left: 0;
             width: 100%;
             height: 100vh;
-            background: #020617;
+            background: var(--bg-base, #020617);
             flex-direction: column;
             justify-content: center;
             align-items: center;
