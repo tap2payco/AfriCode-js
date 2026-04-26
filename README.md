@@ -3,9 +3,9 @@
 > **The Design System of Sovereignty**  
 > Bridging modern web performance with the fractal geometry and rich semiotics of African heritage.
 
-![Version: 3.0.0](https://img.shields.io/badge/Version-3.0.0-green.svg)
+![Version: 4.0.0](https://img.shields.io/badge/Version-4.0.0-green.svg)
 ![Status: Production Ready](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)
-![Tests: 263 Passing](https://img.shields.io/badge/Tests-263%20Passing-brightgreen.svg)
+![Tests: 389 Passing](https://img.shields.io/badge/Tests-389%20Passing-brightgreen.svg)
 ![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)
 ![Commercial License Available](https://img.shields.io/badge/License-Commercial-gold.svg)
 
@@ -23,7 +23,7 @@ AfriCode is a full-stack UI framework built on **Bun** and **Vanilla JavaScript*
 - **🗂️ File-Based Routing**: Next.js-style routing with dynamic [id] and catch-all routes.
 - **🔐 Authentication**: Built-in session-based auth with HttpOnly cookies and Argon2id password hashing.
 - **📦 33 Web Components**: Pre-built UI elements ready for African-centric design.
-- **✅ Comprehensive Tests**: 263+ tests covering HTML templates, routing, state, HMR, and authentication.
+- **✅ Comprehensive Tests**: 389+ tests covering HTML templates, routing, state, HMR, authentication, ORM, WebSocket, middleware, security, and plugins.
 
 ## 🚀 Quick Start
 
@@ -37,6 +37,7 @@ bun run dev
 ```
 
 This scaffolds a new AfriCode project with:
+
 - Pre-configured `pages/` directory for file-based routing
 - `styles/` folder with design tokens
 - Auto-generated `index.js` entry point with Layout component
@@ -57,10 +58,9 @@ If you are developing the framework itself:
 3. Use in another project: `bun link africode`
 4. Run validation: `bun scripts/validate-fresh-install.js`
 
-
 ### Usage (SDK)
 
- Import the core SDK to generate patterns, use the state engine, or handle routing:
+Import the core SDK to generate patterns, use the state engine, or handle routing:
 
 ```javascript
 import { patterns, store, components } from 'africode';
@@ -86,11 +86,11 @@ AfriCode includes built-in session-based authentication:
 
 ```javascript
 // API endpoints (automatically available)
-POST /api/auth/register    // { email, username, password, fullname }
-POST /api/auth/login       // { email/username, password }
-POST /api/auth/logout      // Clears session
-GET  /api/auth/me          // Current user (requires session)
-POST /api/auth/refresh     // Extend session expiry
+POST / api / auth / register; // { email, username, password, fullname }
+POST / api / auth / login; // { email/username, password }
+POST / api / auth / logout; // Clears session
+GET / api / auth / me; // Current user (requires session)
+POST / api / auth / refresh; // Extend session expiry
 ```
 
 Passwords are hashed with **Argon2id** (built into Bun), sessions use **HttpOnly** cookies with **SameSite=Strict** protection.
@@ -128,6 +128,7 @@ bun run dev
 ```
 
 HMR is smart about what to reload:
+
 - `.js` files: Full page reload
 - `.css` files: Incremental style update
 - `.html` files: DOM refresh
@@ -179,15 +180,22 @@ patterns/
 
 All core systems have comprehensive test coverage:
 
-- ✅ **HTML Templates** (43 tests) - Nested rendering, escaping, arrays, XSS prevention
-- ✅ **File-Based Routing** (18 tests) - Dynamic routes, catch-all, parameter extraction
-- ✅ **State Management** (24 tests) - Reactivity, effects, deep updates
-- ✅ **HMR System** (11 tests) - WebSocket server, client reconnection, file watching
-- ✅ **Authentication** (19 tests) - Registration, login, session management, hashing
-- ✅ **Validation** (50+ tests) - Zod schemas, email, phone, URL validation
-- ✅ **Fresh Install** (19 validations) - Project scaffolding, configuration, entry points
+- ✅ **HTML Templates** (`html.test.js`) - Nested rendering, escaping, arrays, XSS prevention
+- ✅ **File-Based Routing** (`router.test.js`) - Dynamic routes, catch-all, parameter extraction
+- ✅ **State Management** (`state.test.js`, `store.test.js`) - Reactivity, effects, signals, deep updates
+- ✅ **HMR System** (`hmr.test.js`) - WebSocket server, client reconnection, file watching
+- ✅ **Authentication** (`auth.test.js`) - Registration, login, session management, Argon2id hashing
+- ✅ **Validation** (`validation.test.js`) - Zod schemas, email, phone, URL, AfriFieldBuilder
+- ✅ **Advanced ORM** (`orm-advanced.test.js`) - QueryBuilder, transactions, migrations, WAL mode
+- ✅ **WebSocket** (`websocket.test.js`) - Connections, rooms, presence, message queueing, heartbeats
+- ✅ **Middleware** (`middleware.test.js`) - CORS, logging, rate limiting, auth, security headers
+- ✅ **Security** (`security.test.js`) - CSRF, injection prevention, token validation
+- ✅ **Plugin System** (`plugins.test.js`) - Hook execution, timeouts, isolation, safe/strict modes
+- ✅ **Cultural Patterns** (`patterns.test.js`) - SVG output, Kente, Ndebele, Kuba, Masai, Zulu
+- ✅ **Accessibility** (`a11y.test.js`) - ARIA roles, keyboard navigation, focus management
+- ✅ **Framework Core** (`framework.test.js`) - SDK init, config, component lifecycle
 
-**Total: 263 passing tests** with zero regressions
+**Total: 389 passing tests** with zero regressions
 
 ## 📜 Licensing
 
@@ -201,4 +209,5 @@ AfriCode is **Dual Licensed**:
 We welcome contributions! Please see `CONTRIBUTING.md` for details.
 
 ---
-*Built with ❤️ by the AfriCode Team*
+
+_Built with ❤️ by the AfriCode Team_
