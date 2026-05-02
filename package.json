@@ -104,6 +104,7 @@
     "styles",
     "templates",
     "dist",
-    "AFRICODE_FRAMEWORK_GUIDE.md"
+    "AFRICODE_FRAMEWORK_GUIDE.md",
+    "docs/IDE-Guide.md"
   ]
 }
