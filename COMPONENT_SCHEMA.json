@@ -1,0 +1,803 @@
+{
+  "version": "5.0.0",
+  "timestamp": "2026-05-02T15:31:51.816Z",
+  "components": [
+    {
+      "tagName": "af-components\\accordion",
+      "filePath": "components\\accordion.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        },
+        "multiple": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\accordion></af-components\\accordion>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\alert",
+      "filePath": "components\\alert.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "type": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "dismissible": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\alert></af-components\\alert>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\auth",
+      "filePath": "components\\auth.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\auth></af-components\\auth>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\avatar",
+      "filePath": "components\\avatar.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "src": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\avatar></af-components\\avatar>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\badge",
+      "filePath": "components\\badge.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "removable": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\badge></af-components\\badge>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\button",
+      "filePath": "components\\button.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "string"
+        },
+        "loading": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "aria-label": {
+          "type": "string"
+        }
+      },
+      "events": [
+        {
+          "name": "click",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [],
+      "example": "<af-components\\button></af-components\\button>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\card",
+      "filePath": "components\\card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "clickable": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\card></af-components\\card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\cultural-card",
+      "filePath": "components\\cultural-card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "culture": {
+          "type": "string"
+        },
+        "interactive": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\cultural-card></af-components\\cultural-card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\divider",
+      "filePath": "components\\divider.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "pattern": {
+          "type": "string"
+        },
+        "height": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "flip": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\divider></af-components\\divider>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\dropdown",
+      "filePath": "components\\dropdown.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "open": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\dropdown></af-components\\dropdown>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\error-boundary",
+      "filePath": "components\\error-boundary.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        },
+        "fallback-message": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\error-boundary></af-components\\error-boundary>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\form",
+      "filePath": "components\\form.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "action": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "success": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\form></af-components\\form>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\grid",
+      "filePath": "components\\grid.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "min-width": {
+          "type": "string"
+        },
+        "gap": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "align": {
+          "type": "string"
+        },
+        "justify": {
+          "type": "string"
+        },
+        "dense": {
+          "type": "string"
+        },
+        "sidebar-side": {
+          "type": "string"
+        },
+        "sidebar-width": {
+          "type": "string"
+        },
+        "": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\grid></af-components\\grid>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\hero",
+      "filePath": "components\\hero.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "overlay": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\hero></af-components\\hero>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\icon",
+      "filePath": "components\\icon.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\icon></af-components\\icon>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\input",
+      "filePath": "components\\input.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "type": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "helper": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "required": {
+          "type": "string"
+        },
+        "aria-label": {
+          "type": "string"
+        },
+        "aria-describedby": {
+          "type": "string"
+        },
+        "validation": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\input></af-components\\input>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\kanga-card",
+      "filePath": "components\\kanga-card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        },
+        "proverb": {
+          "type": "string"
+        },
+        "proverb-translation": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\kanga-card></af-components\\kanga-card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\language-switcher",
+      "filePath": "components\\language-switcher.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "current": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\language-switcher></af-components\\language-switcher>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\loader",
+      "filePath": "components\\loader.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "size": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\loader></af-components\\loader>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\modal",
+      "filePath": "components\\modal.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "open": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "aria-label": {
+          "type": "string"
+        },
+        "aria-labelledby": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\modal></af-components\\modal>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\motion",
+      "filePath": "components\\motion.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "animate": {
+          "type": "string"
+        },
+        "transition": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\motion></af-components\\motion>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\navbar",
+      "filePath": "components\\navbar.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        },
+        "logo": {
+          "type": "string"
+        },
+        "sticky": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\navbar></af-components\\navbar>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\pattern-showcase",
+      "filePath": "components\\pattern-showcase.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "region": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\pattern-showcase></af-components\\pattern-showcase>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\progress",
+      "filePath": "components\\progress.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "value": {
+          "type": "string"
+        },
+        "max": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "animated": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\progress></af-components\\progress>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\react",
+      "filePath": "components\\react.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "component": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\react></af-components\\react>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\section",
+      "filePath": "components\\section.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\section></af-components\\section>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\select",
+      "filePath": "components\\select.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "required": {
+          "type": "string"
+        },
+        "aria-label": {
+          "type": "string"
+        },
+        "aria-describedby": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\select></af-components\\select>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\sidebar",
+      "filePath": "components\\sidebar.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "position": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\sidebar></af-components\\sidebar>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\skeleton",
+      "filePath": "components\\skeleton.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "width": {
+          "type": "string"
+        },
+        "height": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\skeleton></af-components\\skeleton>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\table",
+      "filePath": "components\\table.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        },
+        "striped": {
+          "type": "string"
+        },
+        "hoverable": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\table></af-components\\table>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\tabs",
+      "filePath": "components\\tabs.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "theme": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\tabs></af-components\\tabs>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\theme-toggle",
+      "filePath": "components\\theme-toggle.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\theme-toggle></af-components\\theme-toggle>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\toast",
+      "filePath": "components\\toast.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "type": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "duration": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\toast></af-components\\toast>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-components\\tooltip",
+      "filePath": "components\\tooltip.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "text": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-components\\tooltip></af-components\\tooltip>",
+      "securityNotes": "Sanitizes slot content"
+    }
+  ],
+  "forbiddenPatterns": [
+    "eval()",
+    "innerHTML = userInput",
+    "fetch without CORS headers",
+    "localStorage for sensitive data"
+  ]
+}
