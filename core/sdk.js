@@ -19,6 +19,11 @@ import {
     DatabaseError, ComponentError
 } from './errors.js';
 
+// v5.0.0 additions
+import { initA2UI, A2UIRenderer, A2UIProtocol } from './a2ui.js';
+import { NIDAClient, TIPSClient, AMLComplianceEngine, ComplianceMiddleware } from './compliance.js';
+import { initBunRuntime, HotReloadEngine, BunHTTPServer, BunDatabase, PerformanceMonitor } from './bun-runtime.js';
+
 import { componentMap as coreMap } from '../components/index.js';
 
 // Utility to initialize the full framework
@@ -67,6 +72,22 @@ export {
     RateLimitError,
     DatabaseError,
     ComponentError
+};
+
+// v5.0.0 exports
+export {
+    initA2UI,
+    A2UIRenderer,
+    A2UIProtocol,
+    NIDAClient,
+    TIPSClient,
+    AMLComplianceEngine,
+    ComplianceMiddleware,
+    initBunRuntime,
+    HotReloadEngine,
+    BunHTTPServer,
+    BunDatabase,
+    PerformanceMonitor
 };
 
 // Default Export

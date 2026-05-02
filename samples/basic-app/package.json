@@ -1,0 +1,15 @@
+{
+  "name": "basic-app",
+  "version": "1.0.0",
+  "description": "Minimal AfriCode app - Hello World with Web Components",
+  "type": "module",
+  "main": "core/app.js",
+  "scripts": {
+    "dev": "bun run core/app.js --dev",
+    "start": "bun run core/app.js",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "africode": "workspace:*"
+  }
+}

@@ -91,7 +91,7 @@ export class PatternShowcase extends AfriCodeComponent {
         .region-tabs {
           display: flex;
           gap: 8px;
-          margin-bottom: 20px;
+          margin-block-end: 20px;
           flex-wrap: wrap;
         }
 
@@ -138,8 +138,8 @@ export class PatternShowcase extends AfriCodeComponent {
         }
 
         .pattern-preview {
-          width: 100%;
-          height: ${itemSize}px;
+          inline-size: 100%;
+          block-size: ${itemSize}px;
           background-repeat: repeat;
           transition: background-position 10s linear;
         }
@@ -155,14 +155,14 @@ export class PatternShowcase extends AfriCodeComponent {
         .pattern-name {
           font-weight: 600;
           font-size: 14px;
-          margin-bottom: 4px;
+          margin-block-end: 4px;
           color: #333;
         }
 
         .pattern-country {
           font-size: 11px;
           color: #888;
-          margin-bottom: 6px;
+          margin-block-end: 6px;
         }
 
         .pattern-meaning {
@@ -170,6 +170,7 @@ export class PatternShowcase extends AfriCodeComponent {
           color: #666;
           font-style: italic;
           line-height: 1.4;
+          margin-block-end: 6px;
         }
 
         .region-label {
@@ -177,7 +178,7 @@ export class PatternShowcase extends AfriCodeComponent {
           padding: 3px 8px;
           border-radius: 10px;
           display: inline-block;
-          margin-bottom: 6px;
+          margin-block-end: 6px;
         }
 
         .region-east { background: #d4edda; color: #155724; }

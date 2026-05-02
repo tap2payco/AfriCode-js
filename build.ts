@@ -36,7 +36,7 @@ async function buildFramework() {
     // Build ESM bundle
     console.log(`${colors.yellow}2. Building ESM bundle...${colors.reset}`);
     const esmResult = await build({
-      entrypoints: ['./core/sdk.js'],
+      entrypoints: ['./core/sdk-client.js'],
       outdir: distDir,
       format: 'esm',
       minify: {
@@ -51,6 +51,7 @@ async function buildFramework() {
     });
 
     if (!esmResult.success) {
+      console.error('Build logs:', esmResult.logs);
       throw new Error(`ESM build failed: ${esmResult.logs.map(l => l.message).join(', ')}`);
     }
 
@@ -126,8 +127,9 @@ async function buildFramework() {
     console.log(`   ${colors.blue}Build time: ${(performance.now() - startTime).toFixed(2)}ms${colors.reset}\n`);
 
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     console.error(`\n${colors.red}❌ Build failed${colors.reset}`);
-    console.error(`${colors.red}Error: ${error.message}${colors.reset}\n`);
+    console.error(`${colors.red}Error: ${message}${colors.reset}\n`);
     process.exit(1);
   }
 }

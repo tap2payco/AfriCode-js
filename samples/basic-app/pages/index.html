@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfriCode — Basic App</title>
+    <link rel="stylesheet" href="../styles/theme.css">
+</head>
+<body>
+    <div class="container">
+        <af-card>
+            <h1>🌍 Welcome to AfriCode</h1>
+            <p>This is a minimal example of an AfriCode application.</p>
+            
+            <af-button id="greetBtn" variant="primary" size="lg">
+                Say Hello
+            </af-button>
+            
+            <p id="greeting" style="margin-top: 1rem;"></p>
+        </af-card>
+    </div>
+
+    <script type="module">
+        // Import components & core modules
+        import 'africode/components/index.js';
+        import { createReactiveState } from 'africode/core/state.js';
+
+        // Initialize reactive state
+        const appState = createReactiveState({
+            greeting: '',
+            count: 0
+        });
+
+        // Get DOM elements
+        const greetBtn = document.querySelector('#greetBtn');
+        const greetingEl = document.querySelector('#greeting');
+
+        // Button click handler
+        greetBtn.addEventListener('click', async () => {
+            appState.count++;
+            
+            // Call API
+            const response = await fetch('/api/hello?count=' + appState.count);
+            const data = await response.json();
+            
+            appState.greeting = data.message;
+        });
+
+        // Subscribe to state changes
+        appState.subscribe('greeting', (newGreeting) => {
+            greetingEl.textContent = newGreeting;
+        });
+    </script>
+
+    <style>
+        body {
+            font-family: var(--af-font-body);
+            background: var(--af-color-bg);
+            color: var(--af-color-text);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: var(--af-font-size-lg);
+            margin: 0 0 1rem 0;
+        }
+
+        p {
+            font-size: var(--af-font-size-md);
+            margin: 1rem 0;
+        }
+    </style>
+</body>
+</html>
