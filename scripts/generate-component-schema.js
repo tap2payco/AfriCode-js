@@ -30,6 +30,7 @@ function parseComponentFile(filePath) {
   // Basic schema structure
   const component = {
     tagName,
+    className,
     filePath,
     slots: ["default"], // Default slot
     attributes: {},
@@ -74,7 +75,6 @@ function generateSchema() {
   };
 
   writeFileSync(OUTPUT_FILE, JSON.stringify(schema, null, 2));
-  console.log(`✅ Generated ${OUTPUT_FILE} with ${components.length} components`);
 }
 
 generateSchema();

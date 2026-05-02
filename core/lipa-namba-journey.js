@@ -173,57 +173,6 @@ export class LipaNambaJourney extends EventEmitter {
             expiresIn: this.regulatoryLimits.sessionTimeout / 1000
         };
     }
-        const schema = z.object({
-            merchantId: z.string().min(1),
-            customerPhone: z.string().regex(/^255\d{9}$/), // Tanzanian format
-            amount: z.number().positive(),
-            description: z.string().min(1),
-            reference: z.string().optional(),
-            callbackUrl: z.string().url().optional()
-        });
-
-        const validated = schema.parse(request);
-
-        // Check merchant limits
-        const merchantStatus = await this._checkMerchantLimits(
-            validated.merchantId,
-            validated.amount
-        );
-
-        if (!merchantStatus.ok) {
-            return {
-                ok: false,
-                error: merchantStatus.error,
-                code: 'MERCHANT_LIMIT_EXCEEDED'
-            };
-        }
-
-        // Generate payment request ID
-        const paymentRequestId = this._generatePaymentId();
-
-        // Store payment request
-        const paymentRequest = {
-            id: paymentRequestId,
-            merchantId: validated.merchantId,
-            customerPhone: validated.customerPhone,
-            amount: validated.amount,
-            description: validated.description,
-            reference: validated.reference || paymentRequestId,
-            status: 'INITIATED',
-            createdAt: new Date(),
-            expiresAt: new Date(Date.now() + 30 * 60 * 1000), // 30 min expiry
-            callbackUrl: validated.callbackUrl
-        };
-
-        await this._storePaymentRequest(paymentRequest);
-
-        return {
-            ok: true,
-            paymentRequestId,
-            redirectUrl: `https://lipa.example.com/pay/${paymentRequestId}`,
-            expiresIn: 30 * 60 // seconds
-        };
-    }
 
     /**
      * Step 2: Customer Identification (via Prompt)
