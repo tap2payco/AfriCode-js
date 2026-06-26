@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfriCode Blog CMS</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <main class="blog-shell">
+        <section class="blog-card">
+            <h1>AfriCode Blog CMS</h1>
+            <form id="post-form">
+                <input id="post-title" type="text" placeholder="Post title">
+                <input id="post-author" type="text" placeholder="Author name">
+                <textarea id="post-body" placeholder="Write your article..."></textarea>
+                <button type="submit">Publish</button>
+            </form>
+            <ul id="post-list"></ul>
+        </section>
+    </main>
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

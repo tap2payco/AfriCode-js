@@ -19,6 +19,9 @@ This release marks the transition from the v2.5.0 beta phase to a fully producti
 - **Production-Grade Demo Applications**:
   - `examples/demo-api`: A robust backend service showcasing rate limiting, CSRF protection, and Zod schemas.
   - `examples/demo-dashboard`: A premium, responsive admin dashboard using Web Components and reactive state.
+  - `examples/todo-app`: A lightweight Bun + SQLite todo starter demonstrating local persistence and API routing.
+  - `examples/blog-cms`: A starter content-management example with SQLite-backed posts and a simple publish flow.
+  - `examples/ecommerce`: A starter storefront example with product listings and a simple cart.
 - **Testing Coverage**: 100% pass rate across core framework elements including HTML escaping, reactive states, state store, and pattern generation.
 
 ### Changed
