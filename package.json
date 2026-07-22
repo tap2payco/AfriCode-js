@@ -15,8 +15,8 @@
     "./components/*": "./components/*"
   },
   "bin": {
-    "africode": "./bin/africode.js",
-    "create-africode": "./bin/create-africode.js"
+    "africode": "bin/africode.js",
+    "create-africode": "bin/create-africode.js"
   },
   "scripts": {
     "dev": "bun run bin/africode.js dev",
