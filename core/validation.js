@@ -372,6 +372,19 @@ export class AfriFieldBuilder {
    */
   message(message) {
     this._customMessage = message;
+    // Update the base schema with the custom message if applicable
+    if (this._customMessage && this._baseSchema) {
+      // For string schemas with min validation
+      if (this._fieldType === 'string' && this._baseSchema._def?.minLength) {
+        this._baseSchema = z.string().min(this._baseSchema._def.minLength.value, message);
+      } else if (this._fieldType === 'url') {
+        this._baseSchema = z.string().min(1, 'URL cannot be empty').url(message);
+      } else if (this._fieldType === 'email') {
+        this._baseSchema = z.string().min(1, 'Email cannot be empty').email(message);
+      } else if (this._fieldType === 'phone') {
+        this._baseSchema = z.string().regex(/^[\+]?[1-9][\d]{0,15}$/, message);
+      }
+    }
     return this;
   }
 

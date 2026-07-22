@@ -4,12 +4,12 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "africode dev",
-        "build": "africode build",
-        "migrate": "africode migrate"
+        "dev": "bun run ./bin/africode.js dev",
+        "build": "bun run ./bin/africode.js build",
+        "migrate": "bun run ./bin/africode.js migrate"
     },
     "dependencies": {
-        "africode": "^2.4.0",
+        "@africode/core": "^5.0.8",
         "three": "^0.160.0"
     }
 }

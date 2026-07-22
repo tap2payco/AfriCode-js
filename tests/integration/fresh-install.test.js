@@ -34,7 +34,7 @@ async function scaffoldProject(dir) {
           start: 'bun run node_modules/africode/bin/africode.js start',
         },
         dependencies: {
-          africode: '^4.0.0',
+          africode: '^5.0.0',
         },
       },
       null,
@@ -170,7 +170,7 @@ describe('Fresh Install Integration', () => {
   it('should include africode as a dependency', async () => {
     const pkg = JSON.parse(await readFile(join(TEST_PROJECT_DIR, 'package.json'), 'utf8'));
     expect(pkg.dependencies?.africode).toBeDefined();
-    expect(pkg.dependencies.africode).toMatch(/^\^4\./);
+    expect(pkg.dependencies.africode).toMatch(/^\^5\./);
   });
 
   it('should define dev, build, and start scripts', async () => {

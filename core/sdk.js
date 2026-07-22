@@ -13,6 +13,11 @@ import { hydrate } from './hydration.js';
 import { html, Layout } from './html.js';
 import { schemas, Validation, rules, afri, AfriFieldBuilder, normalizeInput, buildSchema } from './validation.js';
 import { createFramework, getConfig } from './config.js';
+import { getRequestIdentity, parseCookieHeader, createSessionId, SESSION_COOKIE_NAME } from './request-identity.js';
+import { sessionStore } from './session-store.js';
+import { actions as runtimeActions } from './actions.js';
+import { MiddlewareManager, loggerMiddleware, authMiddleware } from './middleware.js';
+import * as requestAnalytics from './request-analytics.js';
 import {
     AfriCodeError, ValidationError, InvalidUrlError,
     SecurityError, CsrfError, RateLimitError,
@@ -64,6 +69,15 @@ export {
     buildSchema,
     createFramework,
     getConfig,
+    getRequestIdentity,
+    parseCookieHeader,
+    createSessionId,
+    SESSION_COOKIE_NAME,
+    sessionStore,
+    runtimeActions,
+    MiddlewareManager,
+    loggerMiddleware,
+    authMiddleware,
     AfriCodeError,
     ValidationError,
     InvalidUrlError,
@@ -71,7 +85,8 @@ export {
     CsrfError,
     RateLimitError,
     DatabaseError,
-    ComponentError
+    ComponentError,
+    requestAnalytics
 };
 
 // v5.0.0 exports
@@ -111,6 +126,15 @@ export default {
     buildSchema,
     createFramework,
     getConfig,
+    getRequestIdentity,
+    parseCookieHeader,
+    createSessionId,
+    SESSION_COOKIE_NAME,
+    sessionStore,
+    runtimeActions,
+    MiddlewareManager,
+    loggerMiddleware,
+    authMiddleware,
     AfriCodeError,
     ValidationError,
     InvalidUrlError,
@@ -119,5 +143,6 @@ export default {
     RateLimitError,
     DatabaseError,
     ComponentError,
+    requestAnalytics,
     init
 };

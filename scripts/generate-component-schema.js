@@ -14,7 +14,7 @@ const OUTPUT_FILE = 'COMPONENT_SCHEMA.json';
 
 function parseComponentFile(filePath) {
   const content = readFileSync(filePath, 'utf8');
-  const fileName = filePath.split('/').pop().replace('.js', '');
+  const fileName = filePath.split(/[/\\]/).pop().replace('.js', '');
 
   // Extract class name
   const classMatch = content.match(/export class (\w+)/);

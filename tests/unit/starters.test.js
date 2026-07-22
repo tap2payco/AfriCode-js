@@ -11,7 +11,7 @@ describe('Starter Template Structure', () => {
         'src/styles/main.css'
     ];
 
-    const variants = ['starter', 'starter-tailwind', 'starter-react'];
+    const variants = ['starter', 'starter-tailwind', 'starter-react', 'starter-fintech', 'starter-website', 'starter-dashboard'];
 
     for (const variant of variants) {
         describe(`templates/${variant}`, () => {
@@ -33,13 +33,190 @@ describe('Starter Template Structure', () => {
                 expect(pkg.scripts.build).toBeDefined();
             });
 
+            test('package.json should use the local AfriCode CLI entrypoint', () => {
+                const pkg = JSON.parse(fs.readFileSync(path.join(templateDir, 'package.json'), 'utf8'));
+                expect(pkg.scripts.dev).toContain('bun run ./bin/africode.js dev');
+                expect(pkg.scripts.build).toContain('bun run ./bin/africode.js build');
+                expect(pkg.scripts.migrate).toContain('bun run ./bin/africode.js migrate');
+            });
+
+            test('package.json should depend on @africode/core', () => {
+                const pkg = JSON.parse(fs.readFileSync(path.join(templateDir, 'package.json'), 'utf8'));
+                const depName = Object.keys(pkg.dependencies || {}).find((name) => name === '@africode/core' || name === 'africode');
+                expect(depName).toBe('@africode/core');
+            });
+
+            test('package.json should use the current framework package version', () => {
+                const pkg = JSON.parse(fs.readFileSync(path.join(templateDir, 'package.json'), 'utf8'));
+                const rootPkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
+                const version = pkg.dependencies?.['@africode/core'];
+
+                expect(version).toBe(`^${rootPkg.version}`);
+            });
+
+            test('index.html should include an import map for browser module resolution', () => {
+                const html = fs.readFileSync(path.join(templateDir, 'src/pages/index.html'), 'utf8');
+                expect(html).toContain('<script type="importmap">');
+            });
+
             test('africode.config.js should define src directory structure', () => {
                 const cfg = fs.readFileSync(path.join(templateDir, 'africode.config.js'), 'utf8');
                 expect(cfg).toContain("src: 'src'");
                 expect(cfg).toContain("pages: 'src/pages'");
             });
+
+            test('.env.example should include common runtime guidance', () => {
+                const env = fs.readFileSync(path.join(templateDir, '.env.example'), 'utf8');
+                expect(env).toContain('PORT=3000');
+                expect(env).toContain('DB_FILE=');
+            });
         });
     }
+});
+
+describe('Starter Environment Guidance', () => {
+    test('fintech starter should include sandbox payment, identity, and compliance keys', () => {
+        const env = fs.readFileSync(path.resolve(process.cwd(), 'templates/starter-fintech/.env.example'), 'utf8');
+        expect(env).toContain('PAYMENT_PROVIDER=sandbox');
+        expect(env).toContain('PAYMENT_SECRET_KEY=sk_test_africode');
+        expect(env).toContain('NIDA_CIG_BASE_URL=');
+        expect(env).toContain('TIPS_BASE_URL=');
+        expect(env).toContain('AML_DAILY_LIMIT_TZS=');
+        expect(env).toContain('WEBHOOK_SIGNING_SECRET=');
+    });
+
+    test('dashboard starter should include analytics and admin placeholders', () => {
+        const env = fs.readFileSync(path.resolve(process.cwd(), 'templates/starter-dashboard/.env.example'), 'utf8');
+        expect(env).toContain('ANALYTICS_SOURCE=mock');
+        expect(env).toContain('ANALYTICS_REFRESH_SECONDS=');
+        expect(env).toContain('ADMIN_EMAIL=');
+        expect(env).toContain('ADMIN_PASSWORD=');
+        expect(env).toContain('REPORTS_ENABLED=');
+    });
+
+    test('website starter should include public site and content placeholders', () => {
+        const env = fs.readFileSync(path.resolve(process.cwd(), 'templates/starter-website/.env.example'), 'utf8');
+        expect(env).toContain('PUBLIC_SITE_URL=');
+        expect(env).toContain('PUBLIC_SITE_NAME=');
+        expect(env).toContain('CONTACT_TO_EMAIL=');
+        expect(env).toContain('NEWSLETTER_PROVIDER=mock');
+    });
+});
+
+describe('Fintech Starter API Proof', () => {
+    const fintechDir = path.resolve(process.cwd(), 'templates/starter-fintech');
+    const apiFiles = [
+        'src/pages/api/auth.js',
+        'src/pages/api/wallet.js',
+        'src/pages/api/transfer.js',
+        'src/pages/api/webhooks/payment.js'
+    ];
+
+    for (const file of apiFiles) {
+        test(`starter-fintech should include ${file}`, () => {
+            expect(fs.existsSync(path.join(fintechDir, file))).toBe(true);
+        });
+    }
+
+    test('starter-fintech transfer route should model validation and compliance decisions', () => {
+        const src = fs.readFileSync(path.join(fintechDir, 'src/pages/api/transfer.js'), 'utf8');
+        expect(src).toContain('RECIPIENT_REQUIRED');
+        expect(src).toContain('AMOUNT_REQUIRED');
+        expect(src).toContain('AML_LIMIT_EXCEEDED');
+        expect(src).toContain('pending_settlement');
+    });
+
+    test('starter-fintech webhook route should require a signing secret', () => {
+        const src = fs.readFileSync(path.join(fintechDir, 'src/pages/api/webhooks/payment.js'), 'utf8');
+        expect(src).toContain('WEBHOOK_SIGNING_SECRET');
+        expect(src).toContain('INVALID_SIGNATURE');
+        expect(src).toContain('x-africode-signature');
+    });
+
+    test('starter-fintech dashboard should call every scaffolded API route', () => {
+        const page = fs.readFileSync(path.join(fintechDir, 'src/pages/index.html'), 'utf8');
+        const app = fs.readFileSync(path.join(fintechDir, 'src/pages/index.js'), 'utf8');
+
+        for (const src of [page, app]) {
+            expect(src).toContain("fetch('/api/auth'");
+            expect(src).toContain("fetch('/api/wallet'");
+            expect(src).toContain("fetch('/api/transfer'");
+            expect(src).toContain("fetch('/api/webhooks/payment'");
+            expect(src).toContain('replaceChildren');
+            expect(src).not.toContain('innerHTML');
+        }
+    });
+
+    test('starter-fintech theme should expose light and dark CSS tokens', () => {
+        const css = fs.readFileSync(path.join(fintechDir, 'src/styles/main.css'), 'utf8');
+        expect(css).toContain(':root');
+        expect(css).toContain('[data-theme="dark"]');
+        expect(css).toContain('--bg:');
+        expect(css).toContain('--surface:');
+        expect(css).toContain('--primary:');
+    });
+});
+
+describe('Dashboard Starter Proof', () => {
+    const dashboardDir = path.resolve(process.cwd(), 'templates/starter-dashboard');
+
+    test('starter-dashboard should include an analytics API route', () => {
+        expect(fs.existsSync(path.join(dashboardDir, 'src/pages/api/analytics.js'))).toBe(true);
+        const src = fs.readFileSync(path.join(dashboardDir, 'src/pages/api/analytics.js'), 'utf8');
+        expect(src).toContain('metrics');
+        expect(src).toContain('activity');
+        expect(src).toContain('ANALYTICS_SOURCE');
+    });
+
+    test('starter-dashboard shell should call analytics API and render safely', () => {
+        const page = fs.readFileSync(path.join(dashboardDir, 'src/pages/index.html'), 'utf8');
+        const app = fs.readFileSync(path.join(dashboardDir, 'src/pages/index.js'), 'utf8');
+
+        for (const src of [page, app]) {
+            expect(src).toContain("fetch('/api/analytics'");
+            expect(src).toContain('dashboard-shell');
+            expect(src).toContain('activity-list');
+            expect(src).toContain('replaceChildren');
+            expect(src).not.toContain('innerHTML');
+        }
+    });
+
+    test('starter-dashboard theme should expose light and dark CSS tokens', () => {
+        const css = fs.readFileSync(path.join(dashboardDir, 'src/styles/main.css'), 'utf8');
+        expect(css).toContain(':root');
+        expect(css).toContain('[data-theme="dark"]');
+        expect(css).toContain('--bg:');
+        expect(css).toContain('--surface:');
+        expect(css).toContain('--primary:');
+    });
+});
+
+describe('Website Starter Proof', () => {
+    const websiteDir = path.resolve(process.cwd(), 'templates/starter-website');
+
+    test('starter-website should include polished page sections in both entries', () => {
+        const page = fs.readFileSync(path.join(websiteDir, 'src/pages/index.html'), 'utf8');
+        const app = fs.readFileSync(path.join(websiteDir, 'src/pages/index.js'), 'utf8');
+
+        for (const src of [page, app]) {
+            expect(src).toContain('site-shell');
+            expect(src).toContain('id="features"');
+            expect(src).toContain('id="proof"');
+            expect(src).toContain('id="contact"');
+            expect(src).toContain('class="signup"');
+            expect(src).toContain('theme-toggle');
+            expect(src).not.toContain('innerHTML');
+        }
+    });
+
+    test('starter-website theme should expose light and dark CSS tokens', () => {
+        const css = fs.readFileSync(path.join(websiteDir, 'src/styles/main.css'), 'utf8');
+        expect(css).toContain(':root');
+        expect(css).toContain('[data-theme="dark"]');
+        expect(css).toContain('--bg:');
+        expect(css).toContain('--surface:');
+        expect(css).toContain('--primary:');
+    });
 });
 
 describe('CLI Template Support', () => {
@@ -48,7 +225,47 @@ describe('CLI Template Support', () => {
         const cliSrc = fs.readFileSync(cliPath, 'utf8');
         expect(cliSrc).toContain('starter-tailwind');
         expect(cliSrc).toContain('starter-react');
+        expect(cliSrc).toContain('starter-fintech');
+        expect(cliSrc).toContain('starter-website');
+        expect(cliSrc).toContain('starter-dashboard');
         expect(cliSrc).toContain("'tailwind': 'starter-tailwind'");
         expect(cliSrc).toContain("'react': 'starter-react'");
+        expect(cliSrc).toContain("'fintech': 'starter-fintech'");
+        expect(cliSrc).toContain("'website': 'starter-website'");
+        expect(cliSrc).toContain("'dashboard': 'starter-dashboard'");
+    });
+
+    test('create-africode.js should offer interactive starter selection when no template is passed', () => {
+        const cliPath = path.resolve(process.cwd(), 'bin/create-africode.js');
+        const cliSrc = fs.readFileSync(cliPath, 'utf8');
+        expect(cliSrc).toContain('Choose a starter template');
+        expect(cliSrc).toContain('starter-fintech');
+        expect(cliSrc).toContain('starter-dashboard');
+    });
+
+    test('create-africode.js should scaffold a CLI wrapper that targets the installed package entrypoint', () => {
+        const cliPath = path.resolve(process.cwd(), 'bin/create-africode.js');
+        const cliSrc = fs.readFileSync(cliPath, 'utf8');
+        expect(cliSrc).toContain('@africode/core/bin/africode.js');
+        expect(cliSrc).toContain("Run 'bun install' first.");
+    });
+
+    test('create-africode.js fallback entry should import from the installed package', () => {
+        const cliPath = path.resolve(process.cwd(), 'bin/create-africode.js');
+        const cliSrc = fs.readFileSync(cliPath, 'utf8');
+        expect(cliSrc).toContain("import { Layout, html } from '@africode/core';");
+        expect(cliSrc).not.toContain("from './core/server/render.js'");
+        expect(cliSrc).not.toContain("from './core/html.js'");
+    });
+
+    test('create-africode.js success message should describe actual scaffolded files', () => {
+        const cliPath = path.resolve(process.cwd(), 'bin/create-africode.js');
+        const cliSrc = fs.readFileSync(cliPath, 'utf8');
+        expect(cliSrc).toContain('.env.example');
+        expect(cliSrc).toContain('File-based routes');
+        expect(cliSrc).toContain('Theme and design tokens');
+        expect(cliSrc).toContain('Local CLI wrapper');
+        expect(cliSrc).not.toContain('src/components/${colors.reset}    - 24+ UI Components');
+        expect(cliSrc).not.toContain('Documentation & Demos');
     });
 });

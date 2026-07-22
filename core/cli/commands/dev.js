@@ -1,13 +1,50 @@
 import { logo, colors } from '../ui.js';
 import * as nodePath from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createConnection } from 'node:net';
 import { createHMRServer } from '../../hmr.js';
+
+async function isPortAvailable(port) {
+    return new Promise((resolve) => {
+        const socket = createConnection({ port, host: '127.0.0.1', timeout: 300 }, () => {
+            socket.destroy();
+            resolve(false);
+        });
+
+        socket.on('error', (err) => {
+            if (err.code === 'ECONNREFUSED' || err.code === 'EHOSTUNREACH' || err.code === 'ENETUNREACH') {
+                resolve(true);
+            } else {
+                resolve(false);
+            }
+        });
+
+        socket.on('timeout', () => {
+            socket.destroy();
+            resolve(true);
+        });
+    });
+}
+
+async function findAvailablePort(startPort, attempts = 10) {
+    for (let offset = 0; offset < attempts; offset++) {
+        const portToCheck = startPort + offset;
+        if (await isPortAvailable(portToCheck)) {
+            return portToCheck;
+        }
+    }
+    throw new Error(`No available ports found between ${startPort} and ${startPort + attempts - 1}`);
+}
 
 export async function dev() {
     logo();
     console.log(`${colors.green}▶ Starting development server...${colors.reset}\n`);
 
-    const PORT = process.env.PORT || 3000;
+    const desiredPort = Number(process.env.PORT) || 3000;
+    const PORT = await findAvailablePort(desiredPort, 10);
+    if (PORT !== desiredPort) {
+        console.log(`${colors.gold}⚠ Port ${desiredPort} was unavailable; using ${PORT} instead.${colors.reset}`);
+    }
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = nodePath.dirname(__filename);
     const frameworkRoot = nodePath.resolve(__dirname, '../../../');
@@ -36,7 +73,8 @@ export async function dev() {
             // 3. JS-First Page Rendering
             const pageName = pathname.replace(/^\//, '').replace(/\.html$/, '');
             const cwd = process.cwd();
-            const hasSrc = await Bun.file(nodePath.join(cwd, 'src/pages')).exists() || await Bun.file(nodePath.join(cwd, 'src')).exists();
+            const { existsSync } = await import('node:fs');
+            const hasSrc = existsSync(nodePath.join(cwd, 'src/pages'));
             const pagesDir = hasSrc ? 'src/pages' : 'pages';
             const jsPagePath = `./${pagesDir}/${pageName}.js`;
 
@@ -74,7 +112,7 @@ export async function dev() {
                 return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
             }
 
-            // 5. Static Assets
+            // 5. Static Assets (project root)
             const file = Bun.file('.' + url.pathname);
             if (await file.exists()) {
                 if (pathname.endsWith('.html')) {
@@ -93,7 +131,26 @@ export async function dev() {
                 return new Response(file, { headers: { 'Content-Type': types[ext] || 'application/octet-stream' } });
             }
 
-            // 6. Framework Fallback (for linked projects)
+            // 6. node_modules serving (for bare import resolution via importmap)
+            if (pathname.startsWith('/node_modules/')) {
+                const nmFile = Bun.file('.' + pathname);
+                if (await nmFile.exists()) {
+                    const ext = pathname.split('.').pop();
+                    const types = {
+                        css: 'text/css', js: 'application/javascript', mjs: 'application/javascript',
+                        json: 'application/json', svg: 'image/svg+xml', woff: 'font/woff',
+                        woff2: 'font/woff2', ttf: 'font/ttf'
+                    };
+                    return new Response(nmFile, {
+                        headers: {
+                            'Content-Type': types[ext] || 'application/octet-stream',
+                            'Access-Control-Allow-Origin': '*'
+                        }
+                    });
+                }
+            }
+
+            // 7. Framework Fallback (for linked projects)
             const frameworkFile = Bun.file(nodePath.join(frameworkRoot, url.pathname));
             if (await frameworkFile.exists()) {
                 const ext = pathname.split('.').pop();

@@ -10,6 +10,7 @@
  */
 
 import { z } from 'zod';
+import { frameworkLog } from './logging.js';
 
 /**
  * NIDA Identity Infrastructure Integration
@@ -462,6 +463,70 @@ export class AMLComplianceEngine {
     }
 
     /**
+     * Enhanced risk scoring for African markets
+     */
+    async _calculateAfricanRiskScore(transaction, customer) {
+        let score = await this._calculateRiskScore(transaction, customer);
+        
+        // Additional African-specific checks
+        
+        // Check for transactions involving multiple African countries
+        if (transaction.crossBorder) {
+            score += 0.15;
+        }
+        
+        // Check for cryptocurrency-related activities
+        if (transaction.paymentMethod?.includes('crypto')) {
+            score += 0.25;
+        }
+        
+        // Check for mobile money transactions (common in Africa)
+        if (transaction.paymentMethod === 'mobile_money' && amount > 500000) {  // 500k TZS
+            score += 0.1;
+        }
+        
+        // Check for politically exposed persons (PEPs)
+        if (customer.isPEP) {
+            score += 0.3;
+        }
+        
+        // Check for high-risk sectors common in Africa
+        if (customer.businessSector && ['casino', 'gambling', 'cash_intensive'].includes(customer.businessSector)) {
+            score += 0.2;
+        }
+        
+        return Math.min(score, 1.0);
+    }
+    
+    /**
+     * Multi-country sanctions screening
+     */
+    async screenSanctions(parties) {
+        // Screen against OFAC, UN, EU, and African Union sanctions lists
+        const results = [];
+        
+        for (const party of parties) {
+            const sanctionsCheck = {
+                name: party.name,
+                id: party.id,
+                matchedLists: [],
+                riskLevel: 'low'
+            };
+            
+            // In a real implementation, this would query sanctions databases
+            // This is a simplified version
+            if (party.name.toLowerCase().includes('sanctioned')) {
+                sanctionsCheck.matchedLists.push('internal_watchlist');
+                sanctionsCheck.riskLevel = 'high';
+            }
+            
+            results.push(sanctionsCheck);
+        }
+        
+        return results;
+    }
+
+    /**
      * Queue suspicious activity for FIU reporting
      */
     async _queueForReporting(transaction, customer, riskScore, flags) {
@@ -532,7 +597,7 @@ export class AMLComplianceEngine {
      */
     async _scheduleReporting(report, hours) {
         // Implementation would use job queue system
-        console.warn(`Scheduling FIU report in ${hours} hours for transaction ${report.transactionId}`);
+        frameworkLog('warn', `Scheduling FIU report in ${hours} hours for transaction ${report.transactionId}`);
     }
 }
 
@@ -571,7 +636,7 @@ export class ComplianceMiddleware {
                         await this._updateUserKYC(userId, verification);
                     }
                 } catch (error) {
-                    console.error('NIDA verification failed:', error);
+                    frameworkLog('error', 'NIDA verification failed:', error);
                     // Allow request to continue but log failure
                 }
             }
@@ -590,7 +655,7 @@ export class ComplianceMiddleware {
             const evaluation = await this.aml.evaluateTransaction(transaction, customer);
 
             if (evaluation.suspicious) {
-                console.warn(`Suspicious transaction detected: ${transaction.id}`);
+                frameworkLog('warn', `Suspicious transaction detected: ${transaction.id}`);
                 // Could block transaction or flag for review
             }
 
@@ -611,7 +676,7 @@ export class ComplianceMiddleware {
      */
     async _updateUserKYC(userId, verification) {
         // Implementation would update user database
-        console.warn(`Updated KYC for user ${userId}:`, verification);
+        frameworkLog('warn', `Updated KYC for user ${userId}:`, verification);
     }
 
     /**
@@ -626,3 +691,140 @@ export class ComplianceMiddleware {
         };
     }
 }
+
+/**
+ * African Payment Systems Compliance
+ * Integration with regional payment systems and compliance requirements
+ */
+export class AfricanPaymentCompliance {
+    constructor(config = {}) {
+        this.supportedCountries = config.countries || ['TZ', 'KE', 'UG', 'RW', 'ZA'];
+        this.mobileMoneyProviders = config.providers || ['Mpesa', 'TigoPesa', 'AirtelMoney', 'MTNMobileMoney'];
+        this.currencyThresholds = config.thresholds || {
+            TZS: 1000000, // 1M TZS
+            KES: 50000,   // 50K KES
+            UGX: 2000000, // 2M UGX
+            ZAR: 2500     // 2.5K ZAR
+        };
+    }
+    
+    /**
+     * Validate mobile money transaction
+     * @param {Object} transaction - Transaction details
+     * @param {Object} sender - Sender profile
+     * @param {Object} receiver - Receiver profile
+     */
+    async validateMobileMoneyTransaction(transaction, sender, receiver) {
+        const validation = {
+            valid: true,
+            warnings: [],
+            errors: []
+        };
+        
+        // Check if countries are supported
+        if (!this.supportedCountries.includes(transaction.senderCountry)) {
+            validation.errors.push('Sender country not supported');
+            validation.valid = false;
+        }
+        
+        if (!this.supportedCountries.includes(transaction.receiverCountry)) {
+            validation.errors.push('Receiver country not supported');
+            validation.valid = false;
+        }
+        
+        // Check if provider is supported
+        if (!this.mobileMoneyProviders.includes(transaction.provider)) {
+            validation.warnings.push('Provider not in standard list');
+        }
+        
+        // Check amount thresholds
+        const threshold = this.currencyThresholds[transaction.currency];
+        if (threshold && transaction.amount > threshold) {
+            validation.warnings.push(`Amount exceeds recommended threshold for ${transaction.currency}`);
+            
+            // May require additional verification
+            if (transaction.amount > threshold * 2) {
+                validation.warnings.push('Amount significantly above threshold - enhanced due diligence recommended');
+            }
+        }
+        
+        // Check for frequent transactions (possible structuring)
+        if (sender.dailyTransactionCount > 10) {
+            validation.warnings.push('High frequency of transactions today');
+        }
+        
+        return validation;
+    }
+    
+    /**
+     * Generate compliance report for mobile money transactions
+     */
+    async generateMobileMoneyReport(transactions, period) {
+        const report = {
+            period,
+            totalTransactions: transactions.length,
+            totalVolume: 0,
+            byCountry: {},
+            flaggedTransactions: []
+        };
+        
+        for (const tx of transactions) {
+            report.totalVolume += tx.amount;
+            
+            // Group by country
+            if (!report.byCountry[tx.senderCountry]) {
+                report.byCountry[tx.senderCountry] = {
+                    count: 0,
+                    volume: 0
+                };
+            }
+            
+            report.byCountry[tx.senderCountry].count++;
+            report.byCountry[tx.senderCountry].volume += tx.amount;
+            
+            // Flag suspicious patterns
+            if (tx.amount > this.currencyThresholds[tx.currency] * 2) {
+                report.flaggedTransactions.push({
+                    id: tx.id,
+                    amount: tx.amount,
+                    reason: 'High value transaction'
+                });
+            }
+        }
+        
+        return report;
+    }
+    
+    /**
+     * Cross-border transaction compliance
+     */
+    async validateCrossBorderTransaction(transaction) {
+        const validation = {
+            compliant: true,
+            requirements: [],
+            errors: []
+        };
+        
+        // Check if transaction crosses borders
+        if (transaction.senderCountry !== transaction.receiverCountry) {
+            validation.requirements.push('cross_border_declaration');
+            validation.requirements.push('purpose_of_transfer');
+            
+            // Higher scrutiny for cross-border
+            if (transaction.amount > 5000000) { // 5M TZS
+                validation.requirements.push('enhanced_verification');
+                validation.requirements.push('source_of_funds');
+            }
+        }
+        
+        return validation;
+    }
+}
+e x p o r t   {  
+         N I D A C l i e n t ,  
+         T I P S C l i e n t ,  
+         A M L C o m p l i a n c e E n g i n e ,  
+         C o m p l i a n c e M i d d l e w a r e ,  
+         A f r i c a n P a y m e n t C o m p l i a n c e  
+ } ;  
+ 

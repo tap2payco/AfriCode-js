@@ -1,6 +1,6 @@
-ï»¿// ===== PROCEDURAL PATTERN GENERATOR =====
+// ===== PROCEDURAL PATTERN GENERATOR =====
 class PatternRenderer {
-  // Kente Cloth â€” authentic strip-woven tile with geometric blocks and warp/weft crossings
+  // Kente Cloth — authentic strip-woven tile with geometric blocks and warp/weft crossings
   static generateKente(w = 240, h = 240) {
     const S = 24; // strip width
     const gold='#FFD700', green='#1A6B2A', red='#CC1A1A', black='#111111', blue='#003D82';
@@ -11,7 +11,7 @@ class PatternRenderer {
       const c=cols[i%cols.length];
       rects+=`<rect x="${i*S}" y="0" width="${S}" height="${h}" fill="${c}"/>`;
     }
-    // Horizontal weft bands overlay â€” creates the woven look
+    // Horizontal weft bands overlay — creates the woven look
     const weftColors=[black,gold,black,red,black,green,black,gold,black,red,black];
     const bandH=h/10;
     for(let r=0;r<10;r++){
@@ -42,7 +42,7 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Ndebele â€” bold nested rectangles with jagged exterior extensions, black outlines
+  // Ndebele — bold nested rectangles with jagged exterior extensions, black outlines
   static generateNdebele(w = 240, h = 240) {
     const pal=['#E8001C','#009A44','#FFD700','#0032A0','#FFFFFF','#FF6B00','#8B008B'];
     let out='';
@@ -82,7 +82,7 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Kuba Cloth â€” dense interlocking maze geometry (DRC Kingdom textile)
+  // Kuba Cloth — dense interlocking maze geometry (DRC Kingdom textile)
   static generateKuba(w = 240, h = 240) {
     const bg='#C8A46E', dark='#3E2000', mid='#8B5E2A', light='#F0D090';
     const cell=20;
@@ -128,10 +128,10 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Masai Beadwork â€” dense bead grid with diamond chevron bands
+  // Masai Beadwork — dense bead grid with diamond chevron bands
   static generateMasai(w = 240, h = 240) {
     const pal=['#CC0000','#FFFFFF','#1A1A1A','#007A3D','#FFD700','#003DA6','#FF6600'];
-    // Chevron band pattern â€” each row is a band of colors in chevron arrangement
+    // Chevron band pattern — each row is a band of colors in chevron arrangement
     const bead=8, rows=Math.ceil(h/bead), cols=Math.ceil(w/bead);
     // Define band palette sequence (authentic Masai color order)
     const bandSeq=[0,2,1,3,2,4,2,1,5,2,1,6,2,0,2,1,3,2,4,2,1,0,2,5,2,4,2,3];
@@ -150,12 +150,12 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Zulu Beadwork â€” isivivane triangle panels with symbolic bead rows
+  // Zulu Beadwork — isivivane triangle panels with symbolic bead rows
   static generateZulu(w = 240, h = 240) {
     const pal=['#FFFFFF','#000000','#CC0000','#007A3D','#FFD700','#003DA6','#FF8C00'];
     const bead=6;
     const rows=Math.ceil(h/bead), cols=Math.ceil(w/bead);
-    // Triangle-based color assignment â€” Zulu love letter geometry
+    // Triangle-based color assignment — Zulu love letter geometry
     let beads='';
     for(let r=0;r<rows;r++){
       for(let c=0;c<cols;c++){
@@ -172,7 +172,7 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Hadzabe â€” cave rock art with constellations, animals, hunters on textured earth
+  // Hadzabe — cave rock art with constellations, animals, hunters on textured earth
   static generateHadzabe(w = 240, h = 240) {
     const earth='#5C3317', ochre='#C87941', cream='#E8C88A', smoke='#2A1A0A';
     // Rock texture via irregular polygons
@@ -226,10 +226,8 @@ class PatternRenderer {
 
 window.PatternRenderer = PatternRenderer;
 
-// ===== LANGUAGE SWITCHING (Global Functions) =====
-// Language switching function - MUST be defined first for onclick handlers
+// ===== LANGUAGE SWITCHING =====
 function setLanguage(lang) {
-    // Update all elements with data-[lang] attributes
     document.querySelectorAll('[data-en]').forEach(el => {
         const text = el.getAttribute(`data-${lang}`) || el.getAttribute('data-en');
         if (text) {
@@ -237,62 +235,58 @@ function setLanguage(lang) {
         }
     });
 
-    // Update language button states
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.remove('active');
+    document.querySelectorAll('.language-select').forEach(select => {
+        select.value = lang;
     });
-    
-    // Find and activate the clicked button
-    const activeBtn = document.querySelector(`.lang-btn[data-lang="${lang}"]`);
-    if (activeBtn) {
-        activeBtn.classList.add('active');
-    }
 
-    // Save preference to localStorage
     localStorage.setItem('preferredLanguage', lang);
 }
 
-// Set up language switcher event listeners
-document.addEventListener('DOMContentLoaded', () => {
-    // Add click handlers to language buttons
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const lang = btn.getAttribute('data-lang');
-            if (lang) {
-                setLanguage(lang);
-            }
-        });
+function initializeLanguageSelects() {
+    const preferredLang = localStorage.getItem('preferredLanguage') || 'en';
+
+    document.querySelectorAll('.language-select').forEach(select => {
+        select.value = preferredLang;
+        select.addEventListener('change', () => setLanguage(select.value));
     });
 
-    // Load preferred language on page load
-    const preferredLang = localStorage.getItem('preferredLanguage');
-    if (preferredLang) {
-        setLanguage(preferredLang);
+    setLanguage(preferredLang);
+}
+
+function initializePatterns() {
+    if (typeof PatternRenderer === 'undefined') {
+        return;
     }
 
-    // Initialize procedurally generated African patterns
-    if (typeof PatternRenderer !== 'undefined') {
-        const patterns = [
-            { id: 'pattern-hero', type: 'Kente', width: 300, height: 300 },
-            { id: 'pattern-masai', type: 'Masai', width: 240, height: 240 },
-            { id: 'pattern-hadzabe', type: 'Hadzabe', width: 240, height: 240 },
-            { id: 'pattern-zulu', type: 'Zulu', width: 240, height: 240 },
-            { id: 'pattern-kuba', type: 'Kuba', width: 240, height: 240 },
-            { id: 'pattern-ndebele', type: 'Ndebele', width: 240, height: 240 },
-            { id: 'pattern-kente', type: 'Kente', width: 240, height: 240 }
-        ];
+    const patterns = [
+        { id: 'pattern-hero', type: 'Kente', width: 300, height: 300 },
+        { id: 'pattern-masai', type: 'Masai', width: 240, height: 240 },
+        { id: 'pattern-hadzabe', type: 'Hadzabe', width: 240, height: 240 },
+        { id: 'pattern-zulu', type: 'Zulu', width: 240, height: 240 },
+        { id: 'pattern-kuba', type: 'Kuba', width: 240, height: 240 },
+        { id: 'pattern-ndebele', type: 'Ndebele', width: 240, height: 240 },
+        { id: 'pattern-kente', type: 'Kente', width: 240, height: 240 }
+    ];
 
-        patterns.forEach(pattern => {
-            const element = document.getElementById(pattern.id);
-            if (element) {
-                element.innerHTML = PatternRenderer[`generate${pattern.type}`](pattern.width, pattern.height);
-            }
-        });
+    patterns.forEach(pattern => {
+        const element = document.getElementById(pattern.id);
+        if (element) {
+            element.innerHTML = PatternRenderer[`generate${pattern.type}`](pattern.width, pattern.height);
+        }
+    });
+}
+
+function copyCommand(command) {
+    navigator.clipboard?.writeText(command);
+}
+
+function copyCode(button) {
+    const code = button?.parentElement?.querySelector('pre')?.textContent;
+    if (code) {
+        navigator.clipboard?.writeText(code.trim());
     }
-});
+}
 
-// ===== NAVIGATION & UI FUNCTIONS =====
-// Navigation smooth scrolling
 function scrollTo(selector) {
     const element = document.querySelector(selector);
     if (element) {
@@ -300,50 +294,10 @@ function scrollTo(selector) {
     }
 }
 
-// Add scroll spy for active nav links
-document.addEventListener('scroll', () => {
-    const sections = document.querySelectorAll('[id]');
-    const navLinks = document.querySelectorAll('.nav-link');
-
-    let current = '';
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        if (pageYOffset >= sectionTop - 200) {
-            current = section.getAttribute('id');
-        }
-    });
-
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href')?.includes(current)) {
-            link.classList.add('active');
-        }
-    });
-});
-
-// Mobile menu toggle
-function toggleMobileMenu() {
-    const menu = document.querySelector('.navbar-menu');
-    if (menu) {
-        menu.classList.toggle('active');
-    }
-}
-
-// Close mobile menu on link click
-document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-        toggleMobileMenu();
-    });
-});
-
-// Load preferred language on page load
 document.addEventListener('DOMContentLoaded', () => {
-    const preferredLang = localStorage.getItem('preferredLanguage');
-    if (preferredLang) {
-        setLanguage(preferredLang);
-    }
+    initializeLanguageSelects();
+    initializePatterns();
 });
-
 // Add animation on scroll
 const observerOptions = {
     threshold: 0.1,

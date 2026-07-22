@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - AfriCode Framework</title>
+    <meta name="description" content="Notes, launches, and framework updates from the AfriCode team.">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="scripts/main.js" defer></script>
+</head>
+<body>
+        <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">
+                <h1 class="logo"><a href="index.html">AfriCode</a></h1>
+            </div>
+            <ul class="navbar-menu" aria-label="Primary navigation">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="showcase.html" class="nav-link">Showcase</a></li>
+                <li><a href="docs.html" class="nav-link">Docs</a></li>
+                <li><a href="components.html" class="nav-link">Components</a></li>
+                <li><a href="blog.html" class="nav-link active">Blog</a></li>
+                <li><a href="templates.html" class="nav-link">Templates</a></li>
+            </ul>
+            <div class="navbar-controls">
+                <label class="language-select-label" for="language-select-blog">Language</label>
+                <select class="language-select" id="language-select-blog" aria-label="Select language">
+                    <option value="en">English</option>
+                    <option value="sw">Kiswahili</option>
+                    <option value="yo">Yoruba</option>
+                    <option value="am">Amharic</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Blog</h1>
+            <p>Release notes, CLI workflows, IDE patterns, and practical guidance for building with AfriCode.</p>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Latest Posts</h2>
+            <p class="section-subtitle">What is changing, what is verified, and how to turn the framework into working products.</p>
+            <div class="features-grid">
+                <article class="feature-card"><div class="feature-icon">CLI</div><h3>Terminal to IDE</h3><p>The fastest path from <code>africode create</code> to an open project with live pages, API routes, and components.</p></article>
+                <article class="feature-card"><div class="feature-icon">Ship</div><h3>From Starter to Product</h3><p>How the full-stack runtime keeps frontend, backend, state, and templates in one understandable codebase.</p></article>
+                <article class="feature-card"><div class="feature-icon">UI</div><h3>Designing With Web Components</h3><p>Why Custom Elements, Shadow DOM, and schema-visible components make the UI layer portable and predictable.</p></article>
+                <article class="feature-card"><div class="feature-icon">Ops</div><h3>Build With Confidence</h3><p>Use CLI build output, focused tests, and the generated component schema to keep delivery honest.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="performance">
+        <div class="container">
+            <h2 class="section-title">Editorial Focus</h2>
+            <div class="performance-grid">
+                <div class="perf-card"><h3>Release Notes</h3><p>Clear deltas when the framework changes in a way that affects users.</p></div>
+                <div class="perf-card"><h3>Patterns</h3><p>Implementation examples, architecture choices, and guidance for common builds.</p></div>
+                <div class="perf-card"><h3>Roadmap</h3><p>What is next, what is stable, and what still needs hardening.</p></div>
+                <div class="perf-card"><h3>Community</h3><p>Notes that help new contributors understand where to plug in.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section"><h4>AfriCode</h4><p>A Bun-native full-stack CLI and runtime for African product teams.</p></div>
+                <div class="footer-section"><h4>Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="docs.html">Docs</a></li><li><a href="templates.html">Templates</a></li></ul></div>
+                <div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.8</p></div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

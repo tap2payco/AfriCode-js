@@ -1,224 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Component Library | AfriCode</title>
-    <link rel="stylesheet" href="/styles/africanity.css">
-    <link rel="stylesheet" href="/styles/typography.css">
-    <style>
-        /* Navbar reuse */
-        .site-nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            background: rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--afri-obsidian);
-            padding: 0 var(--space-34);
-            height: var(--nav-height);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .site-nav::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--afri-green), var(--afri-gold), var(--afri-blue), var(--afri-green));
-            background-size: 200% 100%;
-            animation: borderFlow 10s linear infinite;
-        }
-
-        @keyframes borderFlow {
-            0% {
-                background-position: 0% 50%;
-            }
-
-            100% {
-                background-position: 100% 50%;
-            }
-        }
-
-        .nav-logo {
-            font-weight: 900;
-            font-size: 1.5rem;
-            color: var(--text-primary);
-            text-decoration: none;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: var(--space-34);
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            transition: color 0.2s;
-        }
-
-        .nav-links a.active,
-        .nav-links a:hover {
-            color: var(--afri-gold);
-        }
-
-        /* Page Layout */
-        .component-section {
-            margin-bottom: var(--space-89);
-        }
-
-        .section-label {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--afri-green);
-            margin-bottom: var(--space-21);
-            display: block;
-            border-bottom: 1px solid var(--afri-obsidian);
-            padding-bottom: 8px;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: var(--space-34);
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: var(--space-34);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfriCode Components Demo</title>
+  <script type="module" src="/core/sdk.js"></script>
+  <style>
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    h1 {
+      margin: 0;
+      color: #0f1728;
+    }
+    
+    .demo-section {
+      margin-bottom: 3rem;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .demo-controls {
+      margin-bottom: 1rem;
+    }
+    
+    button {
+      background: #1e40af;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    button:hover {
+      background: #1d4ed8;
+    }
+    
+    .nav-item {
+      display: block;
+      padding: 0.75rem 1rem;
+      text-decoration: none;
+      color: #1f2937;
+      border-radius: 6px;
+      margin-bottom: 0.25rem;
+      transition: background-color 0.2s;
+    }
+    
+    .nav-item:hover {
+      background-color: #f3f4f6;
+    }
+    
+    .nav-item.active {
+      background-color: #dbeafe;
+      color: #1d428a;
+    }
+  </style>
 </head>
-
 <body>
-    <nav class="site-nav">
-        <a href="/" class="nav-logo">AfriCode</a>
-        <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/pages/docs.html">Docs</a></li>
-            <li><a href="/pages/components.html" class="active">Components</a></li>
-            <li><a href="/pages/patterns.html">Patterns</a></li>
-            <li><a href="/pages/animations.html">Animations</a></li>
+  <div class="container">
+    <header>
+      <h1>AfriCode Components Demo</h1>
+      <p>Interactive showcase of AfriCode Web Components</p>
+    </header>
+    
+    <section class="demo-section">
+      <h2>Navigation Drawer Component</h2>
+      <p>The <code>&lt;af-nav-drawer&gt;</code> provides a responsive sidebar for mobile and desktop navigation.</p>
+      
+      <div class="demo-controls">
+        <button onclick="document.getElementById('leftDrawer').open()">Open Left Drawer</button>
+        <button onclick="document.getElementById('rightDrawer').open()">Open Right Drawer</button>
+        <button onclick="document.getElementById('overlayDrawer').open()">Open Overlay Drawer</button>
+      </div>
+      
+      <!-- Left Navigation Drawer -->
+      <af-nav-drawer id="leftDrawer" position="left" width="300px">
+        <span slot="title">Main Navigation</span>
+        <div slot="content">
+          <a href="/" class="nav-item active">Home</a>
+          <a href="/about" class="nav-item">About Us</a>
+          <a href="/services" class="nav-item">Services</a>
+          <a href="/products" class="nav-item">Products</a>
+          <a href="/blog" class="nav-item">Blog</a>
+          <a href="/contact" class="nav-item">Contact</a>
+          <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
+          <h3 style="margin: 0.5rem 0; font-size: 0.9rem; color: #6b7280;">Account</h3>
+          <a href="/dashboard" class="nav-item">Dashboard</a>
+          <a href="/settings" class="nav-item">Settings</a>
+          <a href="/profile" class="nav-item">Profile</a>
+          <a href="/logout" class="nav-item">Logout</a>
+        </div>
+      </af-nav-drawer>
+      
+      <!-- Right Navigation Drawer -->
+      <af-nav-drawer id="rightDrawer" position="right" width="280px">
+        <span slot="title">Quick Links</span>
+        <div slot="content">
+          <h3 style="margin: 0.5rem 0; font-size: 0.9rem; color: #6b7280;">Help Center</h3>
+          <a href="/help" class="nav-item">Getting Started</a>
+          <a href="/faq" class="nav-item">FAQ</a>
+          <a href="/support" class="nav-item">Support</a>
+          <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
+          <h3 style="margin: 0.5rem 0; font-size: 0.9rem; color: #6b7280;">Resources</h3>
+          <a href="/docs" class="nav-item">Documentation</a>
+          <a href="/api" class="nav-item">API Reference</a>
+          <a href="/tutorials" class="nav-item">Tutorials</a>
+        </div>
+      </af-nav-drawer>
+      
+      <!-- Overlay Navigation Drawer -->
+      <af-nav-drawer id="overlayDrawer" position="left" width="320px" overlay>
+        <span slot="title">Settings Menu</span>
+        <div slot="content">
+          <h3 style="margin: 0.5rem 0; font-size: 0.9rem; color: #6b7280;">General</h3>
+          <a href="/account" class="nav-item">Account Settings</a>
+          <a href="/privacy" class="nav-item">Privacy</a>
+          <a href="/security" class="nav-item">Security</a>
+          <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
+          <h3 style="margin: 0.5rem 0; font-size: 0.9rem; color: #6b7280;">Preferences</h3>
+          <a href="/notifications" class="nav-item">Notification Preferences</a>
+          <a href="/appearance" class="nav-item">Appearance</a>
+          <a href="/language" class="nav-item">Language</a>
+          <a href="/accessibility" class="nav-item">Accessibility</a>
+        </div>
+      </af-nav-drawer>
+      
+      <div>
+        <h3>Features Demonstrated:</h3>
+        <ul>
+          <li>Left and right positioning</li>
+          <li>Customizable width</li>
+          <li>Overlay backdrop option</li>
+          <li>Slot-based content system</li>
+          <li>Keyboard accessibility (ESC to close)</li>
+          <li>Smooth animations</li>
+          <li>Programmatic API</li>
         </ul>
-    </nav>
-
-    <div class="page-container">
-        <header class="page-header">
-            <h1>Component Library</h1>
-            <p>A suite of sovereign, culturally-aware UI primitives designed for the modern web.</p>
-        </header>
-
-        <!-- CARDS -->
-        <div class="component-section">
-            <span class="section-label">01. Cultural Cards</span>
-            <div class="grid-3">
-                <af-kanga-card theme="maasai" proverb="Meeta enkaji nabo."
-                    proverb-translation="A home is not just four walls.">
-                    <h3>Maasai Shuka</h3>
-                    <p>High-contrast tartan card with cultural resonance.</p>
-                </af-kanga-card>
-
-                <af-kanga-card theme="tanzania" proverb="Haraka haraka haina baraka.">
-                    <h3>Tanzania Kanga</h3>
-                    <p>Inspired by the Swahili coast textiles and proverbs.</p>
-                </af-kanga-card>
-
-                <af-kanga-card theme="ndebele">
-                    <h3>Ndebele Geometric</h3>
-                    <p>Bold geometric patterns from South African heritage.</p>
-                </af-kanga-card>
-            </div>
-        </div>
-
-        <!-- BUTTONS -->
-        <div class="component-section">
-            <span class="section-label">02. Interactives</span>
-            <div class="preview-card">
-                <div class="preview-header">
-                    <span class="preview-title">Button Variants</span>
-                </div>
-                <div class="preview-canvas" style="flex-direction: column; gap: 16px;">
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
-                        <af-button theme="tanzania" size="lg">Primary Action</af-button>
-                        <af-button variant="secondary" size="lg">Secondary</af-button>
-                        <af-button variant="ghost" size="lg">Ghost Link</af-button>
-                    </div>
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
-                        <af-button theme="maasai">Maasai Theme</af-button>
-                        <af-button theme="ndebele">Ndebele Theme</af-button>
-                        <af-button theme="ocean">Ocean Theme</af-button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ALERTS & BADGES -->
-        <div class="component-section">
-            <span class="section-label">03. Feedback & Status</span>
-            <div class="grid-2">
-                <div class="preview-card">
-                    <div class="preview-header"><span class="preview-title">Alerts</span></div>
-                    <div class="preview-canvas"
-                        style="flex-direction: column; padding: 24px; gap: 12px; align-items: stretch;">
-                        <af-alert type="success" title="Operation Successful">Your data has been sovereignly
-                            secured.</af-alert>
-                        <af-alert type="warning">Low bandwidth mode active.</af-alert>
-                    </div>
-                </div>
-
-                <div class="preview-card">
-                    <div class="preview-header"><span class="preview-title">Badges</span></div>
-                    <div class="preview-canvas" style="gap: 12px;">
-                        <af-badge variant="success">Online</af-badge>
-                        <af-badge variant="maasai">Busy</af-badge>
-                        <af-badge variant="tanzania">Verified</af-badge>
-                        <af-badge variant="gold">Premium</af-badge>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- INPUTS -->
-        <div class="component-section">
-            <span class="section-label">04. Data Entry</span>
-            <div class="preview-card">
-                <div class="preview-header"><span class="preview-title">Input Fields</span></div>
-                <div class="preview-canvas"
-                    style="flex-direction: column; gap: 24px; max-width: 500px; margin: 0 auto; width: 100%;">
-                    <af-input label="Full Name" placeholder="Kwame Nkrumah" icon="👤"></af-input>
-                    <af-input label="Email Address" type="email" placeholder="contact@afri.code" icon="✉"></af-input>
-                    <af-select label="Region" theme="ndebele">
-                        <option>East Africa</option>
-                        <option>West Africa</option>
-                        <option>Southern Africa</option>
-                    </af-select>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <script type="module" src="../components/index.js"></script>
-    <script type="module" src="../core/motion.js"></script>
+      </div>
+    </section>
+    
+    <section class="demo-section">
+      <h2>Other Components</h2>
+      <p>Explore other AfriCode components in the framework:</p>
+      <ul>
+        <li><code>&lt;af-button&gt;</code> - Interactive buttons</li>
+        <li><code>&lt;af-card&gt;</code> - Content containers</li>
+        <li><code>&lt;af-input&gt;</code> - Form inputs</li>
+        <li><code>&lt;af-modal&gt;</code> - Dialog windows</li>
+        <li><code>&lt;af-grid&gt;</code> - Layout containers</li>
+      </ul>
+    </section>
+  </div>
+  
+  <script>
+    // Close all drawers with Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('af-nav-drawer[open]').forEach(drawer => {
+          drawer.close();
+        });
+      }
+    });
+    
+    // Add event listeners for drawer events
+    document.getElementById('leftDrawer').addEventListener('af-navdrawer-open', function(e) {
+      console.log('Left drawer opened:', e.detail);
+    });
+    
+    document.getElementById('leftDrawer').addEventListener('af-navdrawer-close', function(e) {
+      console.log('Left drawer closed:', e.detail);
+    });
+  </script>
 </body>
-
 </html>

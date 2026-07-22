@@ -4,13 +4,13 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "concurrently \"africode dev\" \"npx @tailwindcss/cli -i ./src/styles/tailwind.css -o ./src/styles/tailwind.out.css --watch\"",
+        "dev": "concurrently \"bun run ./bin/africode.js dev\" \"npx @tailwindcss/cli -i ./src/styles/tailwind.css -o ./src/styles/tailwind.out.css --watch\"",
         "build:css": "npx @tailwindcss/cli -i ./src/styles/tailwind.css -o ./src/styles/tailwind.out.css --minify",
-        "build": "npm run build:css && africode build",
-        "migrate": "africode migrate"
+        "build": "npm run build:css && bun run ./bin/africode.js build",
+        "migrate": "bun run ./bin/africode.js migrate"
     },
     "dependencies": {
-        "africode": "^1.0.0"
+        "@africode/core": "^5.0.8"
     },
     "devDependencies": {
         "@tailwindcss/cli": "^4.0.0",

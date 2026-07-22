@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Templates - AfriCode Framework</title>
+    <meta name="description" content="Starter templates and layouts for AfriCode projects.">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="scripts/main.js" defer></script>
+</head>
+<body>
+        <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">
+                <h1 class="logo"><a href="index.html">AfriCode</a></h1>
+            </div>
+            <ul class="navbar-menu" aria-label="Primary navigation">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="showcase.html" class="nav-link">Showcase</a></li>
+                <li><a href="docs.html" class="nav-link">Docs</a></li>
+                <li><a href="components.html" class="nav-link">Components</a></li>
+                <li><a href="blog.html" class="nav-link">Blog</a></li>
+                <li><a href="templates.html" class="nav-link active">Templates</a></li>
+            </ul>
+            <div class="navbar-controls">
+                <label class="language-select-label" for="language-select-templates">Language</label>
+                <select class="language-select" id="language-select-templates" aria-label="Select language">
+                    <option value="en">English</option>
+                    <option value="sw">Kiswahili</option>
+                    <option value="yo">Yoruba</option>
+                    <option value="am">Amharic</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Templates</h1>
+            <p>IDE-ready starting points for websites, dashboards, fintech flows, and experiments.</p>
+        </div>
+    </section>
+
+    <section class="patterns-showcase">
+        <div class="container">
+            <h2 class="section-title">Starter Templates</h2>
+            <p class="section-subtitle">Create from the CLI, open the generated folder, and shape the product in your editor.</p>
+            <div class="patterns-grid">
+                <div class="pattern-card">
+                    <div class="pattern-display kente-pattern-display"></div>
+                    <h3>Website Starter</h3>
+                    <p>Hero, feature grid, proof points, theme tokens, and a contact-ready CTA.</p>
+                </div>
+                <div class="pattern-card">
+                    <div class="pattern-display ndebele-pattern-display"></div>
+                    <h3>Dashboard Starter</h3>
+                    <p>Analytics API route, metric cards, chart bars, activity feed, and light/dark tokens.</p>
+                </div>
+                <div class="pattern-card">
+                    <div class="pattern-display masai-pattern-display"></div>
+                    <h3>Fintech Starter</h3>
+                    <p>Auth, wallet, transfer, and webhook routes wired to a secure-by-default dashboard.</p>
+                </div>
+                <div class="pattern-card">
+                    <div class="pattern-display kuba-pattern-display"></div>
+                    <h3>3D, Tailwind, and React</h3>
+                    <p>Compatibility starters for teams that need a specific UI or rendering path.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick-start">
+        <div class="container">
+            <h2 class="section-title">Template Commands</h2>
+            <div class="steps-grid">
+                <div class="step"><div class="step-number">1</div><h3>Create</h3><code class="code-block">bun run ./bin/africode.js create my-app</code></div>
+                <div class="step"><div class="step-number">2</div><h3>Choose</h3><code class="code-block">website | dashboard | fintech</code></div>
+                <div class="step"><div class="step-number">3</div><h3>Customize</h3><code class="code-block">src/pages + src/styles</code></div>
+                <div class="step"><div class="step-number">4</div><h3>Run</h3><code class="code-block">bun run ./bin/africode.js dev</code></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section"><h4>AfriCode</h4><p>Build full-stack African products from your terminal and IDE.</p></div>
+                <div class="footer-section"><h4>Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="docs.html">Docs</a></li><li><a href="blog.html">Blog</a></li></ul></div>
+                <div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.8</p></div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

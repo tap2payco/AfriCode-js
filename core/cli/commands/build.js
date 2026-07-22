@@ -6,6 +6,38 @@ import { rm, cp, mkdir, readdir, writeFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { RawHtml } from '../../html.js';
+import { actions } from '../../actions.js';
+import { sessionStore } from '../../session-store.js';
+import { getConfig } from '../../config.js';
+
+export async function normalizeRenderOutput(htmlContent) {
+    if (htmlContent && typeof htmlContent.text === 'function') {
+        return await htmlContent.text();
+    }
+
+    if (htmlContent instanceof RawHtml) {
+        return htmlContent.toString();
+    }
+
+    if (typeof htmlContent === 'string') {
+        return htmlContent;
+    }
+
+    if (htmlContent === null || htmlContent === undefined) {
+        return '';
+    }
+
+    if (typeof htmlContent === 'object') {
+        try {
+            return JSON.stringify(htmlContent);
+        } catch (err) {
+            return String(htmlContent);
+        }
+    }
+
+    return String(htmlContent);
+}
 
 export async function build() {
     logo();
@@ -13,10 +45,13 @@ export async function build() {
 
     const distDir = './dist';
     const cwd = process.cwd();
-    const hasSrc = existsSync(path.join(cwd, 'src'));
-    const pagesDir = hasSrc ? './src/pages' : './pages';
-    const componentsDir = hasSrc ? './src/components' : './components';
-    const stylesDir = hasSrc ? './src/styles' : './styles';
+    const resolveProjectDir = (name) => {
+        const candidates = [`./src/${name}`, `./${name}`];
+        return candidates.find((candidate) => existsSync(path.join(cwd, candidate))) || candidates[0];
+    };
+    const pagesDir = resolveProjectDir('pages');
+    const componentsDir = resolveProjectDir('components');
+    const stylesDir = resolveProjectDir('styles');
 
     try {
         const buildStart = performance.now();
@@ -30,7 +65,8 @@ export async function build() {
         const __filename = fileURLToPath(import.meta.url);
         const __dirname = path.dirname(__filename);
         const frameworkCoreDir = path.resolve(__dirname, '../../');
-        const sdkPath = path.join(frameworkCoreDir, 'sdk.js');
+        // Use sdk-browser.js for browser builds to avoid server-only imports
+        const sdkPath = path.join(frameworkCoreDir, 'sdk-browser.js');
         const projectComponentsPath = path.resolve(cwd, `${componentsDir}/index.js`);
 
         // Check if paths exist before building
@@ -89,7 +125,26 @@ export async function build() {
             }
 
             if (typeof pageModule.default === 'function') {
-                const htmlContent = pageModule.default({ data: loaderData });
+                const sessionId = 'africode-ssg-build';
+                const requestUrl = new URL(`http://localhost${route}`);
+                const renderContext = {
+                    data: loaderData,
+                    req: new Request(requestUrl),
+                    url: requestUrl,
+                    method: 'GET',
+                    headers: new Headers(),
+                    pathname: route,
+                    params: {},
+                    config: getConfig(),
+                    projectRoot: cwd,
+                    sessionId,
+                    state: sessionStore.get(sessionId),
+                    actions,
+                    sessionStore,
+                    route: { path: route, params: {}, isDynamic: false, isApi: false }
+                };
+                let htmlContent = await pageModule.default(renderContext);
+                htmlContent = await normalizeRenderOutput(htmlContent);
                 const outputPath = path.join(distDir, `${name}.html`);
                 await writeFile(outputPath, htmlContent);
                 const renderEnd = performance.now();
@@ -133,5 +188,6 @@ export async function build() {
 
     } catch (err) {
         console.error(`${colors.red}✗ Build failed:${colors.reset}`, err.message || err);
+        throw err;
     }
 }

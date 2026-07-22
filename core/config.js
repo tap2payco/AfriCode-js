@@ -13,6 +13,8 @@
  * @module core/config
  */
 
+import { frameworkLog } from './logging.js';
+
 /**
  * @typedef {Object} AfriCodeConfig
  *
@@ -192,7 +194,7 @@ export function emitValidationError(error) {
   const hook = _config.hooks?.onValidationError;
   if (typeof hook === 'function') {
     try { hook(error); } catch (e) {
-      console.error('[AfriCode] Hook error in onValidationError:', e);
+      frameworkLog('error', '[AfriCode] Hook error in onValidationError:', e);
     }
   }
 }
@@ -205,7 +207,7 @@ export function emitSecurityViolation(error) {
   const hook = _config.hooks?.onSecurityViolation;
   if (typeof hook === 'function') {
     try { hook(error); } catch (e) {
-      console.error('[AfriCode] Hook error in onSecurityViolation:', e);
+      frameworkLog('error', '[AfriCode] Hook error in onSecurityViolation:', e);
     }
   }
 }
@@ -219,7 +221,7 @@ export function emitRateLimit(key, request = null) {
   const hook = _config.hooks?.onRateLimit;
   if (typeof hook === 'function') {
     try { hook(key, request); } catch (e) {
-      console.error('[AfriCode] Hook error in onRateLimit:', e);
+      frameworkLog('error', '[AfriCode] Hook error in onRateLimit:', e);
     }
   }
 }
@@ -232,7 +234,7 @@ export function emitDatabaseError(error) {
   const hook = _config.hooks?.onDatabaseError;
   if (typeof hook === 'function') {
     try { hook(error); } catch (e) {
-      console.error('[AfriCode] Hook error in onDatabaseError:', e);
+      frameworkLog('error', '[AfriCode] Hook error in onDatabaseError:', e);
     }
   }
 }
@@ -245,7 +247,7 @@ export function emitRequest(request) {
   const hook = _config.hooks?.onRequest;
   if (typeof hook === 'function') {
     try { hook(request); } catch (e) {
-      console.error('[AfriCode] Hook error in onRequest:', e);
+      frameworkLog('error', '[AfriCode] Hook error in onRequest:', e);
     }
   }
 }

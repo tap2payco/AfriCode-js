@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'bun:test';
-import { html, RawHtml } from '../../core/html.js';
+import { html, Layout, RawHtml } from '../../core/html.js';
 
 describe('HTML Template Engine', () => {
   describe('Basic Rendering', () => {
@@ -35,6 +35,18 @@ describe('HTML Template Engine', () => {
     it('should return RawHtml instance', () => {
       const result = html`<div>Test</div>`;
       expect(result).toBeInstanceOf(RawHtml);
+    });
+
+    it('should allow Layout to omit the default stylesheet', () => {
+      const result = Layout({
+        title: 'Shell Test',
+        stylesheet: false,
+        children: html`<main>Ready</main>`
+      });
+
+      expect(result.toString()).toContain('<title>Shell Test</title>');
+      expect(result.toString()).not.toContain('africanity.css');
+      expect(result.toString()).toContain('<main>Ready</main>');
     });
   });
 

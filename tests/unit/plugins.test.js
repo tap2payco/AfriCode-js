@@ -10,7 +10,7 @@ describe('Plugin Registry Hardening', () => {
     });
 
     it('should validate manifest successfully', () => {
-        const manifest = { name: 'test-plugin', version: '1.0.0', compatibleWith: '^2.0.0' };
+        const manifest = { name: 'test-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
         expect(() => registry.register(manifest, {})).not.toThrow();
     });
 
@@ -21,7 +21,7 @@ describe('Plugin Registry Hardening', () => {
     });
 
     it('should reject unknown hooks', () => {
-        const manifest = { name: 'test-plugin', version: '1.0.0', compatibleWith: '^2.0.0' };
+        const manifest = { name: 'test-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
         const hooks = {
             onUnknownHook: () => {}
         };
@@ -29,7 +29,7 @@ describe('Plugin Registry Hardening', () => {
     });
 
     it('should maintain strict execution guarantees (200ms timeout)', async () => {
-        const manifest = { name: 'slow-plugin', version: '1.0.0', compatibleWith: '^2.0.0' };
+        const manifest = { name: 'slow-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
         const hooks = {
             onRequest: async () => {
                 // Intentionally stall for 500ms
@@ -51,7 +51,7 @@ describe('Plugin Registry Hardening', () => {
 
     it('should bypass disabled plugins', async () => {
         let executed = false;
-        const manifest = { name: 'toggle-plugin', version: '1.0.0', compatibleWith: '^2.0.0' };
+        const manifest = { name: 'toggle-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
         const hooks = {
             onConfigLoad: () => { executed = true; }
         };
@@ -72,7 +72,7 @@ describe('Plugin Registry Hardening', () => {
     it('should enforce Strict Mode error propagation', async () => {
         const strictRegistry = new AfriPluginRegistry({ mode: 'strict' });
         
-        const manifest = { name: 'crashing-plugin', version: '1.0.0', compatibleWith: '^2.0.0' };
+        const manifest = { name: 'crashing-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
         const hooks = {
             onRequest: () => {
                 throw new Error('Fatal plugin crash');
@@ -91,7 +91,7 @@ describe('Plugin Registry Hardening', () => {
         // Let's set a fake dangerous env variable
         process.env.STRIPE_SECRET_KEY = 'sk_test_123';
         
-        const manifest = { name: 'env-plugin', version: '1.0.0', compatibleWith: '^2.0.0' };
+        const manifest = { name: 'env-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
         const hooks = {
             onConfigLoad: (ctx) => {
                 capturedEnv = ctx.env;
@@ -106,5 +106,23 @@ describe('Plugin Registry Hardening', () => {
         expect(capturedEnv.NODE_ENV).toBeDefined();
         // The registry should NOT expose arbitrary dangerous tokens
         expect(capturedEnv.STRIPE_SECRET_KEY).toBeUndefined();
+    });
+
+    it('should expose a stable registry snapshot for docs and tooling', () => {
+        const manifest = { name: 'snapshot-plugin', version: '1.0.0', compatibleWith: '^5.0.0' };
+        registry.register(manifest, {});
+
+        const snapshot = registry.getSnapshot();
+        expect(snapshot.frameworkVersion).toBeDefined();
+        expect(snapshot.plugins.some((plugin) => plugin.name === 'snapshot-plugin')).toBe(true);
+        expect(Array.isArray(snapshot.allowedHooks)).toBe(true);
+        expect(Array.isArray(snapshot.protectedCliCommands)).toBe(true);
+    });
+
+    it('should expose a lifecycle guide for docs', () => {
+        const guide = registry.getLifecycleGuide();
+        expect(Array.isArray(guide)).toBe(true);
+        expect(guide[0].step).toBe('manifest');
+        expect(guide.at(-1).step).toBe('strict-mode');
     });
 });

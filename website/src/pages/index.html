@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfriCode - African-Inspired Web Framework</title>
+  <meta name="description" content="Build beautiful, performant web applications with African-inspired design patterns and modern web standards">
+  <link rel="stylesheet" href="/styles/main.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <af-nav-drawer position="left" width="280" overlay>
+    <div slot="header">
+      <h2 style="color: var(--af-primary); margin: 0; padding: 1rem;">AfriCode</h2>
+    </div>
+    <nav slot="content">
+      <af-list items='["Home", "Features", "Components", "Patterns", "Docs", "GitHub"]'></af-list>
+    </nav>
+  </af-nav-drawer>
+
+  <header class="hero">
+    <div class="hero-background"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="title-line">Build Beautiful Web Apps</span>
+        <span class="title-line accent">with African Soul</span>
+      </h1>
+      <p class="hero-subtitle">
+        AfriCode is a modern, performant web framework that brings African design 
+        aesthetics to the modern web. 33+ components, zero dependencies, pure JavaScript.
+      </p>
+      <div class="hero-cta">
+        <af-button variant="primary" size="large">Get Started</af-button>
+        <af-button variant="secondary" size="large">View Docs</af-button>
+      </div>
+      
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number">33+</span>
+          <span class="stat-label">Components</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">0</span>
+          <span class="stat-label">Dependencies</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">&lt;50kb</span>
+          <span class="stat-label">Core Size</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">A+</span>
+          <span class="stat-label">Accessibility</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="hero-visual">
+      <af-card elevation="high">
+        <div slot="header">
+          <h3>Live Component Preview</h3>
+        </div>
+        <div slot="content">
+          <af-tabs>
+            <div slot="tab-1" data-label="Button">
+              <af-button variant="primary">Click Me</af-button>
+            </div>
+            <div slot="tab-2" data-label="Input">
+              <af-input placeholder="Type here..." label="Username"></af-input>
+            </div>
+            <div slot="tab-3" data-label="Card">
+              <af-card variant="outlined">
+                <p slot="content">Beautiful card component</p>
+              </af-card>
+            </div>
+          </af-tabs>
+        </div>
+      </af-card>
+    </div>
+  </header>
+
+  <section class="features">
+    <div class="container">
+      <h2 class="section-title">Why Choose AfriCode?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>African Design System</h3>
+          <p>Authentic African-inspired patterns, colors, and typography that celebrate African culture</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Blazing Fast</h3>
+          <p>Zero dependencies, Web Components, and optimized rendering for maximum performance</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔧</div>
+          <h3>Developer Friendly</h3>
+          <p>TypeScript support, comprehensive docs, and intuitive API that just works</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">♿</div>
+          <h3>Accessible by Default</h3>
+          <p>WCAG 2.1 AA compliant components with keyboard navigation and screen reader support</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Type Safe</h3>
+          <p>Full TypeScript definitions for all components and utilities</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌍</div>
+          <h3>Framework Agnostic</h3>
+          <p>Works with React, Vue, Svelte, or vanilla JavaScript - your choice</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase">
+    <div class="container">
+      <h2 class="section-title">Component Showcase</h2>
+      <p class="section-subtitle">Explore our rich collection of African-inspired components</p>
+      
+      <div class="showcase-tabs">
+        <af-tabs>
+          <div slot="tab-1" data-label="Buttons & Forms">
+            <div class="showcase-grid">
+              <div class="showcase-item">
+                <h4>Button Variants</h4>
+                <af-button variant="primary">Primary</af-button>
+                <af-button variant="secondary">Secondary</af-button>
+                <af-button variant="outline">Outline</af-button>
+                <af-button variant="ghost">Ghost</af-button>
+              </div>
+              <div class="showcase-item">
+                <h4>Form Controls</h4>
+                <af-input label="Full Name" placeholder="Enter your name"></af-input>
+                <af-select label="Country">
+                  <option>Nigeria</option>
+                  <option>Ghana</option>
+                  <option>Kenya</option>
+                  <option>South Africa</option>
+                </af-select>
+                <af-checkbox label="Subscribe to newsletter"></af-checkbox>
+              </div>
+            </div>
+          </div>
+          
+          <div slot="tab-2" data-label="Data Display">
+            <div class="showcase-grid">
+              <div class="showcase-item">
+                <h4>Cards</h4>
+                <af-card variant="filled">
+                  <h3 slot="header">African Art</h3>
+                  <p slot="content">Beautiful traditional artwork</p>
+                </af-card>
+              </div>
+              <div class="showcase-item">
+                <h4>Badges & Chips</h4>
+                <af-badge variant="primary">New</af-badge>
+                <af-badge variant="success">Active</af-badge>
+                <af-chip>Tag</af-chip>
+                <af-chip removable>Removable</af-chip>
+              </div>
+            </div>
+          </div>
+          
+          <div slot="tab-3" data-label="Navigation">
+            <div class="showcase-grid">
+              <div class="showcase-item">
+                <h4>Navigation Drawer</h4>
+                <af-button onclick="document.querySelector('af-nav-drawer').open()">
+                  Open Drawer
+                </af-button>
+              </div>
+              <div class="showcase-item">
+                <h4>Breadcrumbs</h4>
+                <af-breadcrumb>
+                  <af-breadcrumb-item href="/">Home</af-breadcrumb-item>
+                  <af-breadcrumb-item href="/components">Components</af-breadcrumb-item>
+                  <af-breadcrumb-item>Button</af-breadcrumb-item>
+                </af-breadcrumb>
+              </div>
+            </div>
+          </div>
+          
+          <div slot="tab-4" data-label="Patterns">
+            <div class="showcase-patterns">
+              <div class="pattern-item" data-pattern="kente">
+                <h4>Kente</h4>
+                <div class="pattern-preview"></div>
+              </div>
+              <div class="pattern-item" data-pattern="adinkra">
+                <h4>Adinkra</h4>
+                <div class="pattern-preview"></div>
+              </div>
+              <div class="pattern-item" data-pattern="mudcloth">
+                <h4>Mud Cloth</h4>
+                <div class="pattern-preview"></div>
+              </div>
+              <div class="pattern-item" data-pattern="ankara">
+                <h4>Ankara</h4>
+                <div class="pattern-preview"></div>
+              </div>
+            </div>
+          </div>
+        </af-tabs>
+      </div>
+    </div>
+  </section>
+
+  <section class="code-example">
+    <div class="container">
+      <h2 class="section-title">Simple & Intuitive</h2>
+      <div class="code-grid">
+        <div class="code-block">
+          <h3>Installation</h3>
+          <pre><code class="language-bash">npm install @africode/core</code></pre>
+        </div>
+        <div class="code-block">
+          <h3>Usage</h3>
+          <pre><code class="language-html">&lt;af-button variant="primary"&gt;
+  Click Me
+&lt;/af-button&gt;
+
+&lt;af-input 
+  label="Username"
+  placeholder="Enter username"
+&gt;&lt;/af-input&gt;</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="community">
+    <div class="container">
+      <h2 class="section-title">Join the Community</h2>
+      <div class="community-links">
+        <af-card variant="outlined">
+          <h3 slot="header">GitHub</h3>
+          <p slot="content">Star us on GitHub and contribute to the project</p>
+          <div slot="footer">
+            <af-button variant="outline">Visit GitHub</af-button>
+          </div>
+        </af-card>
+        <af-card variant="outlined">
+          <h3 slot="header">Discord</h3>
+          <p slot="content">Join our Discord community for help and discussions</p>
+          <div slot="footer">
+            <af-button variant="outline">Join Discord</af-button>
+          </div>
+        </af-card>
+        <af-card variant="outlined">
+          <h3 slot="header">Twitter</h3>
+          <p slot="content">Follow us for updates and announcements</p>
+          <div slot="footer">
+            <af-button variant="outline">Follow @AfriCode</af-button>
+          </div>
+        </af-card>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-section">
+          <h4>AfriCode</h4>
+          <p>Building the future of web development with African-inspired design</p>
+        </div>
+        <div class="footer-section">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="/docs/getting-started">Getting Started</a></li>
+            <li><a href="/docs/components">Components</a></li>
+            <li><a href="/docs/patterns">Patterns</a></li>
+            <li><a href="/docs/api">API Reference</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Community</h4>
+          <ul>
+            <li><a href="https://github.com/africode">GitHub</a></li>
+            <li><a href="https://discord.gg/africode">Discord</a></li>
+            <li><a href="https://twitter.com/africode">Twitter</a></li>
+            <li><a href="/blog">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>More</h4>
+          <ul>
+            <li><a href="/examples">Examples</a></li>
+            <li><a href="/showcase">Showcase</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/license">License</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 AfriCode Framework. Built with ❤️ in Africa.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

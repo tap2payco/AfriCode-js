@@ -10,6 +10,7 @@
 
 import * as nodePath from 'node:path';
 import { watch } from 'node:fs';
+import { frameworkLog } from './logging.js';
 
 export class HMRServer {
     constructor(port = 3001) {
@@ -28,7 +29,7 @@ export class HMRServer {
         // Upgrade HTTP connections to WebSocket
         devServer.upgrade({
             open(ws) {
-                console.log(`[HMR] Client connected from ${ws.remoteAddress}`);
+                frameworkLog('log', `[HMR] Client connected from ${ws.remoteAddress}`);
                 this.clients.add(ws);
             },
             message(ws, message) {
@@ -44,13 +45,13 @@ export class HMRServer {
             },
             close(ws) {
                 this.clients.delete(ws);
-                console.log(`[HMR] Client disconnected`);
+                frameworkLog('log', `[HMR] Client disconnected`);
             }
         });
 
         // Start file watching
         this.watchDirectory(process.cwd());
-        console.log(`[HMR] Watching for changes...`);
+        frameworkLog('log', `[HMR] Watching for changes...`);
     }
 
     /**
@@ -94,7 +95,7 @@ export class HMRServer {
 
             this.watchers.set(dir, watcher);
         } catch (err) {
-            console.error(`[HMR] Failed to watch ${dir}:`, err.message);
+            frameworkLog('error', `[HMR] Failed to watch ${dir}:`, err.message);
         }
     }
 
@@ -111,7 +112,7 @@ export class HMRServer {
         if (normalizedPath.includes('.test.')) return;
         if (normalizedPath.includes('test/')) return;
 
-        console.log(`[HMR] File changed: ${normalizedPath}`);
+        frameworkLog('log', `[HMR] File changed: ${normalizedPath}`);
 
         // Determine module type and extract clean path
         let moduleType = 'unknown';
@@ -165,7 +166,7 @@ export class HMRServer {
         }
 
         if (successCount > 0) {
-            console.log(`[HMR] Broadcasted update to ${successCount} client(s)`);
+            frameworkLog('log', `[HMR] Broadcasted update to ${successCount} client(s)`);
         }
     }
 
@@ -182,7 +183,7 @@ export class HMRServer {
         }
         this.watchers.clear();
         this.clients.clear();
-        console.log(`[HMR] Server stopped`);
+        frameworkLog('log', `[HMR] Server stopped`);
     }
 }
 

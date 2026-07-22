@@ -1,3 +1,4 @@
+import { beforeAll, beforeEach, afterAll, afterEach, expect } from 'bun:test';
 import { GlobalWindow } from 'happy-dom';
 const window = new GlobalWindow();
 globalThis.window = window;
@@ -9,3 +10,9 @@ globalThis.Event = window.Event;
 globalThis.CustomEvent = window.CustomEvent;
 globalThis.navigator = window.navigator;
 globalThis.fetch = () => Promise.resolve({ text: () => Promise.resolve('') });
+globalThis.beforeAll = beforeAll;
+globalThis.beforeEach = beforeEach;
+globalThis.afterAll = afterAll;
+globalThis.afterEach = afterEach;
+globalThis.expect = expect;
+globalThis.__AFRICODE_TEST__ = true;

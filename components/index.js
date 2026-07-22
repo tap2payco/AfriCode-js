@@ -1,12 +1,50 @@
 /**
  * Component Registry (Islands Map)
  * 
+ * All AfriCode components, including the native UI kit (`af-ui-*`),
+ * dashboard widgets (`af-dashboard-*`), and website/system helpers,
+ * ship together from the same @africode/core package.
+ * This keeps theme, styles, registry, and versioning unified.
+ *
  * Instead of statically importing all components (monolithic bundle),
  * we export a map for lazy hydration.
  */
 
 export { AfriCodeComponent } from './base.js';
 export { AfriErrorBoundary } from './error-boundary.js';
+
+// UI Kit Components
+export { AfriUIButton } from './ui-button.js';
+export { AfriUICard } from './ui-card.js';
+export { AfriUIInput } from './ui-input.js';
+export { AfriUIBadge } from './ui-badge.js';
+export { AfriUISwitch } from './ui-switch.js';
+export { AfriUISelect } from './ui-select.js';
+export { AfriUITextarea } from './ui-textarea.js';
+export { AfriUIChip } from './ui-chip.js';
+export { AfriUITag } from './ui-tag.js';
+export { AfriUIAvatar } from './ui-avatar.js';
+export { AfriUIProgressRing } from './ui-progress-ring.js';
+export { AfriUITooltip } from './ui-tooltip.js';
+export { AfriUIPopover } from './ui-popover.js';
+export { AfriUITabs } from './ui-tabs.js';
+export { AfriUITable } from './ui-table.js';
+export { AfriUIStat } from './ui-stat.js';
+export { AfriFooter } from './footer.js';
+export { AfriBreadcrumb } from './breadcrumb.js';
+export { AfriFeatureGrid } from './feature-grid.js';
+export { AfriPricingCard } from './pricing-card.js';
+export { AfriTestimonial } from './testimonial.js';
+export { AfriDashboardShell } from './dashboard-shell.js';
+export { AfriDashboardTopbar } from './dashboard-topbar.js';
+export { AfriDashboardCard } from './dashboard-card.js';
+export { AfriDashboardMetric } from './dashboard-metric.js';
+export { AfriDashboardActivityList } from './dashboard-activity-list.js';
+export { AfriAuthForm } from './auth-form.js';
+export { AfriKycUpload } from './kyc-upload.js';
+export { AfriWalletBalance } from './wallet-balance.js';
+export { AfriTransactionLedger } from './transaction-ledger.js';
+export { AfriNavDrawer } from './nav-drawer.js';
 
 // Map of Tag Name -> Dynamic Import
 export const componentMap = {
@@ -19,6 +57,34 @@ export const componentMap = {
     'af-grid': () => import('./grid.js'),
     'af-section': () => import('./section.js'),
     'af-icon': () => import('./icon.js'),
+
+    // AfriCode UI Kit
+    'af-ui-button': () => import('./ui-button.js'),
+    'af-ui-card': () => import('./ui-card.js'),
+    'af-ui-input': () => import('./ui-input.js'),
+    'af-ui-badge': () => import('./ui-badge.js'),
+    'af-ui-switch': () => import('./ui-switch.js'),
+    'af-ui-select': () => import('./ui-select.js'),
+    'af-ui-textarea': () => import('./ui-textarea.js'),
+    'af-ui-chip': () => import('./ui-chip.js'),
+    'af-ui-tag': () => import('./ui-tag.js'),
+    'af-ui-avatar': () => import('./ui-avatar.js'),
+    'af-ui-progress-ring': () => import('./ui-progress-ring.js'),
+    'af-ui-tooltip': () => import('./ui-tooltip.js'),
+    'af-ui-popover': () => import('./ui-popover.js'),
+    'af-ui-tabs': () => import('./ui-tabs.js'),
+    'af-ui-table': () => import('./ui-table.js'),
+    'af-ui-stat': () => import('./ui-stat.js'),
+    'af-footer': () => import('./footer.js'),
+    'af-breadcrumb': () => import('./breadcrumb.js'),
+    'af-feature-grid': () => import('./feature-grid.js'),
+    'af-pricing-card': () => import('./pricing-card.js'),
+    'af-testimonial': () => import('./testimonial.js'),
+    'af-dashboard-shell': () => import('./dashboard-shell.js'),
+    'af-dashboard-topbar': () => import('./dashboard-topbar.js'),
+    'af-dashboard-card': () => import('./dashboard-card.js'),
+    'af-dashboard-metric': () => import('./dashboard-metric.js'),
+    'af-dashboard-activity-list': () => import('./dashboard-activity-list.js'),
 
     // Enterprise
     'af-accordion': () => import('./accordion.js'),
@@ -49,6 +115,11 @@ export const componentMap = {
 
     // Auth
     'af-auth': () => import('./auth.js'),
+    'af-auth-form': () => import('./auth-form.js'),
+    'af-kyc-upload': () => import('./kyc-upload.js'),
+    'af-wallet-balance': () => import('./wallet-balance.js'),
+    'af-transaction-ledger': () => import('./transaction-ledger.js'),
+    'af-nav-drawer': () => import('./nav-drawer.js'),
 
     // Theming
     'af-theme-toggle': () => import('./theme-toggle.js'),

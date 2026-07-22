@@ -27,6 +27,42 @@ const colors = {
   dim: '\x1b[2m'
 };
 
+async function resolveTemplateName(args) {
+  const templateIdx = args.indexOf('--template');
+  if (templateIdx > -1) {
+    return args[templateIdx + 1] || 'starter';
+  }
+
+  if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.CI) {
+    return 'starter';
+  }
+
+  const options = [
+    { value: 'starter', label: 'starter', description: 'General-purpose starter' },
+    { value: 'starter-fintech', label: 'fintech', description: 'Payments, wallets, and compliance' },
+    { value: 'starter-website', label: 'website', description: 'Marketing and content sites' },
+    { value: 'starter-dashboard', label: 'dashboard', description: 'Admin panels and analytics' },
+    { value: 'starter-tailwind', label: 'tailwind', description: 'Tailwind-enabled starter' },
+    { value: 'starter-react', label: 'react', description: 'React-style starter' },
+    { value: 'starter-3d', label: '3d', description: '3D and immersive starter' }
+  ];
+
+  console.log('\nChoose a starter template:');
+  options.forEach((option, index) => {
+    console.log(`  ${index + 1}. ${option.label} - ${option.description}`);
+  });
+
+  process.stdout.write('Enter a number [1-7] (default: 1): ');
+
+  const answer = await new Promise((resolve) => {
+    process.stdin.setEncoding('utf8');
+    process.stdin.once('data', (data) => resolve(data.toString().trim()));
+  });
+
+  const selection = Number(answer);
+  return options[selection - 1]?.value || 'starter';
+}
+
 export async function createProject(targetName) {
   const projectName = targetName || 'africode-app';
 
@@ -50,22 +86,26 @@ ${colors.gold}╔═════════════════════
     await mkdir(projectDir);
 
     // 2. Copy Template Files
-    // Support --template arg
-    // node bin/create-africode.js my-app --template 3d
-    const args = process.argv;
-    const templateIdx = args.indexOf('--template');
-    const templateName = templateIdx > -1 ? args[templateIdx + 1] : 'starter';
+    const args = process.argv.slice(2);
+    const templateName = await resolveTemplateName(args);
 
     // Validate template
-    const validTemplates = ['starter', 'starter-3d', 'starter-tailwind', 'starter-react', '3d', 'tailwind', 'react'];
+    const validTemplates = ['starter', 'starter-3d', 'starter-tailwind', 'starter-react', 'starter-fintech', 'starter-website', 'starter-dashboard', '3d', 'tailwind', 'react', 'fintech', 'website', 'dashboard'];
     // Map short aliases to full template directory names
-    const aliasMap = { '3d': 'starter-3d', 'tailwind': 'starter-tailwind', 'react': 'starter-react' };
+    const aliasMap = {
+      '3d': 'starter-3d',
+      'tailwind': 'starter-tailwind',
+      'react': 'starter-react',
+      'fintech': 'starter-fintech',
+      'website': 'starter-website',
+      'dashboard': 'starter-dashboard'
+    };
     const actualTemplate = aliasMap[templateName] || templateName || 'starter';
 
     const templateDir = path.join(FRAMEWORK_ROOT, 'templates', actualTemplate);
 
     if (!existsSync(templateDir)) {
-      throw new Error(`Template "${actualTemplate}" not found. Available: starter, tailwind, react, 3d`);
+      throw new Error(`Template "${actualTemplate}" not found. Available: starter, tailwind, react, fintech, website, dashboard, 3d`);
     }
 
     console.log(`${colors.blue}ℹ Using template: ${actualTemplate}${colors.reset}`);
@@ -84,17 +124,39 @@ ${colors.gold}╔═════════════════════
 
     await writeFile(pkgPath, JSON.stringify(pkgJson, null, 2));
 
-    // 4. Create bin directory and copy CLI tool (africode.js)
-    // This allows 'bun run bin/africode.js dev' to work in the new project
-    const binSrc = path.join(FRAMEWORK_ROOT, 'bin', 'africode.js');
+    // 4. Create bin directory and provide a lightweight CLI wrapper
+    // that resolves the installed @africode/core package entrypoint.
     const binDestDir = path.join(projectDir, 'bin');
     await mkdir(binDestDir, { recursive: true });
 
-    if (existsSync(binSrc)) {
-      await cp(binSrc, path.join(binDestDir, 'africode.js'));
-    } else {
-      console.error(`${colors.red}✗ Critical: CLI entry point not found${colors.reset}`);
-    }
+    const cliWrapper = `#!/usr/bin/env bun
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../node_modules/@africode/core/bin/africode.js');
+
+if (!existsSync(cliPath)) {
+  console.error("AfriCode CLI was not found in node_modules. Run 'bun install' first.");
+  process.exit(1);
+}
+
+const result = spawnSync('bun', [cliPath, ...args], {
+  stdio: 'inherit',
+  shell: false
+});
+
+if (result.error) {
+  console.error(result.error);
+  process.exit(1);
+}
+
+process.exit(result.status ?? 0);
+`;
+
+    await writeFile(path.join(binDestDir, 'africode.js'), cliWrapper);
 
     // 5. Auto-generate index.js if missing
     const srcDir = path.join(projectDir, 'src');
@@ -110,8 +172,7 @@ ${colors.gold}╔═════════════════════
  * - SPA: import and initialize your router here
  */
 
-import { Layout } from './core/server/render.js';
-import { html } from './core/html.js';
+import { Layout, html } from '@africode/core';
 
 // Example: Simple HTML page export
 export default function App() {
@@ -135,15 +196,16 @@ export default function App() {
     console.log(`${colors.green}✓ Project created successfully!${colors.reset}\n`);
     console.log(`${colors.bold}Your project contains:${colors.reset}`);
     console.log(`  ${colors.blue}africode.config.js${colors.reset} - Framework Configuration`);
-    console.log(`  ${colors.blue}src/components/${colors.reset}    - 24+ UI Components`);
-    console.log(`  ${colors.blue}src/styles/${colors.reset}        - Design Tokens`);
-    console.log(`  ${colors.blue}src/pages/${colors.reset}         - Documentation & Demos`);
-    console.log(`  ${colors.blue}src/index.js${colors.reset}       - App Entry Point (auto-generated)`);
+    console.log(`  ${colors.blue}.env.example${colors.reset}       - Environment variable guide`);
+    console.log(`  ${colors.blue}src/pages/${colors.reset}         - File-based routes`);
+    console.log(`  ${colors.blue}src/styles/${colors.reset}        - Theme and design tokens`);
+    console.log(`  ${colors.blue}src/index.js${colors.reset}       - App entry point`);
+    console.log(`  ${colors.blue}bin/africode.js${colors.reset}    - Local CLI wrapper`);
     console.log(`\n${colors.bold}Next steps:${colors.reset}`);
     console.log(`  ${colors.dim}cd${colors.reset} ${projectName}`);
-    console.log(`  ${colors.dim}bun install${colors.reset} (if needed)`);
-    console.log(`  ${colors.dim}bun run${colors.reset} dev\n`);
-    console.log(`${colors.gold}Happy coding with the rhythm of the continent!${colors.reset}\n`);
+    console.log(`  ${colors.dim}bun install${colors.reset}`);
+    console.log(`  ${colors.dim}bun run ./bin/africode.js dev${colors.reset}`);
+    console.log(`\n${colors.gold}Happy coding with the rhythm of the continent!${colors.reset}\n`);
 
   } catch (err) {
     console.error(`${colors.red}✗ Failed to create project:${colors.reset}`, err);

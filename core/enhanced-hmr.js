@@ -12,6 +12,7 @@
 
 import { watch } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
+import { frameworkLog } from './logging.js';
 
 export class EnhancedHMRMiddleware {
     constructor(options = {}) {
@@ -44,7 +45,7 @@ export class EnhancedHMRMiddleware {
      * Initialize HMR server with Bun.serve integration
      */
     async initialize(devServer) {
-        console.log(`[HMR] Initializing enhanced hot reload on port ${this.options.port}`);
+        frameworkLog('log', `[HMR] Initializing enhanced hot reload on port ${this.options.port}`);
 
         // Setup WebSocket upgrade handler
         devServer.upgrade({
@@ -56,14 +57,14 @@ export class EnhancedHMRMiddleware {
         // Start file watching
         await this.startFileWatching();
 
-        console.log(`[HMR] Watching ${this.options.watchPaths.length} paths for changes...`);
+        frameworkLog('log', `[HMR] Watching ${this.options.watchPaths.length} paths for changes...`);
     }
 
     /**
      * Handle new client connection
      */
     handleClientConnect(ws) {
-        console.log(`[HMR] Client connected from ${ws.remoteAddress}`);
+        frameworkLog('log', `[HMR] Client connected from ${ws.remoteAddress}`);
         this.clients.add(ws);
 
         // Send welcome message with current state
@@ -97,10 +98,11 @@ export class EnhancedHMRMiddleware {
                     break;
 
                 default:
-                    console.log(`[HMR] Unknown message type: ${data.type}`);
+                    frameworkLog('log', `[HMR] Unknown message type: ${data.type}`);
+                    break;
             }
         } catch (error) {
-            console.error('[HMR] Error parsing client message:', error);
+            frameworkLog('error', '[HMR] Error parsing client message:', error);
         }
     }
 
@@ -108,7 +110,7 @@ export class EnhancedHMRMiddleware {
      * Handle client disconnection
      */
     handleClientDisconnect(ws) {
-        console.log('[HMR] Client disconnected');
+        frameworkLog('log', '[HMR] Client disconnected');
         this.clients.delete(ws);
     }
 
@@ -151,10 +153,10 @@ export class EnhancedHMRMiddleware {
             });
 
             this.watchers.set(dirPath, watcher);
-            console.log(`[HMR] Watching directory: ${dirPath}`);
+            frameworkLog('log', `[HMR] Watching directory: ${dirPath}`);
 
         } catch (error) {
-            console.error(`[HMR] Failed to watch ${dirPath}:`, error.message);
+            frameworkLog('error', `[HMR] Failed to watch ${dirPath}:`, error.message);
         }
     }
 
@@ -181,7 +183,7 @@ export class EnhancedHMRMiddleware {
         const ext = extname(filename);
         const relativePath = this.getRelativePath(fullPath);
 
-        console.log(`[HMR] File changed: ${relativePath}`);
+        frameworkLog('log', `[HMR] File changed: ${relativePath}`);
 
         // Determine change type and reload strategy
         const changeType = this.classifyChange(filename, ext);
@@ -269,7 +271,7 @@ export class EnhancedHMRMiddleware {
      * Handle core module changes (full reload required)
      */
     handleCoreChange(relativePath) {
-        console.log(`[HMR] Core module changed, triggering full reload: ${relativePath}`);
+        frameworkLog('log', `[HMR] Core module changed, triggering full reload: ${relativePath}`);
 
         this.broadcast({
             type: 'core-update',
@@ -297,7 +299,7 @@ export class EnhancedHMRMiddleware {
      * Handle config changes (server restart)
      */
     handleConfigChange(relativePath) {
-        console.log(`[HMR] Config changed, server restart required: ${relativePath}`);
+        frameworkLog('log', `[HMR] Config changed, server restart required: ${relativePath}`);
 
         this.broadcast({
             type: 'config-update',
@@ -329,7 +331,7 @@ export class EnhancedHMRMiddleware {
             try {
                 client.send(messageStr);
             } catch (error) {
-                console.error('[HMR] Failed to send to client:', error);
+                frameworkLog('error', '[HMR] Failed to send to client:', error);
                 this.clients.delete(client);
             }
         }
@@ -375,7 +377,7 @@ export class EnhancedHMRMiddleware {
      * Cleanup watchers on shutdown
      */
     async shutdown() {
-        console.log('[HMR] Shutting down...');
+        frameworkLog('log', '[HMR] Shutting down...');
 
         // Close all watchers
         for (const [path, watcher] of this.watchers) {
@@ -397,7 +399,7 @@ export class EnhancedHMRMiddleware {
         this.sessions.clear();
         this.dbConnections.clear();
 
-        console.log('[HMR] Shutdown complete');
+        frameworkLog('log', '[HMR] Shutdown complete');
     }
 }
 

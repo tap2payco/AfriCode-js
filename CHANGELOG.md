@@ -4,6 +4,11 @@ All notable changes to the **AfriCode Framework** will be documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.8] - 2026-06-28
+
+### 🔧 Unified UI System
+- All `af-`, `af-ui-`, and `af-dashboard-` components now ship together in the single `@africode/core` package for unified theming, registry, and versioning.
+
 ## [3.0.0] - 2026-04-22
 
 ### 🎉 Major Milestone: Production-Ready Release

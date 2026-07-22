@@ -1,9 +1,10 @@
 {
   "version": "5.0.0",
-  "timestamp": "2026-05-02T15:31:51.816Z",
+  "timestamp": "2026-07-07T14:08:34.990Z",
   "components": [
     {
-      "tagName": "af-components\\accordion",
+      "tagName": "af-accordion",
+      "className": "AfriAccordion",
       "filePath": "components\\accordion.js",
       "slots": [
         "default"
@@ -18,11 +19,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\accordion></af-components\\accordion>",
+      "example": "<af-accordion></af-accordion>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\alert",
+      "tagName": "af-alert",
+      "className": "AfriAlert",
       "filePath": "components\\alert.js",
       "slots": [
         "default"
@@ -40,11 +42,32 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\alert></af-components\\alert>",
+      "example": "<af-alert></af-alert>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\auth",
+      "tagName": "af-auth-form",
+      "className": "AfriAuthForm",
+      "filePath": "components\\auth-form.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        },
+        "button-label": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-auth-form></af-auth-form>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-auth",
+      "className": "AfriAuth",
       "filePath": "components\\auth.js",
       "slots": [
         "default"
@@ -52,11 +75,12 @@
       "attributes": {},
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\auth></af-components\\auth>",
+      "example": "<af-auth></af-auth>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\avatar",
+      "tagName": "af-avatar",
+      "className": "AfriAvatar",
       "filePath": "components\\avatar.js",
       "slots": [
         "default"
@@ -80,11 +104,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\avatar></af-components\\avatar>",
+      "example": "<af-avatar></af-avatar>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\badge",
+      "tagName": "af-badge",
+      "className": "AfriBadge",
       "filePath": "components\\badge.js",
       "slots": [
         "default"
@@ -102,11 +127,29 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\badge></af-components\\badge>",
+      "example": "<af-badge></af-badge>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\button",
+      "tagName": "af-breadcrumb",
+      "className": "AfriBreadcrumb",
+      "filePath": "components\\breadcrumb.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "separator": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-breadcrumb></af-breadcrumb>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-button",
+      "className": "AfriButton",
       "filePath": "components\\button.js",
       "slots": [
         "default"
@@ -143,11 +186,12 @@
         }
       ],
       "cssCustomProperties": [],
-      "example": "<af-components\\button></af-components\\button>",
+      "example": "<af-button></af-button>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\card",
+      "tagName": "af-card",
+      "className": "AfriCard",
       "filePath": "components\\card.js",
       "slots": [
         "default"
@@ -168,11 +212,100 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\card></af-components\\card>",
+      "example": "<af-card></af-card>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\cultural-card",
+      "tagName": "af-carousel",
+      "className": "AfriCarousel",
+      "filePath": "components\\carousel.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-carousel></af-carousel>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-cart-drawer",
+      "className": "AfriCartDrawer",
+      "filePath": "components\\cart-drawer.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cart-drawer></af-cart-drawer>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-code-block",
+      "className": "AfriCodeBlock",
+      "filePath": "components\\code-block.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-code-block></af-code-block>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-contact-form",
+      "className": "AfriContactForm",
+      "filePath": "components\\contact-form.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-contact-form></af-contact-form>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-cookie-consent",
+      "className": "AfriCookieConsent",
+      "filePath": "components\\cookie-consent.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cookie-consent></af-cookie-consent>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-cta-banner",
+      "className": "AfriCTABanner",
+      "filePath": "components\\cta-banner.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "cta-text": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cta-banner></af-cta-banner>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-cultural-card",
+      "className": "CulturalCard",
       "filePath": "components\\cultural-card.js",
       "slots": [
         "default"
@@ -187,11 +320,118 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\cultural-card></af-components\\cultural-card>",
+      "example": "<af-cultural-card></af-cultural-card>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\divider",
+      "tagName": "af-dashboard-activity-list",
+      "className": "AfriDashboardActivityList",
+      "filePath": "components\\dashboard-activity-list.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "empty-text": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-activity-list></af-dashboard-activity-list>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-dashboard-card",
+      "className": "AfriDashboardCard",
+      "filePath": "components\\dashboard-card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-card></af-dashboard-card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-dashboard-metric",
+      "className": "AfriDashboardMetric",
+      "filePath": "components\\dashboard-metric.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "string"
+        },
+        "trend": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-metric></af-dashboard-metric>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-dashboard-shell",
+      "className": "AfriDashboardShell",
+      "filePath": "components\\dashboard-shell.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "sidebar-width": {
+          "type": "string"
+        },
+        "topbar-height": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-shell></af-dashboard-shell>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-dashboard-topbar",
+      "className": "AfriDashboardTopbar",
+      "filePath": "components\\dashboard-topbar.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-topbar></af-dashboard-topbar>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-divider",
+      "className": "AfriDivider",
       "filePath": "components\\divider.js",
       "slots": [
         "default"
@@ -212,11 +452,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\divider></af-components\\divider>",
+      "example": "<af-divider></af-divider>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\dropdown",
+      "tagName": "af-dropdown",
+      "className": "AfriDropdown",
       "filePath": "components\\dropdown.js",
       "slots": [
         "default"
@@ -231,11 +472,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\dropdown></af-components\\dropdown>",
+      "example": "<af-dropdown></af-dropdown>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\error-boundary",
+      "tagName": "af-error-boundary",
+      "className": "AfriErrorBoundary",
       "filePath": "components\\error-boundary.js",
       "slots": [
         "default"
@@ -250,11 +492,88 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\error-boundary></af-components\\error-boundary>",
+      "example": "<af-error-boundary></af-error-boundary>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\form",
+      "tagName": "af-faq-accordion",
+      "className": "AfriFAQAccordion",
+      "filePath": "components\\faq-accordion.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-faq-accordion></af-faq-accordion>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-feature-grid",
+      "className": "AfriFeatureGrid",
+      "filePath": "components\\feature-grid.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "columns": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-feature-grid></af-feature-grid>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-file-uploader",
+      "className": "AfriFileUploader",
+      "filePath": "components\\file-uploader.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-file-uploader></af-file-uploader>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-filter-bar",
+      "className": "AfriFilterBar",
+      "filePath": "components\\filter-bar.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-filter-bar></af-filter-bar>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-footer",
+      "className": "AfriFooter",
+      "filePath": "components\\footer.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "company": {
+          "type": "string"
+        },
+        "year": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-footer></af-footer>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-form",
+      "className": "AfriForm",
       "filePath": "components\\form.js",
       "slots": [
         "default"
@@ -278,11 +597,25 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\form></af-components\\form>",
+      "example": "<af-form></af-form>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\grid",
+      "tagName": "af-gallery",
+      "className": "AfriGallery",
+      "filePath": "components\\gallery.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-gallery></af-gallery>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-grid",
+      "className": "AfriGrid",
       "filePath": "components\\grid.js",
       "slots": [
         "default"
@@ -324,11 +657,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\grid></af-components\\grid>",
+      "example": "<af-grid></af-grid>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\hero",
+      "tagName": "af-hero",
+      "className": "AfriHero",
       "filePath": "components\\hero.js",
       "slots": [
         "default"
@@ -349,11 +683,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\hero></af-components\\hero>",
+      "example": "<af-hero></af-hero>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\icon",
+      "tagName": "af-icon",
+      "className": "AfriIcon",
       "filePath": "components\\icon.js",
       "slots": [
         "default"
@@ -368,11 +703,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\icon></af-components\\icon>",
+      "example": "<af-icon></af-icon>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\input",
+      "tagName": "af-input",
+      "className": "AfriInput",
       "filePath": "components\\input.js",
       "slots": [
         "default"
@@ -417,11 +753,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\input></af-components\\input>",
+      "example": "<af-input></af-input>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\kanga-card",
+      "tagName": "af-kanga-card",
+      "className": "KangaCard",
       "filePath": "components\\kanga-card.js",
       "slots": [
         "default"
@@ -439,11 +776,32 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\kanga-card></af-components\\kanga-card>",
+      "example": "<af-kanga-card></af-kanga-card>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\language-switcher",
+      "tagName": "af-kyc-upload",
+      "className": "AfriKycUpload",
+      "filePath": "components\\kyc-upload.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        },
+        "max-size-mb": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-kyc-upload></af-kyc-upload>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-language-switcher",
+      "className": "AfriLanguageSwitcher",
       "filePath": "components\\language-switcher.js",
       "slots": [
         "default"
@@ -455,11 +813,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\language-switcher></af-components\\language-switcher>",
+      "example": "<af-language-switcher></af-language-switcher>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\loader",
+      "tagName": "af-loader",
+      "className": "AfriLoader",
       "filePath": "components\\loader.js",
       "slots": [
         "default"
@@ -477,11 +836,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\loader></af-components\\loader>",
+      "example": "<af-loader></af-loader>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\modal",
+      "tagName": "af-modal",
+      "className": "AfriModal",
       "filePath": "components\\modal.js",
       "slots": [
         "default"
@@ -505,11 +865,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\modal></af-components\\modal>",
+      "example": "<af-modal></af-modal>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\motion",
+      "tagName": "af-motion",
+      "className": "MotionComponent",
       "filePath": "components\\motion.js",
       "slots": [
         "default"
@@ -524,11 +885,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\motion></af-components\\motion>",
+      "example": "<af-motion></af-motion>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\navbar",
+      "tagName": "af-navbar",
+      "className": "AfriNavbar",
       "filePath": "components\\navbar.js",
       "slots": [
         "default"
@@ -546,11 +908,38 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\navbar></af-components\\navbar>",
+      "example": "<af-navbar></af-navbar>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\pattern-showcase",
+      "tagName": "af-newsletter-signup",
+      "className": "AfriNewsletterSignup",
+      "filePath": "components\\newsletter-signup.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-newsletter-signup></af-newsletter-signup>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-pagination",
+      "className": "AfriPagination",
+      "filePath": "components\\pagination.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-pagination></af-pagination>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-pattern-showcase",
+      "className": "PatternShowcase",
       "filePath": "components\\pattern-showcase.js",
       "slots": [
         "default"
@@ -565,11 +954,64 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\pattern-showcase></af-components\\pattern-showcase>",
+      "example": "<af-pattern-showcase></af-pattern-showcase>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\progress",
+      "tagName": "af-pricing-card",
+      "className": "AfriPricingCard",
+      "filePath": "components\\pricing-card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string"
+        },
+        "frequency": {
+          "type": "string"
+        },
+        "highlight": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-pricing-card></af-pricing-card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-product-card",
+      "className": "AfriProductCard",
+      "filePath": "components\\product-card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "title": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-product-card></af-product-card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-progress",
+      "className": "AfriProgress",
       "filePath": "components\\progress.js",
       "slots": [
         "default"
@@ -596,11 +1038,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\progress></af-components\\progress>",
+      "example": "<af-progress></af-progress>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\react",
+      "tagName": "af-react",
+      "className": "AfriReact",
       "filePath": "components\\react.js",
       "slots": [
         "default"
@@ -612,11 +1055,25 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\react></af-components\\react>",
+      "example": "<af-react></af-react>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\section",
+      "tagName": "af-search-box",
+      "className": "AfriSearchBox",
+      "filePath": "components\\search-box.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-search-box></af-search-box>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-section",
+      "className": "AfriSection",
       "filePath": "components\\section.js",
       "slots": [
         "default"
@@ -624,11 +1081,12 @@
       "attributes": {},
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\section></af-components\\section>",
+      "example": "<af-section></af-section>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\select",
+      "tagName": "af-select",
+      "className": "AfriSelect",
       "filePath": "components\\select.js",
       "slots": [
         "default"
@@ -658,11 +1116,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\select></af-components\\select>",
+      "example": "<af-select></af-select>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\sidebar",
+      "tagName": "af-sidebar",
+      "className": "AfriSidebar",
       "filePath": "components\\sidebar.js",
       "slots": [
         "default"
@@ -674,11 +1133,25 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\sidebar></af-components\\sidebar>",
+      "example": "<af-sidebar></af-sidebar>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\skeleton",
+      "tagName": "af-simple-chart",
+      "className": "AfriSimpleChart",
+      "filePath": "components\\simple-chart.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-simple-chart></af-simple-chart>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-skeleton",
+      "className": "AfriSkeleton",
       "filePath": "components\\skeleton.js",
       "slots": [
         "default"
@@ -699,11 +1172,25 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\skeleton></af-components\\skeleton>",
+      "example": "<af-skeleton></af-skeleton>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\table",
+      "tagName": "af-stepper",
+      "className": "AfriStepper",
+      "filePath": "components\\stepper.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-stepper></af-stepper>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-table",
+      "className": "AfriTable",
       "filePath": "components\\table.js",
       "slots": [
         "default"
@@ -721,11 +1208,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\table></af-components\\table>",
+      "example": "<af-table></af-table>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\tabs",
+      "tagName": "af-tabs",
+      "className": "AfriTabs",
       "filePath": "components\\tabs.js",
       "slots": [
         "default"
@@ -737,11 +1225,48 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\tabs></af-components\\tabs>",
+      "example": "<af-tabs></af-tabs>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\theme-toggle",
+      "tagName": "af-team-grid",
+      "className": "AfriTeamGrid",
+      "filePath": "components\\team-grid.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-team-grid></af-team-grid>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-testimonial",
+      "className": "AfriTestimonial",
+      "filePath": "components\\testimonial.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "author": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "company": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-testimonial></af-testimonial>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-theme-toggle",
+      "className": "Theme-toggleComponent",
       "filePath": "components\\theme-toggle.js",
       "slots": [
         "default"
@@ -749,11 +1274,12 @@
       "attributes": {},
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\theme-toggle></af-components\\theme-toggle>",
+      "example": "<af-theme-toggle></af-theme-toggle>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\toast",
+      "tagName": "af-toast",
+      "className": "AfriToast",
       "filePath": "components\\toast.js",
       "slots": [
         "default"
@@ -771,11 +1297,12 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\toast></af-components\\toast>",
+      "example": "<af-toast></af-toast>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-components\\tooltip",
+      "tagName": "af-tooltip",
+      "className": "AfriTooltip",
       "filePath": "components\\tooltip.js",
       "slots": [
         "default"
@@ -790,7 +1317,478 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-components\\tooltip></af-components\\tooltip>",
+      "example": "<af-tooltip></af-tooltip>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-transaction-ledger",
+      "className": "AfriTransactionLedger",
+      "filePath": "components\\transaction-ledger.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-transaction-ledger></af-transaction-ledger>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-avatar",
+      "className": "AfriUIAvatar",
+      "filePath": "components\\ui-avatar.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "src": {
+          "type": "string"
+        },
+        "initials": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-avatar></af-ui-avatar>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-badge",
+      "className": "AfriUIBadge",
+      "filePath": "components\\ui-badge.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "pill": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-badge></af-ui-badge>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-button",
+      "className": "AfriUIButton",
+      "filePath": "components\\ui-button.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "string"
+        },
+        "loading": {
+          "type": "string"
+        },
+        "full-width": {
+          "type": "string"
+        },
+        "aria-label": {
+          "type": "string"
+        }
+      },
+      "events": [
+        {
+          "name": "click",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [],
+      "example": "<af-ui-button></af-ui-button>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-card",
+      "className": "AfriUICard",
+      "filePath": "components\\ui-card.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "bordered": {
+          "type": "string"
+        },
+        "clickable": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-card></af-ui-card>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-chip",
+      "className": "AfriUIChip",
+      "filePath": "components\\ui-chip.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "dismissible": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-chip></af-ui-chip>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-input",
+      "className": "AfriUIInput",
+      "filePath": "components\\ui-input.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "events": [
+        {
+          "name": "click",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [],
+      "example": "<af-ui-input></af-ui-input>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-popover",
+      "className": "AfriUIPopover",
+      "filePath": "components\\ui-popover.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "open": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-popover></af-ui-popover>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-progress-ring",
+      "className": "AfriUIProgressRing",
+      "filePath": "components\\ui-progress-ring.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "value": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-progress-ring></af-ui-progress-ring>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-select",
+      "className": "AfriUISelect",
+      "filePath": "components\\ui-select.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "events": [
+        {
+          "name": "click",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [],
+      "example": "<af-ui-select></af-ui-select>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-stat",
+      "className": "AfriUIStat",
+      "filePath": "components\\ui-stat.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "delta": {
+          "type": "string"
+        },
+        "trend": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-stat></af-ui-stat>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-switch",
+      "className": "AfriUISwitch",
+      "filePath": "components\\ui-switch.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "checked": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        }
+      },
+      "events": [
+        {
+          "name": "click",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [],
+      "example": "<af-ui-switch></af-ui-switch>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-table",
+      "className": "AfriUITable",
+      "filePath": "components\\ui-table.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "striped": {
+          "type": "string"
+        },
+        "bordered": {
+          "type": "string"
+        },
+        "compact": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-table></af-ui-table>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-tabs",
+      "className": "AfriUITabs",
+      "filePath": "components\\ui-tabs.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "active": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-tabs></af-ui-tabs>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-tag",
+      "className": "AfriUITag",
+      "filePath": "components\\ui-tag.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-tag></af-ui-tag>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-textarea",
+      "className": "AfriUITextarea",
+      "filePath": "components\\ui-textarea.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "events": [
+        {
+          "name": "click",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [],
+      "example": "<af-ui-textarea></af-ui-textarea>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-ui-tooltip",
+      "className": "AfriUITooltip",
+      "filePath": "components\\ui-tooltip.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "text": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-tooltip></af-ui-tooltip>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-video-player",
+      "className": "AfriVideoPlayer",
+      "filePath": "components\\video-player.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-video-player></af-video-player>",
+      "securityNotes": "Sanitizes slot content"
+    },
+    {
+      "tagName": "af-wallet-balance",
+      "className": "AfriWalletBalance",
+      "filePath": "components\\wallet-balance.js",
+      "slots": [
+        "default"
+      ],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-wallet-balance></af-wallet-balance>",
       "securityNotes": "Sanitizes slot content"
     }
   ],

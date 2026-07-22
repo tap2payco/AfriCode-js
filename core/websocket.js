@@ -10,6 +10,8 @@
  * - Automatic reconnection
  */
 
+import { frameworkLog } from './logging.js';
+
 /**
  * WebSocket Server Manager
  * Handles connections, rooms, and broadcasting
@@ -117,11 +119,11 @@ export class WebSocketServer {
                         timestamp: Date.now()
                     });
                 } catch (error) {
-                    console.error(`Error in handler for ${type}:`, error);
+                    frameworkLog('error', `Error in handler for ${type}:`, error);
                 }
             }
         } catch (error) {
-            console.error('Error handling message:', error);
+            frameworkLog('error', 'Error handling message:', error);
         }
     }
 
@@ -230,7 +232,7 @@ export class WebSocketServer {
             }));
             return true;
         } catch (error) {
-            console.error(`Error sending to ${connectionId}:`, error);
+            frameworkLog('error', `Error sending to ${connectionId}:`, error);
             return false;
         }
     }
@@ -255,7 +257,7 @@ export class WebSocketServer {
                                 timestamp
                             }));
                         } catch (error) {
-                            console.error(`Error broadcasting to ${connectionId}:`, error);
+                            frameworkLog('error', `Error broadcasting to ${connectionId}:`, error);
                         }
                     }
                 }
@@ -269,28 +271,28 @@ export class WebSocketServer {
             }
         } else if (scope === 'presence') {
             // Broadcast presence to all connections
-            for (const [connId, connInfo] of this.connections.entries()) {
-                try {
+                for (const [connId, connInfo] of this.connections.entries()) {
+                    try {
                     connInfo.ws.send(JSON.stringify({
                         type,
                         payload,
                         timestamp
                     }));
-                } catch (error) {
-                    console.error(`Error broadcasting presence to ${connId}:`, error);
+                    } catch (error) {
+                    frameworkLog('error', `Error broadcasting presence to ${connId}:`, error);
                 }
             }
         } else {
             // Global broadcast
-            for (const [connId, connInfo] of this.connections.entries()) {
-                try {
+                for (const [connId, connInfo] of this.connections.entries()) {
+                    try {
                     connInfo.ws.send(JSON.stringify({
                         type,
                         payload,
                         timestamp
                     }));
-                } catch (error) {
-                    console.error(`Error broadcasting to ${connId}:`, error);
+                    } catch (error) {
+                    frameworkLog('error', `Error broadcasting to ${connId}:`, error);
                 }
             }
         }
@@ -504,7 +506,7 @@ export class WebSocketClient {
             this.ws = new WebSocket(this.url);
 
             this.ws.onopen = () => {
-                console.log('Connected to WebSocket server');
+                frameworkLog('log', 'Connected to WebSocket server');
                 this.reconnectAttempts = 0;
                 this.reconnectDelay = 1000;
                 this.emit('connected', { userId: this.userId });
@@ -516,18 +518,18 @@ export class WebSocketClient {
             };
 
             this.ws.onerror = (error) => {
-                console.error('WebSocket error:', error);
+                frameworkLog('error', 'WebSocket error:', error);
                 this.emit('error', error);
             };
 
             this.ws.onclose = () => {
-                console.log('Disconnected from WebSocket');
+                frameworkLog('log', 'Disconnected from WebSocket');
                 this.ws = null;
                 this.isConnecting = false;
                 this.attemptReconnect();
             };
         } catch (error) {
-            console.error('Failed to connect to WebSocket:', error);
+            frameworkLog('error', 'Failed to connect to WebSocket:', error);
             this.isConnecting = false;
             this.attemptReconnect();
         }
@@ -547,7 +549,7 @@ export class WebSocketClient {
         this.reconnectAttempts++;
         const delay = Math.min(this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1), 30000);
 
-        console.log(`Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
+        frameworkLog('log', `Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
         
         setTimeout(() => {
             this.connect();
@@ -574,7 +576,7 @@ export class WebSocketClient {
             try {
                 handler(payload);
             } catch (error) {
-                console.error(`Error in handler for ${type}:`, error);
+                frameworkLog('error', `Error in handler for ${type}:`, error);
             }
         }
     }
@@ -584,7 +586,7 @@ export class WebSocketClient {
      */
     send(type, payload) {
         if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-            console.warn('WebSocket not connected');
+            frameworkLog('warn', 'WebSocket not connected');
             return false;
         }
 
@@ -596,7 +598,7 @@ export class WebSocketClient {
             }));
             return true;
         } catch (error) {
-            console.error('Error sending message:', error);
+            frameworkLog('error', 'Error sending message:', error);
             return false;
         }
     }

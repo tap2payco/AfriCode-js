@@ -36,7 +36,7 @@ async function buildFramework() {
     // Build ESM bundle
     console.log(`${colors.yellow}2. Building ESM bundle...${colors.reset}`);
     const esmResult = await build({
-      entrypoints: ['./core/sdk-client.js'],
+      entrypoints: ['./core/sdk-browser.js'],
       outdir: distDir,
       format: 'esm',
       minify: {

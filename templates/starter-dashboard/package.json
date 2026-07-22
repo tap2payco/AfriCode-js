@@ -1,0 +1,14 @@
+{
+  "name": "africode-dashboard-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run ./bin/africode.js dev",
+    "build": "bun run ./bin/africode.js build",
+    "migrate": "bun run ./bin/africode.js migrate"
+  },
+  "dependencies": {
+    "@africode/core": "^5.0.8"
+  }
+}

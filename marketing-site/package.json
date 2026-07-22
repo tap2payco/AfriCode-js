@@ -1,20 +1,21 @@
 {
   "name": "africode-marketing-site",
-  "version": "1.0.0",
-  "description": "Official marketing site for AfriCode framework v4.0.0",
+  "version": "5.0.8",
+  "description": "Marketing site for AfriCode's Bun-native runtime, Web Components, starters, and A2UI schema flow.",
   "main": "index.html",
   "scripts": {
-    "dev": "bun run --allow-all ./server.js",
-    "start": "bun run --allow-all ./server.js",
+    "dev": "python -m http.server 3000",
+    "start": "python -m http.server 3000",
     "build": "echo 'Static site - no build needed'",
-    "serve": "npx http-server . -p 3000"
+    "serve": "python -m http.server 3000"
   },
   "keywords": [
     "africode",
     "framework",
     "web-components",
-    "websocket",
-    "orm",
+    "file-based-routing",
+    "starter-templates",
+    "a2ui",
     "middleware",
     "bun",
     "vanilla-javascript"

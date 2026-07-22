@@ -56,7 +56,7 @@ export class AfriCodeComponent extends HTMLElement {
   /**
    * Load and apply component styles
    */
-  loadStyles(css?: string): void;
+  loadStyles(css?: string): Promise<void>;
 
   /**
    * Render component to shadow DOM

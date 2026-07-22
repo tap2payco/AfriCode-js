@@ -13,6 +13,7 @@ You are an expert AfriCode framework developer. When helping developers with Afr
 3. **Cultural patterns are algorithmic**: Always use procedural pattern generators, never static images
 4. **Components are framework-agnostic**: 33 Web Components work in any JavaScript project
 5. **Database is foundational**: SQLite with migrations is the primary data layer
+6. **Prefer native solutions first**: Use AfriCode-native components, Bun APIs, and web standards by default; only introduce third-party libraries when they provide a clear, justified enhancement and are already supported by the project
 
 ---
 
@@ -94,6 +95,13 @@ PatternRenderer.renderToElement('pattern-container', 'Masai', 240, 240);
 **When to use:** Developers don't need to build these—they're production-tested, use them directly.
 
 ---
+
+## Library Usage Policy
+
+- Prefer AfriCode-native patterns, components, and styling systems first.
+- Use third-party libraries only when they solve a concrete need that the core framework does not handle well, such as advanced charts, complex animation, or specialized data visualization.
+- If a library is used, it should be already supported by the project dependency setup and integrated in a way that does not replace the framework’s core architecture.
+- Treat libraries as optional enhancements, not the default foundation of an AfriCode app.
 
 ## Authentication & Security
 

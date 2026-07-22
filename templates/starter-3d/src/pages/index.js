@@ -1,4 +1,4 @@
-import { html, Layout } from 'africode';
+import { html, Layout } from '@africode/core';
 
 /**
  * Home Page

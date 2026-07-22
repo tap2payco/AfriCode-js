@@ -9,11 +9,14 @@
 
 import { html } from '../core/html.js';
 
+const BaseHTMLElement = globalThis.HTMLElement ?? class {};
+const hasConstructableStylesheets = typeof CSSStyleSheet !== 'undefined';
+
 /**
  * Base class for AfriCode components
  * All components extend this to inherit common functionality
  */
-export class AfriCodeComponent extends HTMLElement {
+export class AfriCodeComponent extends BaseHTMLElement {
     constructor() {
         super();
         this.attachShadow({ mode: 'open' });
@@ -84,8 +87,11 @@ export class AfriCodeComponent extends HTMLElement {
      * @param {CSSStyleSheet} sheet - A Constructable Stylesheet instance
      */
     static injectGlobalSheet(sheet) {
+        if (!hasConstructableStylesheets) {
+            return;
+        }
+
         if (!(sheet instanceof CSSStyleSheet)) {
-            console.error('[AfriCode] injectGlobalSheet requires a CSSStyleSheet instance.');
             return;
         }
         if (!AfriCodeComponent.globalSheets.includes(sheet)) {
@@ -98,37 +104,77 @@ export class AfriCodeComponent extends HTMLElement {
      * Optimized to fetch only once per session.
      * Also adopts any globally injected sheets (e.g. Tailwind utilities).
      */
-    async loadStyles() {
+    async loadStyles(css = '') {
         const styleUrl = '/styles/africanity.css';
+        if (!this.shadowRoot) {
+            return;
+        }
+
+        const canAdoptStyleSheets = hasConstructableStylesheets && 'adoptedStyleSheets' in this.shadowRoot;
+        const sourceKey = typeof css === 'string' && css.length > 0 ? css : styleUrl;
+        const stylesheetText = typeof css === 'string' && css.length > 0 ? css : null;
 
         // 1. Check cache first
-        if (AfriCodeComponent.styleCache.has(styleUrl)) {
-            this.shadowRoot.adoptedStyleSheets = [
-                AfriCodeComponent.styleCache.get(styleUrl),
-                ...AfriCodeComponent.globalSheets
-            ];
+        if (AfriCodeComponent.styleCache.has(sourceKey)) {
+            const cached = AfriCodeComponent.styleCache.get(sourceKey);
+            if (canAdoptStyleSheets) {
+                this.shadowRoot.adoptedStyleSheets = [
+                    cached,
+                    ...AfriCodeComponent.globalSheets
+                ];
+            } else {
+                this._applyFallbackStyle(cached?.cssText || cached?.text || cached || '');
+            }
             return;
         }
 
         // 2. Fetch if not cached (Single Request)
         try {
-            const response = await fetch(styleUrl);
-            const css = await response.text();
+            let resolvedCss = stylesheetText;
 
-            const styleSheet = new CSSStyleSheet();
-            styleSheet.replaceSync(css);
+            if (!resolvedCss) {
+                const response = await fetch(styleUrl);
+                if (!response.ok) {
+                    throw new Error(`Unable to load stylesheet: ${response.status}`);
+                }
+                resolvedCss = await response.text();
+            }
 
-            // Cache it
-            AfriCodeComponent.styleCache.set(styleUrl, styleSheet);
+            if (canAdoptStyleSheets) {
+                const styleSheet = new CSSStyleSheet();
+                styleSheet.replaceSync(resolvedCss);
 
-            // Apply core + any global sheets
-            this.shadowRoot.adoptedStyleSheets = [
-                styleSheet,
-                ...AfriCodeComponent.globalSheets
-            ];
+                // Cache it
+                AfriCodeComponent.styleCache.set(sourceKey, styleSheet);
+
+                // Apply core + any global sheets
+                this.shadowRoot.adoptedStyleSheets = [
+                    styleSheet,
+                    ...AfriCodeComponent.globalSheets
+                ];
+                return;
+            }
+
+            this._applyFallbackStyle(resolvedCss);
+            AfriCodeComponent.styleCache.set(sourceKey, { text: resolvedCss });
         } catch (err) {
-            console.warn('AfriCode: Failed to load core styles', err);
+            this._applyFallbackStyle(stylesheetText || '');
         }
+    }
+
+    _applyFallbackStyle(css) {
+        if (!this.shadowRoot) {
+            return;
+        }
+
+        let style = this.shadowRoot.querySelector('style[data-africode-core-styles]');
+        if (!style) {
+            style = document.createElement('style');
+            style.setAttribute('data-africode-core-styles', '');
+            this.shadowRoot.prepend(style);
+        }
+
+        style.textContent = css;
     }
 
     /**
@@ -175,6 +221,10 @@ export class AfriCodeComponent extends HTMLElement {
  * @param {typeof HTMLElement} component - Component class
  */
 export function registerComponent(name, component) {
+    if (typeof customElements === 'undefined') {
+        return;
+    }
+
     if (!customElements.get(name)) {
         customElements.define(name, component);
     }

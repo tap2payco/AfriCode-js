@@ -12,6 +12,7 @@
 
 import { z } from 'zod';
 import { EventEmitter } from 'events';
+import { frameworkLog } from './logging.js';
 
 export class LipaNambaJourney extends EventEmitter {
     constructor(config = {}) {
@@ -25,6 +26,8 @@ export class LipaNambaJourney extends EventEmitter {
             redis: config.redis, // For session management
             ...config
         };
+
+        this.sessions = new Map();
 
         // BoT Regulatory Limits (as of 2026)
         this.regulatoryLimits = {
@@ -92,7 +95,8 @@ export class LipaNambaJourney extends EventEmitter {
             // Step 4: Payment Confirmation
             const confirmation = await this.confirmPayment(
                 initiation.paymentRequestId,
-                confirmationData
+                identification.customerId,
+                confirmationData.code
             );
             if (!confirmation.ok) {
                 throw new Error(`Confirmation failed: ${confirmation.error}`);
@@ -120,7 +124,7 @@ export class LipaNambaJourney extends EventEmitter {
         const schema = z.object({
             merchantId: z.string().min(1),
             customerPhone: z.string().regex(/^255\d{9}$/), // Tanzanian format
-            amount: z.number().positive().max(this.regulatoryLimits.merchant.perTransaction),
+            amount: z.number().positive().max(this.regulatoryLimits.merchant.daily),
             currency: z.string().default('TZS'),
             description: z.string().min(1).max(100),
             reference: z.string().optional(),
@@ -129,6 +133,22 @@ export class LipaNambaJourney extends EventEmitter {
         });
 
         const validated = schema.parse(request);
+
+        // Deduplicate by reference when provided: return existing session if found
+        if (validated.reference) {
+            for (const session of this.sessions.values()) {
+                if (session.reference === validated.reference) {
+                    return {
+                        ok: true,
+                        paymentRequestId: session.id,
+                        sessionData: session,
+                        message: 'DUPLICATE_REFERENCE',
+                        nextStep: session.status === 'INITIATED' ? 'IDENTIFY_CUSTOMER' : undefined,
+                        expiresIn: Math.max(0, Math.floor((new Date(session.expiresAt) - Date.now()) / 1000))
+                    };
+                }
+            }
+        }
 
         // Verify merchant is registered and compliant
         const merchantStatus = await this._verifyMerchantCompliance(validated.merchantId);
@@ -168,10 +188,15 @@ export class LipaNambaJourney extends EventEmitter {
         return {
             ok: true,
             paymentRequestId,
+            redirectUrl: `/pay/${paymentRequestId}`,
             sessionData,
             nextStep: 'IDENTIFY_CUSTOMER',
             expiresIn: this.regulatoryLimits.sessionTimeout / 1000
         };
+    }
+
+    async initiatePayment(request) {
+        return this.initiateMerchantPayment(request);
     }
 
     /**
@@ -226,9 +251,20 @@ export class LipaNambaJourney extends EventEmitter {
         return {
             ok: true,
             customerId: nidaResult.nin,
-            customerName: nidaResult.customerName,
+            customerName: `${nidaResult.firstName} ${nidaResult.lastName}`,
+            customerData: {
+                nin: nidaResult.nin,
+                firstName: nidaResult.firstName,
+                lastName: nidaResult.lastName,
+                customerName: `${nidaResult.firstName} ${nidaResult.lastName}`
+            },
             nextStep: 'CONFIRM'
         };
+    }
+
+    async verifyCustomerIdentity(paymentRequestId, customerIdentity) {
+        const identity = customerIdentity || {};
+        return this.identifyCustomer(paymentRequestId, identity.nin, identity.pin);
     }
 
     /**
@@ -362,7 +398,7 @@ export class LipaNambaJourney extends EventEmitter {
             };
 
         } catch (error) {
-            console.error('[Lipa Namba] Processing error:', error);
+            frameworkLog('error', '[Lipa Namba] Processing error:', error);
             return {
                 ok: false,
                 error: error.message,
@@ -380,7 +416,7 @@ export class LipaNambaJourney extends EventEmitter {
         try {
             // Step 1: Initiate
             const init = await this.initiatePayment(request);
-            if (!init.ok) return init;
+            if (!init.ok) return { ok: false, error: init.error || 'INITIATION_FAILED', completedSteps: steps };
             steps.push({ step: 'INITIATE', ok: true });
 
             // Step 2: Identify
@@ -389,7 +425,7 @@ export class LipaNambaJourney extends EventEmitter {
                 credentials.nin,
                 credentials.pin
             );
-            if (!identify.ok) return identify;
+            if (!identify.ok) return { ok: false, error: identify.error || 'IDENTIFICATION_FAILED', completedSteps: steps };
             steps.push({ step: 'IDENTIFY', ok: true });
 
             // Step 3: AML Screen
@@ -397,7 +433,7 @@ export class LipaNambaJourney extends EventEmitter {
                 init.paymentRequestId,
                 identify.customerId
             );
-            if (!aml.ok) return aml;
+            if (!aml.ok) return { ok: false, error: aml.error || 'AML_SCREEN_FAILED', completedSteps: steps };
             steps.push({ step: 'AML_SCREEN', ok: true });
 
             // Step 4: Confirm
@@ -406,7 +442,7 @@ export class LipaNambaJourney extends EventEmitter {
                 identify.customerId,
                 confirmation.code
             );
-            if (!confirm.ok) return confirm;
+            if (!confirm.ok) return { ok: false, error: confirm.error || 'CONFIRMATION_FAILED', completedSteps: steps };
             steps.push({ step: 'CONFIRM', ok: true });
 
             // Step 5: Process
@@ -414,7 +450,7 @@ export class LipaNambaJourney extends EventEmitter {
                 init.paymentRequestId,
                 identify.customerId
             );
-            if (!process.ok) return process;
+            if (!process.ok) return { ok: false, error: process.error || 'PROCESSING_FAILED', completedSteps: steps };
             steps.push({ step: 'PROCESS', ok: true });
 
             return {
@@ -438,12 +474,12 @@ export class LipaNambaJourney extends EventEmitter {
     async _checkMerchantLimits(merchantId, amount) {
         // Check daily limit
         const dailyTotal = await this._getMerchantDailyTotal(merchantId);
-        if (dailyTotal + amount > this.merchantLimits.daily) {
+        if (dailyTotal + amount > this.regulatoryLimits.merchant.daily) {
             return { ok: false, error: 'DAILY_LIMIT_EXCEEDED' };
         }
 
         // Check per-transaction limit
-        if (amount > this.merchantLimits.perTransaction) {
+        if (amount > this.regulatoryLimits.merchant.perTransaction) {
             return { ok: false, error: 'TRANSACTION_LIMIT_EXCEEDED' };
         }
 
@@ -452,11 +488,11 @@ export class LipaNambaJourney extends EventEmitter {
 
     async _checkCustomerLimits(customerId, amount) {
         const dailyTotal = await this._getCustomerDailyTotal(customerId);
-        if (dailyTotal + amount > this.customerLimits.daily) {
+        if (dailyTotal + amount > this.regulatoryLimits.customer.daily) {
             return { ok: false, error: 'DAILY_LIMIT_EXCEEDED' };
         }
 
-        if (amount > this.customerLimits.perTransaction) {
+        if (amount > this.regulatoryLimits.customer.perTransaction) {
             return { ok: false, error: 'TRANSACTION_LIMIT_EXCEEDED' };
         }
 
@@ -467,9 +503,51 @@ export class LipaNambaJourney extends EventEmitter {
         return `LN_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     }
 
+    _generateSecurePaymentId() {
+        return this._generatePaymentId();
+    }
+
+    async _verifyMerchantCompliance(merchantId) {
+        if (!merchantId) {
+            return { ok: false, error: 'MERCHANT_NOT_FOUND' };
+        }
+
+        return { ok: true };
+    }
+
+    _handlePaymentInitiated(sessionData) {
+        return sessionData;
+    }
+
+    _handleCustomerIdentified(data) {
+        return data;
+    }
+
+    _handleAMLScreened(data) {
+        return data;
+    }
+
+    _handlePaymentConfirmed(data) {
+        return data;
+    }
+
+    _handlePaymentCompleted(data) {
+        return data;
+    }
+
+    _handlePaymentFailed(data) {
+        return data;
+    }
+
     async _verifyNIDA(nin, pin) {
         // Implementation calls NIDA CIG
-        // For now, return mock
+        // For now, provide a deterministic mock: valid NIN is 20 digits
+        const ninPattern = /^[0-9]{20}$/;
+        if (!nin || !ninPattern.test(nin)) {
+            return { verified: false, nin };
+        }
+
+        // Simulate successful lookup
         return { verified: true, nin, firstName: 'John', lastName: 'Doe' };
     }
 
@@ -480,16 +558,22 @@ export class LipaNambaJourney extends EventEmitter {
     }
 
     async _storePaymentRequest(request) {
-        // Store in database
+        this.sessions.set(request.id, { ...request });
+    }
+
+    async _storePaymentSession(sessionData) {
+        this.sessions.set(sessionData.id, { ...sessionData });
     }
 
     async _getPaymentRequest(id) {
-        // Retrieve from database
-        return null;
+        return this.sessions.get(id) || null;
     }
 
     async _updatePaymentRequest(id, updates) {
-        // Update in database
+        const current = this.sessions.get(id);
+        if (current) {
+            this.sessions.set(id, { ...current, ...updates });
+        }
     }
 
     async _getMerchantDailyTotal(merchantId) {

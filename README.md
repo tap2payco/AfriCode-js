@@ -43,6 +43,7 @@ Following the rollout framework, AfriCode v5.0.0 implements a phased Pan-African
 - **33+ Web Components**: African-themed UI elements with cultural semiotics
 - **Procedural SVG Engine**: Fractal geometry for traditional patterns
 - **Mobile-First Design**: Optimized for African connectivity constraints
+- **Native UI Kit**: Shadcn-style Web Components like `af-ui-button`, `af-ui-card`, and `af-ui-input` for consistent app UI
 
 ## 🚀 Quick Start
 
@@ -81,6 +82,8 @@ my-app/
 ```
 
 ### AI-Safe Development
+
+The published package includes the agent guidance files so AI assistants can discover the framework rules when the package is installed. These files are bundled as [AGENTS.md](AGENTS.md) and [AGENT_INSTRUCTIONS.md](AGENT_INSTRUCTIONS.md).
 
 ```typescript
 // pages/index.ts
@@ -340,6 +343,37 @@ Then use them in your HTML:
 </af-kanga-card>
 
 <af-button onclick="handleClick()">Click Me</af-button>
+```
+
+### Native AfriCode UI Kit
+
+AfriCode now includes a native UI kit with shadcn-inspired Web Components for rapid interface design. The Tailwind starter demonstrates the new UI kit using components like `af-ui-button`, `af-ui-card`, `af-ui-input`, `af-ui-badge`, and `af-ui-switch` in a Shadow DOM-friendly workflow.
+
+All `af-`, `af-ui-`, and `af-dashboard-` components are distributed together in the same `@africode/core` package, so they share theme, styles, registry, and versioning.
+
+The library is optimized for consistent spacing, elevation, and interactive states across theme-aware apps.
+
+Use the Tailwind starter template for a ready-made UI experience:
+
+```bash
+create-africode my-app --template starter-tailwind
+cd my-app
+bun install
+bun run dev
+```
+
+Example usage:
+
+```html
+<af-ui-card variant="outlined" clickable>
+  <h3>Actionable Panel</h3>
+  <p>Build data-driven experiences with native AfriCode UI components.</p>
+  <af-ui-badge variant="success" pill>Ready</af-ui-badge>
+</af-ui-card>
+
+<af-ui-input label="Email" placeholder="you@example.com"></af-ui-input>
+<af-ui-switch checked></af-ui-switch>
+<af-ui-button variant="primary">Submit</af-ui-button>
 ```
 
 ## ⚙️ Development

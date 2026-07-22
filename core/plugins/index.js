@@ -7,7 +7,7 @@
  */
 
 // Core framework version to check plugin compatibility
-export const AFRICODE_VERSION = '4.0.0';
+export const AFRICODE_VERSION = '5.0.0';
 
 // Only these specific hooks are permitted in v1
 export const ALLOWED_HOOKS = new Set([
@@ -107,6 +107,39 @@ export class AfriPluginRegistry {
    */
   enable(pluginName) {
     this.disabledPlugins.delete(pluginName);
+  }
+
+  /**
+   * Returns a stable, public snapshot of the plugin registry for docs/debugging.
+   */
+  getSnapshot() {
+    return {
+      frameworkVersion: AFRICODE_VERSION,
+      mode: this.mode,
+      plugins: [...this.plugins.values()].map((manifest) => ({
+        name: manifest.name,
+        version: manifest.version,
+        compatibleWith: manifest.compatibleWith,
+        hooks: Array.isArray(manifest.hooks) ? [...manifest.hooks] : [],
+        disabled: this.disabledPlugins.has(manifest.name)
+      })),
+      allowedHooks: [...ALLOWED_HOOKS],
+      protectedCliCommands: [...PROTECTED_CLI_COMMANDS]
+    };
+  }
+
+  /**
+   * Returns the canonical plugin lifecycle description.
+   */
+  getLifecycleGuide() {
+    return [
+      { step: 'manifest', description: 'Validate name, version, and compatibleWith.' },
+      { step: 'hooks', description: 'Allow only approved hook names and function handlers.' },
+      { step: 'register', description: 'Bind hooks in registration order.' },
+      { step: 'emit', description: 'Execute with a restricted stable context.' },
+      { step: 'disable', description: 'Skip disabled plugins without mutating the rest.' },
+      { step: 'strict-mode', description: 'Propagate failures immediately when configured.' }
+    ];
   }
 
   /**

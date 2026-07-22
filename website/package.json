@@ -1,0 +1,24 @@
+{
+  "name": "africode-website",
+  "version": "1.0.0",
+  "description": "Official marketing website for AfriCode Framework",
+  "type": "module",
+  "scripts": {
+    "dev": "cd .. && bun dev --config website/africode.config.js",
+    "build": "cd .. && bun build --config website/africode.config.js",
+    "preview": "cd .. && bun preview --config website/africode.config.js"
+  },
+  "dependencies": {
+    "@africode/core": "file:.."
+  },
+  "devDependencies": {},
+  "keywords": [
+    "africode",
+    "framework",
+    "website",
+    "african",
+    "web-components"
+  ],
+  "author": "Pius Boniphace",
+  "license": "MIT"
+}

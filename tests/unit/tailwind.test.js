@@ -46,6 +46,14 @@ describe('Tailwind Starter Template', () => {
         expect(src).toContain('injectGlobalSheet');
     });
 
+    test('should include tailwind.config.cjs', () => {
+        const configFile = path.join(templateDir, 'tailwind.config.cjs');
+        expect(fs.existsSync(configFile)).toBe(true);
+        const src = fs.readFileSync(configFile, 'utf8');
+        expect(src).toContain('module.exports');
+        expect(src).toContain('./src/**/*.{js,ts,jsx,tsx,html}');
+    });
+
     test('package.json should include tailwindcss dependency', () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(templateDir, 'package.json'), 'utf8'));
         expect(pkg.devDependencies).toBeDefined();

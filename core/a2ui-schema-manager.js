@@ -146,7 +146,7 @@ export class A2UISchemaManager {
      */
     extractComponentMetadata(filename, content) {
         // Extract tagName
-        const tagMatch = content.match(/customElements\.define\(['"]([a-z0-9-]+)['"]/);
+        const tagMatch = content.match(/(?:customElements\.define|registerComponent)\(['"]([a-z0-9-]+)['"]/);
         if (!tagMatch) return null;
 
         const tagName = tagMatch[1];
@@ -170,7 +170,7 @@ export class A2UISchemaManager {
         }));
 
         // Extract CSS custom properties
-        const cssMatches = [...content.matchAll(/var\(['--([a-z0-9-]+)['"\)]/g)];
+        const cssMatches = [...content.matchAll(/var\(--([a-z0-9-]+)\)/g)];
         const cssCustomProperties = cssMatches.map(m => '--' + m[1]);
 
         // Extract JSDoc comments
@@ -217,7 +217,7 @@ export class A2UISchemaManager {
                     errors.push('Forbidden: eval() detected');
                 }
             } else if (pattern === 'innerHTML = userInput') {
-                if (/innerHTML\s*=\s*(?!`[^`]*<[a-z]/i.test(html)) {
+                if (/innerHTML\s*=/i.test(html)) {
                     warnings.push('Warning: innerHTML assignment detected — ensure content is sanitized');
                 }
             }
@@ -266,6 +266,11 @@ export class A2UISchemaManager {
 
         return this.schema;
     }
+
+    /**
+     * Validate component props against the generated schema
+     */
+    validateComponent(tagName, props = {}) {
         const component = this.schema.components.find(c => c.tagName === tagName);
         if (!component) {
             return { valid: false, error: `Component ${tagName} not found in schema` };
@@ -326,6 +331,8 @@ export class A2UISchemaManager {
         return str.replace(/-./g, x => x[1].toUpperCase());
     }
 }
+
+export { A2UISchemaManager as A2uiSchemaManager };
 
 /**
  * CLI Usage

@@ -125,6 +125,40 @@ function notifySubscribers(state, newValue, oldValue, property) {
 }
 
 /**
+ * Simple server-side state store for Phase 3A
+ */
+export class GlobalState {
+  constructor() {
+    this.store = {};
+  }
+
+  get(path) {
+    return path.split('/').reduce((obj, key) => obj?.[key], this.store);
+  }
+
+  set(path, value) {
+    const keys = path.split('/');
+    let obj = this.store;
+
+    while (keys.length > 1) {
+      const key = keys.shift();
+      if (!obj[key] || typeof obj[key] !== 'object') {
+        obj[key] = {};
+      }
+      obj = obj[key];
+    }
+
+    obj[keys[0]] = value;
+  }
+
+  getAll() {
+    return this.store;
+  }
+}
+
+export const globalState = new GlobalState();
+
+/**
  * Create a computed value that updates when dependencies change
  * 
  * @param {Function} computeFn - Function that computes the derived value

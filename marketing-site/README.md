@@ -1,14 +1,17 @@
 # AfriCode Marketing Site
 
-Professional marketing website for AfriCode v4.0.0 - the production-ready full-stack framework.
+Professional marketing website for AfriCode v5.0.8 - the Bun-native full-stack framework and CLI.
 
 ## 📁 Structure
 
 ```
 marketing-site/
 ├── index.html           # Landing page with hero and features
-├── components.html      # 33 Web Components showcase
-├── docs.html           # Complete documentation
+├── showcase.html        # Public examples and showcase landing page
+├── blog.html            # Release notes and framework updates
+├── templates.html       # Starter layouts and template ideas
+├── components.html      # Web Components showcase
+├── docs.html            # Complete documentation
 ├── package.json        # Project metadata
 ├── styles/
 │   └── main.css       # Complete responsive styling
@@ -21,13 +24,20 @@ marketing-site/
 
 ### Local Development
 
-**Option 1: Using Bun (Recommended - 10x faster)**
+**Option 1: Using Python**
 ```bash
-bun --serve marketing-site/
+cd marketing-site
+python -m http.server 3000
 # Open http://localhost:3000
 ```
 
-**Option 2: Using Node.js HTTP Server**
+**Option 2: Using Bun scripts**
+```bash
+bun run dev
+# Open http://localhost:3000
+```
+
+**Option 3: Using Node.js HTTP Server**
 ```bash
 npm install -g http-server
 cd marketing-site
@@ -35,7 +45,7 @@ http-server . -p 3000
 # Open http://localhost:3000
 ```
 
-**Option 3: Using Python**
+**Option 4: Using Python's built-in server**
 ```bash
 cd marketing-site
 python -m http.server 3000
@@ -50,20 +60,25 @@ python -m http.server 3000
 - Quick start steps
 - Performance metrics
 - Call-to-action buttons
-- Statistics: 389 tests, 33 components, v4.0.0
+- Content reflects the current v5.0.8 framework and CLI workflow.
 
-### 2. Components Showcase (components.html)
-- All 33 Web Components documented
-- Organized into 8 categories:
-  - Navigation (4 components)
-  - Layout (5 components)
-  - Forms (6 components)
-  - Data Display (5 components)
-  - Feedback (5 components)
-  - User Profile (4 components)
-  - Advanced (4 components)
+### 2. Showcase (showcase.html)
+- Public gallery for example builds
+- Notes the distinction between the marketing showcase and the framework route at `/showcase`
+- Guides users toward templates and install steps
 
-### 3. Documentation (docs.html)
+### 3. Blog (blog.html)
+- Release notes and framework updates
+- Implementation guidance and roadmap notes
+
+### 4. Templates (templates.html)
+- Starter layouts for launch pages, dashboards, payments, and content portals
+
+### 5. Components Showcase (components.html)
+- Web Components are documented by practical UI category.
+- The source registry is the authority for the current component set.
+
+### 6. Documentation (docs.html)
 - Installation instructions
 - Quick start guide
 - Core concepts:
@@ -71,8 +86,8 @@ python -m http.server 3000
   - File-based routing
   - Reactive state management
 - Advanced topics:
-  - Database & ORM
-  - WebSocket
+  - Database access and migrations
+  - WebSocket and real-time runtime support
   - Middleware pipeline
   - Authentication
 - Deployment guides for:
@@ -158,7 +173,7 @@ aws s3 sync marketing-site/ s3://my-bucket/
 - Update company name/logo in navbar
 - Change colors in `styles/main.css` (`:root` variables)
 - Add/remove sections as needed
-- Update version number (currently v4.0.0)
+- Update version references when the framework package version changes.
 
 ## 🔍 SEO
 
@@ -237,4 +252,4 @@ AGPL v3 - See LICENSE file in main repository
 
 ---
 
-Built with ❤️ for the African developer community. Built with AfriCode v4.0.0.
+Built with care for the African developer community. Built with AfriCode v5.0.8.

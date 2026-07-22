@@ -6,11 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome to AfriCode</title>
 
+    <!-- Import Map: resolves bare module specifiers for the browser -->
+    <script type="importmap">
+    {
+        "imports": {
+            "africode": "/node_modules/@africode/core/core/sdk-browser.js",
+            "africode/components": "/node_modules/@africode/core/components/index.js"
+        }
+    }
+    </script>
+
     <!-- Theme -->
-    <link rel="stylesheet" href="/node_modules/africode/styles/africanity.css">
-    <link rel="stylesheet" href="/node_modules/africode/styles/typography.css">
+    <link rel="stylesheet" href="/node_modules/@africode/core/styles/africanity.css">
+    <link rel="stylesheet" href="/node_modules/@africode/core/styles/typography.css">
     <link rel="stylesheet" href="/styles/main.css">
-    <script type="module" src="/node_modules/africode/core/sdk.js"></script>
+    <script type="module" src="/node_modules/@africode/core/core/sdk-browser.js"></script>
 
     <!-- SDK & Components -->
     <script type="module">
@@ -31,7 +41,7 @@
         <div
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 40px;">
             <af-card title="Getting Started">
-                <p>Edit <code>pages/index.html</code> to change this page.</p>
+                <p>Edit <code>src/pages/index.html</code> to change this page.</p>
                 <af-button variant="primary">Read Docs</af-button>
             </af-card>
 
