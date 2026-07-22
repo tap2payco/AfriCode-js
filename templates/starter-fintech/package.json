@@ -9,7 +9,7 @@
     "migrate": "bun run ./bin/africode.js migrate"
   },
   "dependencies": {
-    "@africode/core": "^5.0.8",
+    "@africode/core": "^5.0.9",
     "chart.js": "^4.0.0"
   }
 }
