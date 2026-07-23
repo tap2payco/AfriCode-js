@@ -1,5 +1,9 @@
 # Changelog
 
+## [5.0.10] - 2026-07-23
+
+- Fix UTF-16/NUL corruption in the compliance module export tail.
+
 ## [5.0.9] - 2026-07-22
 
 - Bump package version for the next npm release.

@@ -69,17 +69,18 @@
             <main class="docs-content">
                 <section id="install" class="doc-section">
                     <h2>Install</h2>
-                    <p>AfriCode is published as <code>@africode/core</code> and is designed for Bun-first projects.</p>
-                    <div class="code-block"><pre>bun add @africode/core</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                    <p>Install the public package globally with Bun to make the AfriCode CLI available in every terminal.</p>
+                    <div class="code-block"><pre>bun add --global @africode/core@5.0.10
+africode --help</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 </section>
 
                 <section id="create" class="doc-section">
                     <h2>Create a Project</h2>
                     <p>The scaffolder offers starter choices for website, dashboard, fintech, 3D, Tailwind, and React projects.</p>
-                    <div class="code-block"><pre>bun run ./bin/africode.js create my-app
+                    <div class="code-block"><pre>create-africode my-app --template website
 cd my-app
 bun install
-bun run ./bin/africode.js dev</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+africode dev</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
                 </section>
 
                 <section id="structure" class="doc-section">
@@ -151,7 +152,7 @@ src/pages/api/status.js   -> /api/status</pre><button class="copy-btn" onclick="
             <div class="footer-content">
                 <div class="footer-section"><h4>AfriCode</h4><p>A Bun-native full-stack framework with Web Components and starter templates.</p></div>
                 <div class="footer-section"><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="components.html">Components</a></li><li><a href="templates.html">Templates</a></li></ul></div>
-                <div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.9</p></div>
+                <div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.10</p></div>
             </div>
         </div>
     </footer>

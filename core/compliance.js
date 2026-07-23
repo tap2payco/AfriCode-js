@@ -820,11 +820,4 @@ export class AfricanPaymentCompliance {
         return validation;
     }
 }
-e x p o r t   {  
-         N I D A C l i e n t ,  
-         T I P S C l i e n t ,  
-         A M L C o m p l i a n c e E n g i n e ,  
-         C o m p l i a n c e M i d d l e w a r e ,  
-         A f r i c a n P a y m e n t C o m p l i a n c e  
- } ;  
- 
+
