@@ -7,6 +7,7 @@ import { actions } from '../../core/actions.js';
 import { authMiddleware, MiddlewareManager } from '../../core/middleware.js';
 import { SESSION_COOKIE_NAME, getRequestIdentity, parseCookieHeader } from '../../core/request-identity.js';
 import { sessionStore } from '../../core/session-store.js';
+import { handleApiRequest } from '../../core/server/router.js';
 
 const TEST_DIR = './test-runtime-pages';
 const TEST_CONFIG_DIR = './test-runtime-config';
@@ -281,6 +282,28 @@ describe('Runtime Foundation', () => {
     }));
     expect(validWebhook.status).toBe(200);
     expect((await validWebhook.json()).transactionId).toBe("txn_demo");
+  });
+
+  it("discovers fintech APIs from src/pages in development mode", async () => {
+    const pagesDir = path.join(process.cwd(), "templates/starter-fintech/src/pages");
+
+    for (const endpoint of ["/api/auth", "/api/wallet", "/api/dashboard"]) {
+      const response = await handleApiRequest(new Request(`http://localhost${endpoint}`), { pagesDir });
+      expect(response).not.toBeNull();
+      expect(response.status).toBe(200);
+    }
+
+    const nestedResponse = await handleApiRequest(new Request("http://localhost/api/webhooks/payment", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-africode-signature": process.env.WEBHOOK_SIGNING_SECRET || "whsec_mock_africode_fintech"
+      },
+      body: JSON.stringify({ type: "payment.succeeded", transactionId: "txn_dev_router" })
+    }), { pagesDir });
+
+    expect(nestedResponse.status).toBe(200);
+    expect((await nestedResponse.json()).transactionId).toBe("txn_dev_router");
   });
 
   it("executes dashboard starter analytics API through the configured runtime", async () => {

@@ -61,9 +61,11 @@ export async function dev() {
             let pathname = url.pathname;
 
             // 1. API Route Delegation
-            if (pathname.startsWith('/api/')) {
+            if (pathname.startsWith('/api')) {
                 const { handleApiRequest } = await import('../../server/router.js');
-                const apiRes = await handleApiRequest(req);
+                const { existsSync } = await import('node:fs');
+                const pagesDir = existsSync(nodePath.join(process.cwd(), 'src/pages')) ? 'src/pages' : 'pages';
+                const apiRes = await handleApiRequest(req, { pagesDir });
                 if (apiRes) {return apiRes;}
             }
 

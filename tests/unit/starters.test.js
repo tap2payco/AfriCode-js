@@ -107,6 +107,7 @@ describe('Fintech Starter API Proof', () => {
     const fintechDir = path.resolve(process.cwd(), 'templates/starter-fintech');
     const apiFiles = [
         'src/pages/api/auth.js',
+        'src/pages/api/dashboard.js',
         'src/pages/api/wallet.js',
         'src/pages/api/transfer.js',
         'src/pages/api/webhooks/payment.js'
