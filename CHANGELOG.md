@@ -1,5 +1,9 @@
 # Changelog
 
+## [5.0.11] - 2026-07-23
+
+- Release the Windows API route loading fix for npm consumers.
+
 ## [5.0.10] - 2026-07-23
 
 - Fix UTF-16/NUL corruption in the compliance module export tail.
