@@ -8,6 +8,7 @@
 import { FileSystemRouter } from '../router.js';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const routerCache = new Map();
 
@@ -76,7 +77,8 @@ export async function handleApiRequest(req, options = {}) {
     if (!route?.isApi) return null;
 
     try {
-        const module = await import(route.filePath + '?t=' + Date.now());
+        const moduleUrl = pathToFileURL(route.filePath).href + '?t=' + Date.now();
+        const module = await import(moduleUrl);
         return await executeHandler(module, req);
     } catch (err) {
         console.error(`Status 500 at ${pathname}:`, err);

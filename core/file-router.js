@@ -5,6 +5,7 @@
 
 import { FileSystemRouter } from './router.js';
 import { join } from 'path';
+import { pathToFileURL } from 'node:url';
 
 export class FileBasedRouter {
   constructor(options = {}) {
@@ -28,7 +29,8 @@ export class FileBasedRouter {
   }
 
   async loadRoute(routeMatch) {
-    const module = await import(routeMatch.filePath);
+    const moduleUrl = pathToFileURL(routeMatch.filePath).href;
+    const module = await import(moduleUrl);
     if (routeMatch.type === "api") {
       routeMatch.handler = module.default || module;
       return routeMatch.handler;

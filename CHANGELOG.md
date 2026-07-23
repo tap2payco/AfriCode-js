@@ -3,6 +3,8 @@
 ## [5.0.10] - 2026-07-23
 
 - Fix UTF-16/NUL corruption in the compliance module export tail.
+- Fix API route module loading on Windows by converting discovered paths to file URLs.
+- Keep API route loading consistent across the CLI dev server and runtime router.
 
 ## [5.0.9] - 2026-07-22
 

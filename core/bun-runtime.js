@@ -203,7 +203,8 @@ export class BunHTTPServer {
         return this.attachSessionCookie(response, sessionId);
       }
 
-      const pageModule = await import(route.filePath);
+      const moduleUrl = pathToFileURL(route.filePath).href + '?t=' + Date.now();
+      const pageModule = await import(moduleUrl);
 
       if (route.isApi) {
         const method = req.method.toUpperCase();
