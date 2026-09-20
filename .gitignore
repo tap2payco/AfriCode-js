@@ -38,3 +38,14 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .agent/
 test-app-v1/
 brain/
+
+# SQLite runtime files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Quarantine / audit artifacts
+.quarantine/

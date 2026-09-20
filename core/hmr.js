@@ -25,6 +25,7 @@ export class HMRServer {
      */
     start(devServer) {
         const hmrPort = this.port;
+        void hmrPort;
         
         // Upgrade HTTP connections to WebSocket
         devServer.upgrade({
@@ -39,7 +40,7 @@ export class HMRServer {
                     if (data.type === 'ping') {
                         ws.send(JSON.stringify({ type: 'pong' }));
                     }
-                } catch (e) {
+                } catch {
                     // Invalid message, ignore
                 }
             },
@@ -58,6 +59,7 @@ export class HMRServer {
      * Watch directory for changes recursively
      */
     watchDirectory(dir, prefix = '') {
+        void prefix;
         const ignoreDirs = new Set([
             'node_modules', '.git', 'dist', '.bun', 'build',
             '.next', 'coverage', 'test-results'
@@ -65,19 +67,19 @@ export class HMRServer {
 
         try {
             const watcher = watch(dir, { recursive: true }, (eventType, filename) => {
-                if (!filename) return;
+                if (!filename) {return;}
 
                 const fullPath = nodePath.join(dir, filename);
                 const dirName = nodePath.dirname(filename);
 
                 // Ignore node_modules, build files, etc.
-                if (ignoreDirs.has(dirName.split(nodePath.sep)[0])) return;
-                if (filename.includes('node_modules')) return;
-                if (filename.endsWith('.test.js')) return;
+                if (ignoreDirs.has(dirName.split(nodePath.sep)[0])) {return;}
+                if (filename.includes('node_modules')) {return;}
+                if (filename.endsWith('.test.js')) {return;}
 
                 // Only watch JS, JSX, TS, TSX, CSS, HTML
                 const validExts = ['.js', '.jsx', '.ts', '.tsx', '.css', '.html'];
-                if (!validExts.some(ext => filename.endsWith(ext))) return;
+                if (!validExts.some(ext => filename.endsWith(ext))) {return;}
 
                 // Debounce rapid changes
                 const changeKey = fullPath;
@@ -108,9 +110,9 @@ export class HMRServer {
         const normalizedPath = relativePath.replace(/\\/g, '/'); // Normalize Windows paths
 
         // Filter out ignored files
-        if (normalizedPath.includes('node_modules')) return;
-        if (normalizedPath.includes('.test.')) return;
-        if (normalizedPath.includes('test/')) return;
+        if (normalizedPath.includes('node_modules')) {return;}
+        if (normalizedPath.includes('.test.')) {return;}
+        if (normalizedPath.includes('test/')) {return;}
 
         frameworkLog('log', `[HMR] File changed: ${normalizedPath}`);
 
@@ -160,7 +162,7 @@ export class HMRServer {
             try {
                 client.send(payload);
                 successCount++;
-            } catch (err) {
+            } catch {
                 // Client disconnected, will be cleaned up on next event
             }
         }
@@ -174,10 +176,16 @@ export class HMRServer {
      * Stop all watchers and close WebSocket connections
      */
     stop() {
+        // Clear pending debounce timers
+        for (const timeoutId of this.fileChanges.values()) {
+            clearTimeout(timeoutId);
+        }
+        this.fileChanges.clear();
+
         for (const watcher of this.watchers.values()) {
             try {
                 watcher.close();
-            } catch (err) {
+            } catch {
                 // Ignore close errors
             }
         }

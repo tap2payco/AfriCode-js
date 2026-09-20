@@ -25,6 +25,7 @@ export class WebSocketServer {
         this.messageQueue = []; // For offline message queueing
         this.maxQueueSize = 1000;
         this.connectionCounter = 0;
+        this.heartbeatIntervals = new Map(); // connection_id -> interval_id
     }
 
     /**
@@ -73,7 +74,8 @@ export class WebSocketServer {
         });
 
         // Start heartbeat
-        this.startHeartbeat(connectionId);
+        const interval = this.startHeartbeat(connectionId);
+        this.heartbeatIntervals.set(connectionId, interval);
 
         return connectionId;
     }
@@ -87,7 +89,7 @@ export class WebSocketServer {
             const { type, payload, roomId } = data;
 
             const connInfo = this.connections.get(connectionId);
-            if (!connInfo) return;
+            if (!connInfo) {return;}
 
             connInfo.lastHeartbeat = Date.now();
 
@@ -132,9 +134,16 @@ export class WebSocketServer {
      */
     handleDisconnection(connectionId) {
         const connInfo = this.connections.get(connectionId);
-        if (!connInfo) return;
+        if (!connInfo) {return;}
 
         const { userId } = connInfo;
+
+        // Clear heartbeat interval
+        const hbInterval = this.heartbeatIntervals.get(connectionId);
+        if (hbInterval) {
+            clearInterval(hbInterval);
+            this.heartbeatIntervals.delete(connectionId);
+        }
 
         // Remove from all rooms
         for (const roomId of connInfo.rooms) {
@@ -194,7 +203,7 @@ export class WebSocketServer {
      */
     leaveRoom(connectionId, roomId) {
         const room = this.rooms.get(roomId);
-        if (!room) return;
+        if (!room) {return;}
 
         room.delete(connectionId);
 
@@ -222,7 +231,7 @@ export class WebSocketServer {
      */
     send(connectionId, type, payload) {
         const connInfo = this.connections.get(connectionId);
-        if (!connInfo) return false;
+        if (!connInfo) {return false;}
 
         try {
             connInfo.ws.send(JSON.stringify({
@@ -303,10 +312,10 @@ export class WebSocketServer {
      */
     toRoom(roomId, type, payload, excludeConnectionId = null) {
         const room = this.rooms.get(roomId);
-        if (!room) return;
+        if (!room) {return;}
 
         for (const connectionId of room) {
-            if (excludeConnectionId === connectionId) continue;
+            if (excludeConnectionId === connectionId) {continue;}
             this.send(connectionId, type, payload);
         }
     }
@@ -316,7 +325,7 @@ export class WebSocketServer {
      */
     toUser(userId, type, payload) {
         const userConns = this.userConnections.get(userId);
-        if (!userConns) return;
+        if (!userConns) {return;}
 
         for (const connectionId of userConns) {
             this.send(connectionId, type, payload);
@@ -369,7 +378,7 @@ export class WebSocketServer {
                 // No heartbeat for 60 seconds, consider dead
                 try {
                     connInfo.ws.close(1000, 'Heartbeat timeout');
-                } catch (e) {
+                } catch {
                     // Already closed
                 }
                 clearInterval(interval);
@@ -387,7 +396,7 @@ export class WebSocketServer {
      */
     getRoomInfo(roomId) {
         const room = this.rooms.get(roomId);
-        if (!room) return null;
+        if (!room) {return null;}
 
         const members = Array.from(room).map(connId => {
             const connInfo = this.connections.get(connId);
@@ -411,7 +420,7 @@ export class WebSocketServer {
      */
     getUserPresence(userId) {
         const userConns = this.userConnections.get(userId);
-        if (!userConns) return null;
+        if (!userConns) {return null;}
 
         const connections = Array.from(userConns).map(connId => {
             const connInfo = this.connections.get(connId);
@@ -463,10 +472,16 @@ export class WebSocketServer {
      * Close all connections gracefully
      */
     shutdown() {
-        for (const [connId, connInfo] of this.connections.entries()) {
+        // Clear all heartbeat intervals
+        for (const interval of this.heartbeatIntervals.values()) {
+            clearInterval(interval);
+        }
+        this.heartbeatIntervals.clear();
+
+        for (const [, connInfo] of this.connections.entries()) {
             try {
                 connInfo.ws.close(1001, 'Server shutting down');
-            } catch (e) {
+            } catch {
                 // Already closed
             }
         }
@@ -499,7 +514,7 @@ export class WebSocketClient {
      * Connect to WebSocket server
      */
     connect() {
-        if (this.isConnecting || this.ws) return;
+        if (this.isConnecting || this.ws) {return;}
         this.isConnecting = true;
 
         try {

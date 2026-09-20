@@ -63,9 +63,10 @@ export async function dev() {
             // 1. API Route Delegation
             if (pathname.startsWith('/api')) {
                 const { handleApiRequest } = await import('../../server/router.js');
-                const { existsSync } = await import('node:fs');
-                const pagesDir = existsSync(nodePath.join(process.cwd(), 'src/pages')) ? 'src/pages' : 'pages';
-                const apiRes = await handleApiRequest(req, { pagesDir });
+                const apiRes = await handleApiRequest(req, {
+                    projectRoot: process.cwd(),
+                    reloadRoutes: true
+                });
                 if (apiRes) {return apiRes;}
             }
 
@@ -107,7 +108,7 @@ export async function dev() {
             // 4. Fallback to Static HTML
             if (await Bun.file(`./${pagesDir}${pathname}.html`).exists()) {
                 const { renderPage } = await import('../../server/render.js');
-                let response = await renderPage(`./${pagesDir}${pathname}.html`);
+                const response = await renderPage(`./${pagesDir}${pathname}.html`);
                 let htmlContent = await response.text();
                 // Inject HMR client
                 htmlContent = injectHMRClient(htmlContent);
@@ -119,7 +120,7 @@ export async function dev() {
             if (await file.exists()) {
                 if (pathname.endsWith('.html')) {
                     const { renderPage } = await import('../../server/render.js');
-                    let response = await renderPage('.' + pathname);
+                    const response = await renderPage('.' + pathname);
                     let htmlContent = await response.text();
                     // Inject HMR client
                     htmlContent = injectHMRClient(htmlContent);
@@ -247,13 +248,13 @@ export async function dev() {
         function watchDir(dir) {
             try {
                 const watcher = watch(dir, { recursive: true }, (eventType, filename) => {
-                    if (!filename) return;
+                    if (!filename) {return;}
                     
                     const dirName = filename.split(nodePath.sep)[0];
-                    if (ignoreDirs.has(dirName) || filename.includes('node_modules')) return;
+                    if (ignoreDirs.has(dirName) || filename.includes('node_modules')) {return;}
                     
                     const validExts = ['.js', '.jsx', '.ts', '.tsx', '.css', '.html'];
-                    if (!validExts.some(ext => filename.endsWith(ext))) return;
+                    if (!validExts.some(ext => filename.endsWith(ext))) {return;}
 
                     console.log(`${colors.blue}[HMR] File changed: ${filename}${colors.reset}`);
                     
