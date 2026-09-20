@@ -2,7 +2,7 @@ import { logo, colors } from '../ui.js';
 import * as nodePath from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createConnection } from 'node:net';
-import { createHMRServer } from '../../hmr.js';
+import { HMRServer } from '../../hmr.js';
 
 async function isPortAvailable(port) {
     return new Promise((resolve) => {
@@ -49,8 +49,8 @@ export async function dev() {
     const __dirname = nodePath.dirname(__filename);
     const frameworkRoot = nodePath.resolve(__dirname, '../../../');
 
-    // Initialize HMR server
-    const hmr = createHMRServer(PORT);
+    // Initialize HMR server (handles file watching + client broadcasting)
+    const hmr = new HMRServer(0); // port 0 = no standalone binding
     const clients = new Set();
 
     const server = Bun.serve({
@@ -170,6 +170,7 @@ export async function dev() {
             open(ws) {
                 console.log(`${colors.green}[HMR] Client connected${colors.reset}`);
                 clients.add(ws);
+                hmr.clients.add(ws);
             },
             message(ws, message) {
                 try {
@@ -177,12 +178,13 @@ export async function dev() {
                     if (data.type === 'ping') {
                         ws.send(JSON.stringify({ type: 'pong' }));
                     }
-                } catch (e) {
+                } catch {
                     // Invalid message, ignore
                 }
             },
             close(ws) {
                 clients.delete(ws);
+                hmr.clients.delete(ws);
                 console.log(`${colors.gold}[HMR] Client disconnected${colors.reset}`);
             }
         }
@@ -240,47 +242,9 @@ export async function dev() {
         }
     }
 
-    // File watching for HMR
-    async function watchFiles() {
-        const { watch } = await import('node:fs');
-        const ignoreDirs = new Set(['node_modules', '.git', 'dist', '.bun', 'build']);
-
-        function watchDir(dir) {
-            try {
-                const watcher = watch(dir, { recursive: true }, (eventType, filename) => {
-                    if (!filename) {return;}
-                    
-                    const dirName = filename.split(nodePath.sep)[0];
-                    if (ignoreDirs.has(dirName) || filename.includes('node_modules')) {return;}
-                    
-                    const validExts = ['.js', '.jsx', '.ts', '.tsx', '.css', '.html'];
-                    if (!validExts.some(ext => filename.endsWith(ext))) {return;}
-
-                    console.log(`${colors.blue}[HMR] File changed: ${filename}${colors.reset}`);
-                    
-                    // Broadcast to all clients
-                    const message = JSON.stringify({
-                        type: 'update',
-                        file: filename,
-                        timestamp: Date.now()
-                    });
-                    
-                    for (const client of clients) {
-                        try {
-                            client.send(message);
-                        } catch (err) {}
-                    }
-                });
-            } catch (err) {
-                console.error('[HMR] Watch error:', err);
-            }
-        }
-
-        watchDir(process.cwd());
-    }
-
-    // Start file watching
-    watchFiles();
+    // Start HMR file watching (delegated to HMRServer)
+    hmr.watchDirectory(process.cwd());
+    console.log(`${colors.blue}[HMR] Watching for file changes...${colors.reset}`);
 
     console.log(`${colors.green}✓ Server running at ${colors.blue}http://localhost:${server.port}${colors.reset}`);
     console.log(`${colors.green}✓ HMR enabled - Changes will reload automatically${colors.reset}`);
