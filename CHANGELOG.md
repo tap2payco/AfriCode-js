@@ -1,5 +1,20 @@
 # Changelog
 
+## [5.0.12] - 2026-09-20
+
+### Fixed
+- Fix test suite hang caused by dangling `setInterval` timers in WebSocketServer heartbeat mechanism. Intervals are now tracked per-connection and cleared on disconnect/shutdown.
+- Fix HMRServer not clearing pending debounce `setTimeout` timers in `stop()`.
+- Remove tracked SQLite WAL files (`*.db`, `*.db-shm`, `*.db-wal`) from git and add to `.gitignore`.
+- Fix Husky deprecation warning in pre-commit hook.
+
+### Changed
+- Refactor dev server (`core/cli/commands/dev.js`) to use `HMRServer` for file watching and broadcasting instead of hand-rolled duplicate logic. Now benefits from proper debounce (100ms), module type classification (page/component/style/core), and test file filtering.
+- Remove dead code: `core/heartbeat.js` (unused module).
+
+### Test Results
+- 602 tests, 0 failures, ~20s full suite (was hanging indefinitely before fix)
+
 ## [5.0.11] - 2026-07-23
 
 - Release the Windows API route loading fix for npm consumers.
