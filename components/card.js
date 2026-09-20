@@ -1,13 +1,14 @@
 /**
  * AfriCode Simple Card Component
- * 
+ *
  * Versatile content card for various use cases.
  * Suitable for: Product cards, Blog posts, Team members, Stats
- * 
+ *
  * @module components/card
  */
 
 import { AfriCodeComponent, registerComponent } from './base.js';
+import { html } from '../core/html.js';
 
 export class AfriCard extends AfriCodeComponent {
   static get observedAttributes() {
@@ -16,10 +17,10 @@ export class AfriCard extends AfriCodeComponent {
 
   constructor() {
     super();
-    this.render();
   }
 
   connectedCallback() {
+    this.render();
     if (this.hasAttribute('clickable')) {
       this.shadowRoot.querySelector('.card').addEventListener('click', () => {
         this.emit('af-click');
@@ -41,15 +42,16 @@ export class AfriCard extends AfriCodeComponent {
       default: { accent: '#333', border: '#eee' },
       tanzania: { accent: '#1EB53A', border: '#1EB53A' },
       maasai: { accent: '#FF0000', border: '#8B0000' },
-      ndebele: { accent: '#4169E1', border: '#4169E1' }
+      ndebele: { accent: '#4169E1', border: '#4169E1' },
     };
     const t = themes[theme] || themes.default;
 
-    const variants = {
+    const variantStyles = {
       elevated: 'box-shadow: 0 2px 12px rgba(0,0,0,0.1);',
       outlined: `border: 2px solid ${t.border};`,
-      flat: 'background: #f8f9fa;'
+      flat: 'background: #f8f9fa;',
     };
+    const variantStyle = variantStyles[variant] || variantStyles.elevated;
 
     this.shadowRoot.innerHTML = html`
       <style>
@@ -59,6 +61,7 @@ export class AfriCard extends AfriCodeComponent {
         }
 
         .card {
+          ${variantStyle}
           background: var(--glass-bg, rgba(15, 23, 42, 0.7));
           backdrop-filter: blur(var(--glass-blur, 12px));
           border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
@@ -77,13 +80,15 @@ export class AfriCard extends AfriCodeComponent {
           pointer-events: none;
         }
 
-        ${clickable ? `
+        ${clickable
+          ? `
           .card:hover {
             transform: translateY(-8px);
             border-color: rgba(252, 209, 22, 0.4);
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
           }
-        ` : ''}
+        `
+          : ''}
 
         .card-image {
           width: 100%;
@@ -119,15 +124,17 @@ export class AfriCard extends AfriCodeComponent {
       </style>
 
       <article class="card">
-        ${image ? `<img class="card-image" src="${image}" alt="" />` : ''}
+        ${image ? html`<img class="card-image" src="${image}" alt="" />` : ''}
         <div class="card-body">
           <slot></slot>
         </div>
-        ${this.querySelector('[slot="footer"]') ? `
-          <div class="card-footer">
-            <slot name="footer"></slot>
-          </div>
-        ` : ''}
+        ${this.querySelector('[slot="footer"]')
+          ? html`
+              <div class="card-footer">
+                <slot name="footer"></slot>
+              </div>
+            `
+          : ''}
       </article>
     `;
   }

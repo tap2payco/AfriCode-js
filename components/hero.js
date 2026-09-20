@@ -1,36 +1,34 @@
 import { AfriCodeComponent, registerComponent } from './base.js';
-import { html } from '../core/html.js';
-import { store } from '../core/store.js';
-import { subscribe } from '../core/state.js';
 
 /**
  * AfriHero Component
- * 
+ *
  * High-impact hero section with support for patterns and rhythmic layout.
- * 
+ *
  * @example
- * <af-hero 
- *   title="AfriCode" 
- *   subtitle="The Rhythmic Web Framework" 
+ * <af-hero
+ *   title="AfriCode"
+ *   subtitle="The Rhythmic Web Framework"
  *   pattern="kente">
  * </af-hero>
  */
 export class AfriHero extends AfriCodeComponent {
-    static get observedAttributes() { return ['title', 'subtitle', 'pattern', 'overlay']; }
+  static get observedAttributes() {
+    return ['title', 'subtitle', 'pattern', 'overlay'];
+  }
 
-    connectedCallback() {
-        super.connectedCallback();
-        this.render();
-        this.loadStyles();
-    }
+  connectedCallback() {
+    super.connectedCallback();
+    this.render();
+    this.loadStyles();
+  }
 
-    render() {
-        const title = this.getAttribute('title') || 'AfriCode';
-        const subtitle = this.getAttribute('subtitle') || '';
-        const pattern = this.getAttribute('pattern') || '';
-        const variant = this.getAttribute('variant') || 'default';
+  render() {
+    const title = this.getAttribute('title') || 'AfriCode';
+    const subtitle = this.getAttribute('subtitle') || '';
+    const pattern = this.getAttribute('pattern') || '';
 
-        this.shadowRoot.innerHTML = `
+    this.shadowRoot.innerHTML = `
             <style>
                 :host {
                     display: flex;
@@ -98,7 +96,9 @@ export class AfriHero extends AfriCodeComponent {
                     z-index: 2;
                 }
 
-                ${pattern ? `
+                ${
+                  pattern
+                    ? `
                 .pattern-bg {
                     position: absolute;
                     inset: 0;
@@ -108,7 +108,9 @@ export class AfriHero extends AfriCodeComponent {
                     opacity: 0.15;
                     z-index: 1;
                 }
-                ` : ''}
+                `
+                    : ''
+                }
 
                 ::slotted([slot="actions"]) {
                     display: flex;
@@ -131,7 +133,7 @@ export class AfriHero extends AfriCodeComponent {
                 <slot></slot>
             </div>
         `;
-    }
+  }
 }
 
 registerComponent('af-hero', AfriHero);
