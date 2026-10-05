@@ -8,7 +8,7 @@ import { AfriCodeComponent, registerComponent, html } from './base.js';
 
 export class AfriCartDrawer extends AfriCodeComponent {
   constructor(){ super(); this.open=false; this.render(); }
-  connectedCallback(){ this.shadowRoot.addEventListener('click',(e)=>{ if(e.target.matches('.close')) this.close() }) }
+  connectedCallback(){ this.shadowRoot.addEventListener('click',(e)=>{ if(e.target.matches('.close')) {this.close()} }) }
   openDrawer(){ this.open=true; this.render(); }
   close(){ this.open=false; this.render(); }
   render(){ this.shadowRoot.innerHTML = html`

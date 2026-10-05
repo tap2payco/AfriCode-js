@@ -50,6 +50,10 @@ export class AfriBreadcrumb extends AfriCodeComponent {
           color: #cbd5e1;
         }
 
+        nav {
+          --af-breadcrumb-separator: '${separator}';
+        }
+
         ::slotted(a) {
           color: #0f172a;
           text-decoration: none;

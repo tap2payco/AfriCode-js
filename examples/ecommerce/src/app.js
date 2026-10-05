@@ -43,7 +43,7 @@ function renderCart(cart) {
 
 productList.addEventListener('click', async (event) => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button) {return;}
     const productId = Number(button.dataset.id);
     await fetch(cartUrl, {
         method: 'POST',

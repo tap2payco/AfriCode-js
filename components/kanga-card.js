@@ -76,7 +76,7 @@ export class KangaCard extends AfriCodeComponent {
     const pindo = this.shadowRoot.querySelector('.pindo');
 
     if (pindo) {
-      const pattern = generateKangaBorder({
+      const pattern = patterns.generateKangaBorder({
         primaryColor: colors.primary,
         accentColor: colors.accent
       });

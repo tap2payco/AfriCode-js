@@ -15,7 +15,7 @@ export class AppSidebar extends HTMLElement {
     }
 
     disconnectedCallback() {
-        if (this.unsubscribe) this.unsubscribe();
+        if (this.unsubscribe) {this.unsubscribe();}
     }
 
     navigate(e, page) {

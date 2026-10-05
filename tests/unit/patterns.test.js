@@ -3,7 +3,7 @@
  * Tests for African textile pattern generators
  */
 
-import { describe, it, expect, beforeAll } from 'bun:test';
+import { describe, it, expect } from 'bun:test';
 import patterns from '../../core/patterns.js';
 
 const patternNames = [

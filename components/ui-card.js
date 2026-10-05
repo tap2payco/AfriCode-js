@@ -34,8 +34,7 @@ export class AfriUICard extends AfriCodeComponent {
 
   render() {
     const variant = this.getAttribute('variant') || 'elevated';
-    const bordered = this.hasAttribute('bordered');
-    const clickable = this.hasAttribute('clickable');
+    // 'bordered' and 'clickable' are styled via :host([...]) selectors below
 
     this.shadowRoot.innerHTML = html`
       <style>

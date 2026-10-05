@@ -39,8 +39,8 @@ export async function createPlugin(pluginName, args = []) {
     // Create directory tree
     await mkdir(path.join(pluginDir, 'src', 'hooks'), { recursive: true });
     await mkdir(path.join(pluginDir, 'src', 'utils'), { recursive: true });
-    if (withTests) await mkdir(path.join(pluginDir, 'tests'), { recursive: true });
-    if (!isMinimal) await mkdir(path.join(pluginDir, 'examples'), { recursive: true });
+    if (withTests) {await mkdir(path.join(pluginDir, 'tests'), { recursive: true });}
+    if (!isMinimal) {await mkdir(path.join(pluginDir, 'examples'), { recursive: true });}
 
     // --- package.json ---
     await writeFile(path.join(pluginDir, 'package.json'), JSON.stringify({
@@ -233,8 +233,8 @@ console.log('Plugin executed successfully!');
     console.log(`  │   ├── hooks/`);
     selectedHooks.forEach(h => console.log(`  │   │   └── ${h}.js`));
     console.log(`  │   └── utils/logger.js`);
-    if (withTests) console.log(`  ├── tests/plugin.test.js`);
-    if (!isMinimal) console.log(`  └── examples/usage.js`);
+    if (withTests) {console.log(`  ├── tests/plugin.test.js`);}
+    if (!isMinimal) {console.log(`  └── examples/usage.js`);}
     console.log(`\n🚀 Next steps:`);
     console.log(`  cd ${pluginName}`);
     console.log(`  bun test\n`);

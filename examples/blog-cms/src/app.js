@@ -30,7 +30,7 @@ form.addEventListener('submit', async (event) => {
     const author = authorInput.value.trim();
     const body = bodyInput.value.trim();
 
-    if (!title || !author || !body) return;
+    if (!title || !author || !body) {return;}
 
     await fetch(apiUrl, {
         method: 'POST',

@@ -36,10 +36,10 @@ class MotionComponent extends AfriCodeComponent {
 
     _runAnimation() {
         const slot = this.shadowRoot.querySelector('slot');
-        if (!slot) return;
+        if (!slot) {return;}
         
         const elements = slot.assignedElements();
-        if (!elements.length) return;
+        if (!elements.length) {return;}
         
         const animateAttr = this.getAttribute('animate');
         const transitionAttr = this.getAttribute('transition');

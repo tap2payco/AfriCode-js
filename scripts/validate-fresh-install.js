@@ -60,44 +60,44 @@ function test(description, fn) {
 console.log('📋 Project Structure Tests:\n');
 
 test('Project directory exists', () => {
-    if (!fs.existsSync(TEST_PROJECT_DIR)) throw new Error('Directory not found');
+    if (!fs.existsSync(TEST_PROJECT_DIR)) {throw new Error('Directory not found');}
 });
 
 test('pages/ directory exists', () => {
     const dir = path.join(TEST_PROJECT_DIR, 'pages');
-    if (!fs.existsSync(dir)) throw new Error('pages/ not found');
+    if (!fs.existsSync(dir)) {throw new Error('pages/ not found');}
 });
 
 test('styles/ directory exists', () => {
     const dir = path.join(TEST_PROJECT_DIR, 'styles');
-    if (!fs.existsSync(dir)) throw new Error('styles/ not found');
+    if (!fs.existsSync(dir)) {throw new Error('styles/ not found');}
 });
 
 test('bin/ directory exists', () => {
     const dir = path.join(TEST_PROJECT_DIR, 'bin');
-    if (!fs.existsSync(dir)) throw new Error('bin/ not found');
+    if (!fs.existsSync(dir)) {throw new Error('bin/ not found');}
 });
 
 test('CLI entry point copied', () => {
     const file = path.join(TEST_PROJECT_DIR, 'bin', 'africode.js');
-    if (!fs.existsSync(file)) throw new Error('bin/africode.js not found');
+    if (!fs.existsSync(file)) {throw new Error('bin/africode.js not found');}
 });
 
 console.log('\n📄 Project Files Tests:\n');
 
 test('package.json created', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
-    if (!fs.existsSync(file)) throw new Error('package.json not found');
+    if (!fs.existsSync(file)) {throw new Error('package.json not found');}
 });
 
 test('index.js auto-generated', () => {
     const file = path.join(TEST_PROJECT_DIR, 'index.js');
-    if (!fs.existsSync(file)) throw new Error('index.js not found');
+    if (!fs.existsSync(file)) {throw new Error('index.js not found');}
 });
 
 test('.gitignore created', () => {
     const file = path.join(TEST_PROJECT_DIR, '.gitignore');
-    if (!fs.existsSync(file)) throw new Error('.gitignore not found');
+    if (!fs.existsSync(file)) {throw new Error('.gitignore not found');}
 });
 
 console.log('\n⚙️  Package Configuration Tests:\n');
@@ -105,37 +105,37 @@ console.log('\n⚙️  Package Configuration Tests:\n');
 test('Project name set correctly', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (pkg.name !== 'test-fresh-install-validate') throw new Error(`Expected "test-fresh-install-validate", got "${pkg.name}"`);
+    if (pkg.name !== 'test-fresh-install-validate') {throw new Error(`Expected "test-fresh-install-validate", got "${pkg.name}"`);}
 });
 
 test('africode in dependencies', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (!pkg.dependencies?.africode) throw new Error('africode not in dependencies');
+    if (!pkg.dependencies?.africode) {throw new Error('africode not in dependencies');}
 });
 
 test('dev script exists', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (!pkg.scripts?.dev) throw new Error('dev script not found');
+    if (!pkg.scripts?.dev) {throw new Error('dev script not found');}
 });
 
 test('build script exists', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (!pkg.scripts?.build) throw new Error('build script not found');
+    if (!pkg.scripts?.build) {throw new Error('build script not found');}
 });
 
 test('Marked as private', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (pkg.private !== true) throw new Error(`Expected private=true, got ${pkg.private}`);
+    if (pkg.private !== true) {throw new Error(`Expected private=true, got ${pkg.private}`);}
 });
 
 test('Uses ES modules', () => {
     const file = path.join(TEST_PROJECT_DIR, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    if (pkg.type !== 'module') throw new Error(`Expected type="module", got "${pkg.type}"`);
+    if (pkg.type !== 'module') {throw new Error(`Expected type="module", got "${pkg.type}"`);}
 });
 
 console.log('\n📝 Index.js Entry Point Tests:\n');
@@ -143,19 +143,19 @@ console.log('\n📝 Index.js Entry Point Tests:\n');
 test('index.js contains JSDoc', () => {
     const file = path.join(TEST_PROJECT_DIR, 'index.js');
     const content = fs.readFileSync(file, 'utf-8');
-    if (!content.includes('/**')) throw new Error('JSDoc comments not found');
+    if (!content.includes('/**')) {throw new Error('JSDoc comments not found');}
 });
 
 test('index.js has export default', () => {
     const file = path.join(TEST_PROJECT_DIR, 'index.js');
     const content = fs.readFileSync(file, 'utf-8');
-    if (!content.includes('export default')) throw new Error('export default not found');
+    if (!content.includes('export default')) {throw new Error('export default not found');}
 });
 
 test('index.js references Layout', () => {
     const file = path.join(TEST_PROJECT_DIR, 'index.js');
     const content = fs.readFileSync(file, 'utf-8');
-    if (!content.includes('Layout')) throw new Error('Layout reference not found');
+    if (!content.includes('Layout')) {throw new Error('Layout reference not found');}
 });
 
 test('index.js imports from core', () => {
@@ -171,7 +171,7 @@ console.log('\n📄 Pages Directory Tests:\n');
 
 test('Index page exists', () => {
     const file = path.join(TEST_PROJECT_DIR, 'pages', 'index.js');
-    if (!fs.existsSync(file)) throw new Error('pages/index.js not found');
+    if (!fs.existsSync(file)) {throw new Error('pages/index.js not found');}
 });
 
 // Summary

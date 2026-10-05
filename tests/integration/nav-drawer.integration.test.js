@@ -30,7 +30,7 @@ describe('AfriNavDrawer Integration', () => {
   });
 
   it('should integrate with HTML template system', async () => {
-    const { AfriNavDrawer } = await import('../../components/nav-drawer.js');
+    const { AfriNavDrawer: _AfriNavDrawer } = await import('../../components/nav-drawer.js');
     
     // Test that it can be used in HTML templates
     const template = html`

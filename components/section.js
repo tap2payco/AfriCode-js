@@ -6,7 +6,7 @@ import { AfriCodeComponent, registerComponent, html } from './base.js';
 
 export class AfriSection extends AfriCodeComponent {
     render() {
-        const variant = this.getAttribute('variant') || 'default';
+        // 'variant' is styled via :host([variant="..."]) selectors below
         const title = this.getAttribute('title');
 
         this.shadowRoot.innerHTML = html`

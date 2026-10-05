@@ -481,7 +481,7 @@ export class AMLComplianceEngine {
         }
         
         // Check for mobile money transactions (common in Africa)
-        if (transaction.paymentMethod === 'mobile_money' && amount > 500000) {  // 500k TZS
+        if (transaction.paymentMethod === 'mobile_money' && transaction.amount > 500000) {  // 500k TZS
             score += 0.1;
         }
         
@@ -714,7 +714,7 @@ export class AfricanPaymentCompliance {
      * @param {Object} sender - Sender profile
      * @param {Object} receiver - Receiver profile
      */
-    async validateMobileMoneyTransaction(transaction, sender, receiver) {
+    async validateMobileMoneyTransaction(transaction, sender, _receiver) {
         const validation = {
             valid: true,
             warnings: [],

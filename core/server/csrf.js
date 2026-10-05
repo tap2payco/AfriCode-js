@@ -39,33 +39,27 @@ export function generateCsrfToken() {
  * @param {boolean} [opts.secure=false] - Set Secure flag (HTTPS only)
  * @param {string} [opts.sameSite='Strict'] - SameSite policy
  * @param {number} [opts.maxAge=86400] - Cookie max age in seconds (default: 24h)
+ * @param {string} [opts.cookieName='csrf_token'] - Cookie name for the token
  * @returns {string} Set-Cookie header value
  */
 export function createCsrfCookie(token, opts = {}) {
-  const { secure = false, sameSite = 'Strict', maxAge = 86400 } = opts;
-  return `csrf_token=${token}; Path=/; Max-Age=${maxAge}; SameSite=${sameSite}${secure ? '; Secure' : ''}`;
+  const { secure = false, sameSite = 'Strict', maxAge = 86400, cookieName = 'csrf_token' } = opts;
+  return `${cookieName}=${token}; Path=/; Max-Age=${maxAge}; SameSite=${sameSite}${secure ? '; Secure' : ''}`;
 }
 
 /**
  * Extract the CSRF token from the request cookie
  * @param {Request} request
+ * @param {string} [cookieName='csrf_token'] - Cookie name holding the token
  * @returns {string|null}
  */
-function getCsrfFromCookie(request) {
+function getCsrfFromCookie(request, cookieName = 'csrf_token') {
   const cookieHeader = request.headers.get('Cookie');
   if (!cookieHeader) {return null;}
 
-  const match = cookieHeader.match(/csrf_token=([^;]+)/);
+  const escaped = cookieName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]+)`));
   return match ? match[1] : null;
-}
-
-/**
- * Extract the CSRF token from the request header
- * @param {Request} request
- * @returns {string|null}
- */
-function getCsrfFromHeader(request) {
-  return request.headers.get('X-CSRF-Token') || null;
 }
 
 /**
@@ -127,7 +121,7 @@ export function createCsrfMiddleware(config = {}) {
     }
 
     // Get tokens
-    const cookieToken = getCsrfFromCookie(request);
+    const cookieToken = getCsrfFromCookie(request, cookieName);
     const headerToken = request.headers.get(headerName);
 
     // Both must exist

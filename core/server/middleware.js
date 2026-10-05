@@ -89,7 +89,7 @@ export class MiddlewareApp {
         });
 
         console.log(`[Middleware] Server listening on port ${port}`);
-        if (callback) callback();
+        if (callback) {callback();}
         return server;
     }
 }
@@ -115,7 +115,7 @@ export function cors(options = {}) {
         const requestOrigin = request.headers.get('origin');
 
         // Check if origin is allowed
-        let allowOrigin = false;
+        let allowOrigin;
         if (origin === '*') {
             allowOrigin = true;
         } else if (Array.isArray(origin)) {

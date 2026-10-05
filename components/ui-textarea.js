@@ -29,7 +29,7 @@ export class AfriUITextarea extends AfriCodeComponent {
 
   _attachListeners() {
     const textarea = this.shadowRoot.querySelector('textarea');
-    if (!textarea) return;
+    if (!textarea) {return;}
     textarea.addEventListener('input', () => {
       this.emit('af-ui-textarea', { value: textarea.value });
     });

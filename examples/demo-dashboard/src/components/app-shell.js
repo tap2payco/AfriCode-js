@@ -13,14 +13,14 @@ export class AppShell extends HTMLElement {
     }
 
     connectedCallback() {
-        this.unsubscribe = state.subscribe((prop, val) => {
-            if (prop === 'currentPage') this.render();
+        this.unsubscribe = state.subscribe((prop, _val) => {
+            if (prop === 'currentPage') {this.render();}
         });
         this.render();
     }
 
     disconnectedCallback() {
-        if (this.unsubscribe) this.unsubscribe();
+        if (this.unsubscribe) {this.unsubscribe();}
     }
 
     render() {

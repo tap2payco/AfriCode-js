@@ -4,16 +4,16 @@
  * PUT /api/user - Update user profile
  */
 
-import { getSessionUser, requireAuth } from '../../core/server/auth.js';
+import { getSessionUser } from '../../core/server/auth.js';
 import { User } from '../../core/db.js';
-import { Validation, schemas } from '../../core/validation.js';
+import { Validation } from '../../core/validation.js';
 import { z } from 'zod';
 
 const updateUserSchema = z.object({
   name: z.string()
     .min(2, 'Name must be at least 2 characters')
     .max(50, 'Name must be less than 50 characters')
-    .regex(/^[a-zA-Z\s'\-]+$/, 'Name can only contain letters, spaces, hyphens, and apostrophes')
+    .regex(/^[a-zA-Z\s'-]+$/, 'Name can only contain letters, spaces, hyphens, and apostrophes')
 }).passthrough();
 
 export async function GET(request) {
@@ -34,7 +34,7 @@ export async function GET(request) {
             });
         }
 
-        const { password_hash, ...safeUser } = fullUser;
+        const { password_hash: _password_hash, ...safeUser } = fullUser;
         return new Response(JSON.stringify({ user: safeUser }), {
             headers: { 'Content-Type': 'application/json' }
         });
@@ -60,7 +60,7 @@ export async function PUT(request) {
         let body;
         try {
             body = await request.json();
-        } catch (e) {
+        } catch {
             return new Response(JSON.stringify({ error: 'Invalid JSON' }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' }
@@ -131,7 +131,7 @@ export async function PUT(request) {
         }
 
         const updatedUser = User.findById(user.id);
-        const { password_hash, ...safeUser } = updatedUser;
+        const { password_hash: _password_hash, ...safeUser } = updatedUser;
 
         return new Response(JSON.stringify({ user: safeUser }), {
             headers: { 'Content-Type': 'application/json' }

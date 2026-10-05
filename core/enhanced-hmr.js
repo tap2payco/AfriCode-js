@@ -11,7 +11,7 @@
  */
 
 import { watch } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, extname } from 'node:path';
 import { frameworkLog } from './logging.js';
 
 export class EnhancedHMRMiddleware {
@@ -131,12 +131,12 @@ export class EnhancedHMRMiddleware {
     async watchDirectory(dirPath) {
         try {
             const watcher = watch(dirPath, { recursive: true }, (eventType, filename) => {
-                if (!filename) return;
+                if (!filename) {return;}
 
                 const fullPath = join(dirPath, filename);
 
                 // Check ignore patterns
-                if (this.shouldIgnoreFile(fullPath)) return;
+                if (this.shouldIgnoreFile(fullPath)) {return;}
 
                 // Debounce rapid changes
                 const changeKey = fullPath;
@@ -380,7 +380,7 @@ export class EnhancedHMRMiddleware {
         frameworkLog('log', '[HMR] Shutting down...');
 
         // Close all watchers
-        for (const [path, watcher] of this.watchers) {
+        for (const watcher of this.watchers.values()) {
             watcher.close();
         }
         this.watchers.clear();
@@ -389,7 +389,7 @@ export class EnhancedHMRMiddleware {
         for (const client of this.clients) {
             try {
                 client.close();
-            } catch (error) {
+            } catch {
                 // Ignore errors during shutdown
             }
         }

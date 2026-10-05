@@ -29,7 +29,7 @@ export class AfriUIChip extends AfriCodeComponent {
 
   _attachListeners() {
     const button = this.shadowRoot.querySelector('.chip button');
-    if (!button) return;
+    if (!button) {return;}
     button.addEventListener('click', (event) => {
       event.stopPropagation();
       this.emit('af-ui-chip-dismiss', {});

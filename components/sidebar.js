@@ -8,7 +8,7 @@
  */
 
 import { AfriCodeComponent, registerComponent } from './base.js';
-import { store } from '../core/store.js';
+import { store, actions } from '../core/store.js';
 import { subscribe } from '../core/state.js';
 
 export class AfriSidebar extends AfriCodeComponent {

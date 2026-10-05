@@ -31,7 +31,7 @@ export async function normalizeRenderOutput(htmlContent) {
     if (typeof htmlContent === 'object') {
         try {
             return JSON.stringify(htmlContent);
-        } catch (err) {
+        } catch {
             return String(htmlContent);
         }
     }

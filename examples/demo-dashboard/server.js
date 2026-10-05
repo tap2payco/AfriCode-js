@@ -13,7 +13,7 @@ const server = Bun.serve({
         let path = url.pathname;
 
         // Default to public/index.html
-        if (path === '/') path = '/public/index.html';
+        if (path === '/') {path = '/public/index.html';}
 
         // Direct mapping
         let file;
@@ -33,7 +33,9 @@ const server = Bun.serve({
             if (await file.exists()) {
                 return new Response(file);
             }
-        } catch (err) {}
+        } catch {
+            // Not a static file on disk - fall through to SPA routing below
+        }
 
         // Fallback to index.html for SPA routing
         return new Response(Bun.file(resolve(basePath, 'public/index.html')));

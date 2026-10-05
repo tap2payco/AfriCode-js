@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect, beforeEach } from 'bun:test';
 import { LipaNambaJourney } from '../../core/lipa-namba-journey.js';
 
 describe('E2E: Complete Lipa Namba Flow (10% Critical Paths)', () => {

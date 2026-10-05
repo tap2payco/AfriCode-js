@@ -30,7 +30,13 @@ export default [
       }
     },
     rules: {
-      'no-unused-vars': 'error',
+      'no-unused-vars': ['error', {
+        args: 'after-used',
+        argsIgnorePattern: '^_',
+        caughtErrors: 'all',
+        caughtErrorsIgnorePattern: '^_',
+        varsIgnorePattern: '^_'
+      }],
       'no-undef': 'error',
       'no-shadow': 'error',
       'no-unreachable': 'error',

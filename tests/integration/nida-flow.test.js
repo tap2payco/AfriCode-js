@@ -1,4 +1,4 @@
-import { describe, it, expect, mock } from 'bun:test';
+import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import { NIDACIGMiddleware } from '../../core/nida-cig-middleware.js';
 
 describe('NIDA CIG Middleware (Integration Tests)', () => {

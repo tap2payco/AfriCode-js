@@ -157,7 +157,7 @@ export class AfriCodeComponent extends BaseHTMLElement {
 
             this._applyFallbackStyle(resolvedCss);
             AfriCodeComponent.styleCache.set(sourceKey, { text: resolvedCss });
-        } catch (err) {
+        } catch {
             this._applyFallbackStyle(stylesheetText || '');
         }
     }

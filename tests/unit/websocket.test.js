@@ -80,8 +80,8 @@ describe('WebSocketServer', () => {
         });
 
         it('should broadcast user:online on new connection', () => {
-            const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user2');
+            server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs2, 'user2');
             
             // conn2 should have received the user:online broadcast
             const message = JSON.parse(mockWs2.lastData);
@@ -166,7 +166,7 @@ describe('WebSocketServer', () => {
             
             // Wait a bit and send message
             const startTime = Date.now();
-            while (Date.now() - startTime < 10);
+            while (Date.now() - startTime < 10){;}
             
             server.handleMessage(connId, {
                 data: JSON.stringify({ type: 'ping' })
@@ -198,7 +198,7 @@ describe('WebSocketServer', () => {
 
         it('should broadcast user:offline when last connection disconnects', () => {
             const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user2');
+            server.handleConnection(mockWs2, 'user2');
             
             // Clear previous messages
             mockWs2.lastData = null;
@@ -334,9 +334,9 @@ describe('WebSocketServer', () => {
         });
 
         it('should broadcast to all connections globally', () => {
-            const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user2');
-            const conn3 = server.handleConnection(mockWs3, 'user3');
+            server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs2, 'user2');
+            server.handleConnection(mockWs3, 'user3');
             
             mockWs1.lastData = null;
             mockWs2.lastData = null;
@@ -352,7 +352,7 @@ describe('WebSocketServer', () => {
         it('should broadcast to room members', () => {
             const conn1 = server.handleConnection(mockWs1, 'user1');
             const conn2 = server.handleConnection(mockWs2, 'user2');
-            const conn3 = server.handleConnection(mockWs3, 'user3');
+            server.handleConnection(mockWs3, 'user3');
             
             server.joinRoom(conn1, 'room1', 'user1');
             server.joinRoom(conn2, 'room1', 'user2');
@@ -369,9 +369,9 @@ describe('WebSocketServer', () => {
         });
 
         it('should send to all user connections', () => {
-            const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user1');
-            const conn3 = server.handleConnection(mockWs3, 'user2');
+            server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs2, 'user1');
+            server.handleConnection(mockWs3, 'user2');
             
             mockWs1.lastData = null;
             mockWs2.lastData = null;
@@ -405,8 +405,8 @@ describe('WebSocketServer', () => {
 
     describe('Presence Tracking', () => {
         it('should track user presence', () => {
-            const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user1');
+            server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs2, 'user1');
             
             const presence = server.getUserPresence('user1');
             
@@ -422,8 +422,8 @@ describe('WebSocketServer', () => {
         });
 
         it('should broadcast presence to all connections', () => {
-            const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user2');
+            server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs2, 'user2');
             
             mockWs1.lastData = null;
             mockWs2.lastData = null;
@@ -455,7 +455,7 @@ describe('WebSocketServer', () => {
             server.queueMessage('user1', 'msg:a', { text: 'a' });
             server.queueMessage('user1', 'msg:b', { text: 'b' });
             
-            const connId = server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs1, 'user1');
             const delivered = server.deliverQueuedMessages('user1');
             
             expect(delivered).toBe(2);
@@ -466,7 +466,7 @@ describe('WebSocketServer', () => {
             server.queueMessage('user1', 'msg', { text: 'for user1' });
             server.queueMessage('user2', 'msg', { text: 'for user2' });
             
-            const connId = server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs1, 'user1');
             const delivered = server.deliverQueuedMessages('user1');
             
             expect(delivered).toBe(1);
@@ -514,7 +514,7 @@ describe('WebSocketServer', () => {
     describe('Statistics', () => {
         it('should report accurate stats', () => {
             const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user2');
+            server.handleConnection(mockWs2, 'user2');
             
             server.joinRoom(conn1, 'room1', 'user1');
             server.queueMessage('user3', 'msg', {});
@@ -538,8 +538,8 @@ describe('WebSocketServer', () => {
 
     describe('Shutdown', () => {
         it('should close all connections on shutdown', () => {
-            const conn1 = server.handleConnection(mockWs1, 'user1');
-            const conn2 = server.handleConnection(mockWs2, 'user2');
+            server.handleConnection(mockWs1, 'user1');
+            server.handleConnection(mockWs2, 'user2');
             
             server.shutdown();
             

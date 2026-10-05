@@ -53,7 +53,7 @@ class PatternRenderer {
    */
   static generateNdebele(width = 200, height = 200) {
     const colors = ['#FF1493', '#00FF00', '#FFFF00', '#FFFFFF'];
-    const [magenta, green, yellow, white] = colors;
+    const [magenta, _green, _yellow, white] = colors;
     
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
     svg += `<rect width="${width}" height="${height}" fill="${white}"/>`;
@@ -122,7 +122,7 @@ class PatternRenderer {
    */
   static generateMasai(width = 200, height = 200) {
     const colors = ['#FF6B35', '#C55A11', '#FFD700'];
-    const [red, terracotta, gold] = colors;
+    const [_red, terracotta, gold] = colors;
     
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
     svg += `<rect width="${width}" height="${height}" fill="#fff5e6"/>`;
@@ -166,7 +166,7 @@ class PatternRenderer {
    */
   static generateZulu(width = 200, height = 200) {
     const colors = ['#C55A11', '#FFD700', '#003D82', '#FF6B35'];
-    const [terracotta, gold, blue, red] = colors;
+    const [_terracotta, _gold, _blue, _red] = colors;
     
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
     svg += `<rect width="${width}" height="${height}" fill="white"/>`;
@@ -203,7 +203,7 @@ class PatternRenderer {
   static generateHadzabe(width = 200, height = 200) {
     const earthColor = '#8B4513';
     const ochreColor = '#CD853F';
-    const charcoalColor = '#2F2F2F';
+    const _charcoalColor = '#2F2F2F';
     
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
     svg += `<rect width="${width}" height="${height}" fill="${earthColor}"/>`;
@@ -241,10 +241,10 @@ class PatternRenderer {
    */
   static renderToElement(elementId, patternType, width = 200, height = 200) {
     const element = document.getElementById(elementId);
-    if (!element) return false;
+    if (!element) {return false;}
     
     const patternSvg = this[`generate${patternType}`]?.(width, height);
-    if (!patternSvg) return false;
+    if (!patternSvg) {return false;}
     
     element.innerHTML = patternSvg;
     return true;
@@ -255,7 +255,7 @@ class PatternRenderer {
    */
   static getPatternDataUrl(patternType, width = 200, height = 200) {
     const svg = this[`generate${patternType}`]?.(width, height);
-    if (!svg) return null;
+    if (!svg) {return null;}
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
   }
 }

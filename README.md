@@ -1,9 +1,9 @@
-# 🌍 AfriCode v5.0.0 — The Design System of Sovereignty
+# 🌍 AfriCode v5 — The Design System of Sovereignty
 
 > **Autonomous Framework for African Digital Economy**  
 > Bridging AI safety, fintech compliance, and cultural heritage through high-performance web architecture.
 
-![Version: 5.0.0](https://img.shields.io/badge/Version-5.0.0-green.svg)
+![Version: 5.0.12](https://img.shields.io/badge/Version-5.0.12-green.svg)
 ![Status: Cloud Ready](https://img.shields.io/badge/Status-Cloud%20Ready-brightgreen.svg)
 ![AMD AI Cloud: $100 Credits](https://img.shields.io/badge/AMD%20AI%20Cloud-%24100%20Credits-orange.svg)
 ![Alibaba Cloud: Free Tier](https://img.shields.io/badge/Alibaba%20Cloud-Free%20Tier-blue.svg)
@@ -11,11 +11,11 @@
 
 ## Overview
 
-AfriCode v5.0.0 is an autonomous full-stack framework that "owns" the application lifecycle. Built on **Bun runtime** with **TypeScript-first** architecture, it provides AI-safe component generation, comprehensive fintech compliance, and zero-downtime infrastructure for the African digital economy.
+AfriCode v5 is an autonomous full-stack framework that "owns" the application lifecycle. Built on **Bun runtime** with **TypeScript-first** architecture, it provides AI-safe component generation, comprehensive fintech compliance, and zero-downtime infrastructure for the African digital economy.
 
 ### Strategic Vision: From Tanzania to the Continent
 
-Following the rollout framework, AfriCode v5.0.0 implements a phased Pan-African expansion:
+Following the rollout framework, AfriCode v5 implements a phased Pan-African expansion:
 
 - **Phase 1 (Months 1-4)**: Silicon Dar foundation with TIPS integration
 - **Phase 2 (Months 5-9)**: East African Corridor (Kenya, Uganda, Rwanda)
@@ -152,7 +152,7 @@ africode audit            # Security and compliance audit
 
 ## 🎭 Ethnomathematical Patterns
 
-AfriCode v5.0.0 incorporates traditional African geometric principles:
+AfriCode v5 incorporates traditional African geometric principles:
 
 ### Kente Weaving (Glide Reflection)
 ```javascript
@@ -420,9 +420,9 @@ core/
   ├── router.js         → File-based routing with dynamic routes
   ├── db.js             → SQLite ORM with migrations and transactions
   ├── auth.js           → Argon2id password hashing and sessions
-  ├── a2ui.js           → Generative AI interface protocol (v5.0.0)
-  ├── compliance.js     → Tanzanian fintech regulations (v5.0.0)
-  ├── bun-runtime.js    → High-performance server engine (v5.0.0)
+  ├── a2ui.js           → Generative AI interface protocol (v5)
+  ├── compliance.js     → Tanzanian fintech regulations (v5)
+  ├── bun-runtime.js    → High-performance server engine (v5)
   ├── hydration.js      → Component system and lifecycle
   └── server/
       ├── auth-endpoints.js    → Authentication API endpoints

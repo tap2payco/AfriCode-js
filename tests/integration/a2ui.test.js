@@ -1,4 +1,4 @@
-import { describe, it, expect, mock, beforeEach } from 'bun:test';
+import { describe, it, expect, beforeEach } from 'bun:test';
 import { A2UIRenderer, A2UIProtocol } from '../../core/a2ui.js';
 
 describe('A2UI Protocol (Integration Tests 20%)', () => {

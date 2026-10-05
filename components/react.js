@@ -99,7 +99,7 @@ export class AfriReact extends AfriCodeComponent {
         if (this._root) {
             try {
                 this._root.unmount();
-            } catch (e) {
+            } catch {
                 // Already unmounted or root was invalid
             }
             this._root = null;

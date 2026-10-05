@@ -47,7 +47,7 @@ async function deleteTodo(id) {
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const title = input.value.trim();
-    if (!title) return;
+    if (!title) {return;}
     await addTodo(title);
     input.value = '';
 });
@@ -55,7 +55,7 @@ form.addEventListener('submit', async (event) => {
 list.addEventListener('click', async (event) => {
     const target = event.target;
     const id = target.dataset.id;
-    if (!id) return;
+    if (!id) {return;}
 
     if (target.matches('.delete-button')) {
         await deleteTodo(id);

@@ -137,9 +137,9 @@ Object.entries(checks).forEach(([name, config]) => {
         console.log(`   Reason: ${result.reason}`);
     }
     
-    if (result.status.includes('✅')) implementedCount++;
-    if (result.status.includes('⚠️')) partialCount++;
-    if (result.status.includes('❌')) notImplementedCount++;
+    if (result.status.includes('✅')) {implementedCount++;}
+    if (result.status.includes('⚠️')) {partialCount++;}
+    if (result.status.includes('❌')) {notImplementedCount++;}
     
     console.log();
 });

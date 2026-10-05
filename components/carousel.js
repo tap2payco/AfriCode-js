@@ -10,8 +10,8 @@ export class AfriCarousel extends AfriCodeComponent {
   constructor(){ super(); this._idx=0; this.render(); }
   connectedCallback(){ this._bind(); }
   _bind(){ this.shadowRoot.addEventListener('click', (e)=>{ const t=e.target; if(t.matches('.next')){this.next();} if(t.matches('.prev')){this.prev();}}); }
-  next(){ const items=this.shadowRoot.querySelectorAll('.slide'); if(items.length===0) return; items[this._idx].classList.remove('active'); this._idx=(this._idx+1)%items.length; items[this._idx].classList.add('active'); }
-  prev(){ const items=this.shadowRoot.querySelectorAll('.slide'); if(items.length===0) return; items[this._idx].classList.remove('active'); this._idx=(this._idx-1+items.length)%items.length; items[this._idx].classList.add('active'); }
+  next(){ const items=this.shadowRoot.querySelectorAll('.slide'); if(items.length===0) {return;} items[this._idx].classList.remove('active'); this._idx=(this._idx+1)%items.length; items[this._idx].classList.add('active'); }
+  prev(){ const items=this.shadowRoot.querySelectorAll('.slide'); if(items.length===0) {return;} items[this._idx].classList.remove('active'); this._idx=(this._idx-1+items.length)%items.length; items[this._idx].classList.add('active'); }
   render(){ this.shadowRoot.innerHTML = html`
     <style>
       :host{display:block;position:relative;overflow:hidden}

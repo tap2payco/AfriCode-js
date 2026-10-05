@@ -19,7 +19,7 @@ import { frameworkLog } from './logging.js';
 /**
  * African countries ISO codes for geolocation
  */
-const AFRICAN_COUNTRIES = [
+const _AFRICAN_COUNTRIES = [
   'AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 
   'DZ', 'EG', 'EH', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 
   'KM', 'LR', 'LS', 'LY', 'MA', 'MG', 'ML', 'MR', 'MU', 'MW', 'MZ', 'NA', 
@@ -31,7 +31,7 @@ const AFRICAN_COUNTRIES = [
  * Detect bot traffic based on common patterns
  */
 function isBotUserAgent(userAgent) {
-  if (!userAgent) return false;
+  if (!userAgent) {return false;}
   
   const botPatterns = [
     /bot/i,
@@ -51,7 +51,7 @@ function isBotUserAgent(userAgent) {
 /**
  * Extract country from IP (simplified - in real implementation would use a service)
  */
-function getCountryFromIP(ip) {
+function getCountryFromIP(_ip) {
   // This would normally call a geolocation service
   // For now, return a mock implementation
   // In production, integrate with services like ipapi.co or ipinfo.io
@@ -98,12 +98,12 @@ function generateFingerprint(req) {
  * Sanitize user agent to remove potentially identifying info
  */
 function sanitizeUserAgent(userAgent) {
-  if (!userAgent) return '';
+  if (!userAgent) {return '';}
   
   // Remove version numbers and build info for privacy
   return userAgent
     .replace(/\d+\.\d+(\.\d+)?/g, '[VERSION]')
-    .replace(/\([^\)]*\)/g, '(***REDACTED***)');
+    .replace(/\([^)]*\)/g, '(***REDACTED***)');
 }
 
 /**
@@ -125,9 +125,9 @@ function calculateHash(str) {
 export function requestIdentityMiddleware(options = {}) {
   const {
     logAllRequests = false,
-    logSuspicious = true,
-    logAfricanTraffic = true,
-    fraudDetection = true
+    logSuspicious: _logSuspicious = true,
+    logAfricanTraffic: _logAfricanTraffic = true,
+    fraudDetection: _fraudDetection = true
   } = options;
   
   return async (ctx) => {
@@ -197,7 +197,7 @@ function getIPFromRequest(req) {
 export function fraudDetectionMiddleware(options = {}) {
   const {
     maxRequestsPerMinute = 60,
-    suspiciousPatterns = [],
+    suspiciousPatterns: _suspiciousPatterns = [],
     blockBots = true
   } = options;
   

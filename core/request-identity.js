@@ -13,7 +13,7 @@
  * @returns {Object} Parsed cookies as key-value pairs
  */
 export function parseCookieHeader(cookieHeader) {
-  if (!cookieHeader) return {};
+  if (!cookieHeader) {return {};}
   
   const cookies = {};
   cookieHeader.split(';').forEach(cookie => {
@@ -64,7 +64,7 @@ export function getFullRequestIdentity(request) {
   if (!ip) {
     ip = request.connection?.remoteAddress || request.socket?.remoteAddress;
   }
-  if (!ip) ip = '127.0.0.1';
+  if (!ip) {ip = '127.0.0.1';}
   if (ip.startsWith('::ffff:')) {
     ip = ip.substring(7);
   }

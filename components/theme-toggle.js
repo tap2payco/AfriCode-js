@@ -64,9 +64,9 @@ class ThemeToggle extends AfriCodeComponent {
                 }
             </style>
             
-            <button class="toggle-btn" @click="\${() => this.toggleTheme()}">
-                <span class="icon">\${isDark ? '🌙' : '☀️'}</span>
-                <span>\${isDark ? 'Dark Mode' : 'Light Mode'}</span>
+            <button class="toggle-btn">
+                <span class="icon">${isDark ? '🌙' : '☀️'}</span>
+                <span>${isDark ? 'Dark Mode' : 'Light Mode'}</span>
             </button>
         `;
 

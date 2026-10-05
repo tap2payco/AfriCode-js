@@ -129,7 +129,7 @@ export const schemas = {
       'Password must contain uppercase, lowercase, and number'),
 
   phone: z.string()
-    .regex(/^[\+]?[1-9][\d]{0,15}$/, 'Please enter a valid phone number'),
+    .regex(/^[+]?[1-9][\d]{0,15}$/, 'Please enter a valid phone number'),
 
   // Strict URL: must be a valid URL. Use afri.url().nullable() for nullable URLs.
   url: z.string()
@@ -274,7 +274,7 @@ export const rules = {
     z.string().regex(/^\d+$/, message),
 
   phone: (message = 'Please enter a valid phone number') =>
-    z.string().regex(/^[\+]?[1-9][\d]{0,15}$/, message),
+    z.string().regex(/^[+]?[1-9][\d]{0,15}$/, message),
 
   url: (message = 'Please enter a valid URL') =>
     z.string().min(1, 'URL is required').url(message)
@@ -382,7 +382,7 @@ export class AfriFieldBuilder {
       } else if (this._fieldType === 'email') {
         this._baseSchema = z.string().min(1, 'Email cannot be empty').email(message);
       } else if (this._fieldType === 'phone') {
-        this._baseSchema = z.string().regex(/^[\+]?[1-9][\d]{0,15}$/, message);
+        this._baseSchema = z.string().regex(/^[+]?[1-9][\d]{0,15}$/, message);
       }
     }
     return this;
@@ -501,7 +501,7 @@ export const afri = {
    */
   phone(message = 'Please enter a valid phone number') {
     return new AfriFieldBuilder(
-      z.string().regex(/^[\+]?[1-9][\d]{0,15}$/, message),
+      z.string().regex(/^[+]?[1-9][\d]{0,15}$/, message),
       'phone'
     );
   }

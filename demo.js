@@ -6,7 +6,7 @@
 
 import { initBunRuntime } from './core/bun-runtime.js';
 import { initA2UI, A2UIRenderer, A2UIProtocol } from './core/a2ui.js';
-import { NIDAClient, TIPSClient, AMLComplianceEngine, ComplianceMiddleware } from './core/compliance.js';
+import { ComplianceMiddleware } from './core/compliance.js';
 import { html } from './core/html.js';
 import { createReactiveState } from './core/state.js';
 

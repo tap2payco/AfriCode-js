@@ -124,7 +124,7 @@ async function verifySignature(data, signature, publicKey) {
 /**
  * Log transaction for AML/FIU reporting
  */
-async function logAMLTransaction(transactionId, payload) {
+async function logAMLTransaction(transactionId, _payload) {
     // In production, this would queue the transaction for FIU reporting
     console.log('[AML] Queued transaction for FIU reporting:', transactionId);
 }

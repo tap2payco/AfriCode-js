@@ -17,7 +17,7 @@ export async function POST(context) {
 
     try {
         // Execute action
-        const result = await actions.incrementCounter(sessionId);
+        await actions.incrementCounter(sessionId);
 
         // Get updated state
         const state = sessionStore.get(sessionId);

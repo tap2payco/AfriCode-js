@@ -113,12 +113,10 @@ export class AfriProgress extends AfriCodeComponent {
       </style>
 
       <div class="progress-container">
-        ${label || true ? `
-          <div class="progress-header">
-            <span class="progress-label">${label || ''}</span>
-            <span class="progress-value">${percentage.toFixed(0)}%</span>
-          </div>
-        ` : ''}
+        <div class="progress-header">
+          <span class="progress-label">${label || ''}</span>
+          <span class="progress-value">${percentage.toFixed(0)}%</span>
+        </div>
         <div class="progress-track">
           <div class="progress-bar" role="progressbar" 
                aria-valuenow="${value}" 

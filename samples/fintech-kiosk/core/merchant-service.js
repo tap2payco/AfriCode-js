@@ -20,7 +20,7 @@ export async function getMerchantData(merchantId) {
 
 export async function validateMerchantLimits(merchantId, amount) {
     const merchant = await getMerchantData(merchantId);
-    if (!merchant) return { ok: false, error: 'MERCHANT_NOT_FOUND' };
+    if (!merchant) {return { ok: false, error: 'MERCHANT_NOT_FOUND' };}
     
     if (amount > merchant.transactionLimit) {
         return { ok: false, error: 'EXCEEDS_MERCHANT_LIMIT' };

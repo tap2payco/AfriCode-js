@@ -1,4 +1,4 @@
-import { describe, it, expect, mock } from 'bun:test';
+import { describe, it, expect, beforeEach } from 'bun:test';
 import { LipaNambaJourney } from '../../core/lipa-namba-journey.js';
 
 describe('Lipa Namba Payment Flow (Integration Tests)', () => {
@@ -87,7 +87,7 @@ describe('Lipa Namba Payment Flow (Integration Tests)', () => {
     });
 
     it('enforces transaction limits', async () => {
-        const result = await journey.initiatePayment({
+        await journey.initiatePayment({
             merchantId: 'MERCHANT_001',
             customerPhone: '255712345678',
             amount: 50_000_000, // Large amount exceeding merchant limit

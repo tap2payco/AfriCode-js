@@ -9,7 +9,6 @@
  * - Migration runner for schema versioning
  */
 
-import { Database } from 'bun:sqlite';
 import { query as dbQuery, get as dbGet, run as dbRun } from './db.js';
 
 /**
@@ -196,8 +195,7 @@ export class Model {
     static hasMany(relationName, foreignModel, foreignKey, localKey = 'id') {
         return function() {
             const localValue = this.data[localKey];
-            if (!localValue) return [];
-            const related = new foreignModel();
+            if (!localValue) {return [];}
             return new QueryBuilder(foreignModel.tableName)
                 .where(foreignKey, localValue)
                 .all();
@@ -210,8 +208,7 @@ export class Model {
     static belongsTo(relationName, parentModel, foreignKey, parentKey = 'id') {
         return function() {
             const foreignValue = this.data[foreignKey];
-            if (!foreignValue) return null;
-            const parent = new parentModel();
+            if (!foreignValue) {return null;}
             return new QueryBuilder(parentModel.tableName)
                 .where(parentKey, foreignValue)
                 .first();
@@ -417,7 +414,7 @@ export class MigrationRunner {
             );
             return true;
         } catch (error) {
-            throw new Error(`Migration ${name} failed: ${error.message}`);
+            throw new Error(`Migration ${name} failed: ${error.message}`, { cause: error });
         }
     }
 
@@ -452,17 +449,17 @@ export class MigrationRunner {
 /**
  * Define model relationships dynamically
  */
-export function defineRelationships(Model, relationships) {
+export function defineRelationships(TargetModel, relationships) {
     for (const [name, definition] of Object.entries(relationships)) {
         if (definition.type === 'hasMany') {
-            Model.prototype[name] = Model.hasMany(
+            TargetModel.prototype[name] = TargetModel.hasMany(
                 name,
                 definition.model,
                 definition.foreignKey,
                 definition.localKey
             );
         } else if (definition.type === 'belongsTo') {
-            Model.prototype[name] = Model.belongsTo(
+            TargetModel.prototype[name] = TargetModel.belongsTo(
                 name,
                 definition.model,
                 definition.foreignKey,

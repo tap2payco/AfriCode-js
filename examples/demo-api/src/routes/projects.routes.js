@@ -35,7 +35,7 @@ export async function create(req) {
     });
 }
 
-export async function list(req) {
+export async function list(_req) {
     const projects = projectsService.listProjects();
     return new Response(JSON.stringify({ data: projects }), {
         status: 200, headers: { 'Content-Type': 'application/json' },

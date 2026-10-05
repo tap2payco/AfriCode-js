@@ -8,7 +8,7 @@ import { AfriCodeComponent, registerComponent, html } from './base.js';
 
 export class AfriContactForm extends AfriCodeComponent {
   constructor(){ super(); this.render(); }
-  connectedCallback(){ this.shadowRoot.addEventListener('submit',(e)=>{ if(e.target.matches('form')) this._onSubmit(e) }, true); }
+  connectedCallback(){ this.shadowRoot.addEventListener('submit',(e)=>{ if(e.target.matches('form')) {this._onSubmit(e)} }, true); }
   async _onSubmit(e){ e.preventDefault(); const data=new FormData(e.target); this.emit('submit', Object.fromEntries(data.entries())); }
   render(){ this.shadowRoot.innerHTML = html`
     <style>

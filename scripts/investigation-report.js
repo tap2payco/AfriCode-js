@@ -5,7 +5,6 @@
  * Comprehensive audit of critical features to verify they were done properly
  */
 
-import { execSync } from 'child_process';
 
 console.log(`
 ╔════════════════════════════════════════════════════════════════════╗
@@ -43,7 +42,7 @@ const critical = {
         status: '✅ FULLY IMPLEMENTED',
         file: 'core/html.js',
         features: [
-            'Tagged template literals (html\`...\`)',
+            'Tagged template literals (html`...`)',
             'RawHtml wrapper class for nested templates',
             'XSS protection via escapeHtml()',
             'Double-escaping prevention',

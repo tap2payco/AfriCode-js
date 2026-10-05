@@ -9,7 +9,7 @@
  * - POST /api/auth/refresh - Refresh session
  */
 
-import { login, register, createSessionCookie, generateSessionId, createSession } from './auth.js';
+import { login, register, createSessionCookie } from './auth.js';
 import { Session, User } from '../db.js';
 
 /**
@@ -17,7 +17,7 @@ import { Session, User } from '../db.js';
  */
 function getSessionFromRequest(request) {
     const cookieHeader = request.headers.get('Cookie');
-    if (!cookieHeader) return null;
+    if (!cookieHeader) {return null;}
 
     const match = cookieHeader.match(/session_id=([^;]+)/);
     return match ? match[1] : null;
@@ -27,10 +27,10 @@ function getSessionFromRequest(request) {
  * Get current user from session
  */
 function getCurrentUser(sessionId) {
-    if (!sessionId) return null;
+    if (!sessionId) {return null;}
 
     const session = Session.findById(sessionId);
-    if (!session) return null;
+    if (!session) {return null;}
 
     // Check if session is expired
     if (new Date(session.expires_at) < new Date()) {

@@ -61,63 +61,6 @@ export class LipaNambaJourney extends EventEmitter {
     }
 
     /**
-     * Execute complete Lipa Namba journey end-to-end
-     * Framework-native primitive for seamless integration
-     */
-    async executeFullJourney(merchantRequest, customerIdentity, confirmationData) {
-        try {
-            this.emit('journey:started', { merchantRequest });
-
-            // Step 1: Merchant Payment Initiation
-            const initiation = await this.initiateMerchantPayment(merchantRequest);
-            if (!initiation.ok) {
-                throw new Error(`Initiation failed: ${initiation.error}`);
-            }
-
-            // Step 2: Customer Identity Verification
-            const identification = await this.verifyCustomerIdentity(
-                initiation.paymentRequestId,
-                customerIdentity
-            );
-            if (!identification.ok) {
-                throw new Error(`Identification failed: ${identification.error}`);
-            }
-
-            // Step 3: AML/FIU Screening
-            const amlScreening = await this.performAMLScreening(
-                initiation.paymentRequestId,
-                identification.customerData
-            );
-            if (!amlScreening.ok) {
-                throw new Error(`AML screening failed: ${amlScreening.error}`);
-            }
-
-            // Step 4: Payment Confirmation
-            const confirmation = await this.confirmPayment(
-                initiation.paymentRequestId,
-                identification.customerId,
-                confirmationData.code
-            );
-            if (!confirmation.ok) {
-                throw new Error(`Confirmation failed: ${confirmation.error}`);
-            }
-
-            // Step 5: TIPS Transaction Processing
-            const completion = await this.processTIPSTransaction(
-                initiation.paymentRequestId,
-                confirmation.transactionData
-            );
-
-            this.emit('journey:completed', { completion });
-            return completion;
-
-        } catch (error) {
-            this.emit('journey:failed', { error: error.message });
-            throw error;
-        }
-    }
-
-    /**
      * Step 1: Merchant Payment Initiation with BoT Compliance
      */
     async initiateMerchantPayment(request) {
@@ -298,7 +241,7 @@ export class LipaNambaJourney extends EventEmitter {
      * Step 4: Confirmation
      * Customer confirms payment details
      */
-    async confirmPayment(paymentRequestId, customerId, confirmationCode) {
+    async confirmPayment(paymentRequestId, customerId, _confirmationCode) {
         const paymentRequest = await this._getPaymentRequest(paymentRequestId);
 
         if (!paymentRequest) {
@@ -416,7 +359,7 @@ export class LipaNambaJourney extends EventEmitter {
         try {
             // Step 1: Initiate
             const init = await this.initiatePayment(request);
-            if (!init.ok) return { ok: false, error: init.error || 'INITIATION_FAILED', completedSteps: steps };
+            if (!init.ok) {return { ok: false, error: init.error || 'INITIATION_FAILED', completedSteps: steps };}
             steps.push({ step: 'INITIATE', ok: true });
 
             // Step 2: Identify
@@ -425,7 +368,7 @@ export class LipaNambaJourney extends EventEmitter {
                 credentials.nin,
                 credentials.pin
             );
-            if (!identify.ok) return { ok: false, error: identify.error || 'IDENTIFICATION_FAILED', completedSteps: steps };
+            if (!identify.ok) {return { ok: false, error: identify.error || 'IDENTIFICATION_FAILED', completedSteps: steps };}
             steps.push({ step: 'IDENTIFY', ok: true });
 
             // Step 3: AML Screen
@@ -433,7 +376,7 @@ export class LipaNambaJourney extends EventEmitter {
                 init.paymentRequestId,
                 identify.customerId
             );
-            if (!aml.ok) return { ok: false, error: aml.error || 'AML_SCREEN_FAILED', completedSteps: steps };
+            if (!aml.ok) {return { ok: false, error: aml.error || 'AML_SCREEN_FAILED', completedSteps: steps };}
             steps.push({ step: 'AML_SCREEN', ok: true });
 
             // Step 4: Confirm
@@ -442,7 +385,7 @@ export class LipaNambaJourney extends EventEmitter {
                 identify.customerId,
                 confirmation.code
             );
-            if (!confirm.ok) return { ok: false, error: confirm.error || 'CONFIRMATION_FAILED', completedSteps: steps };
+            if (!confirm.ok) {return { ok: false, error: confirm.error || 'CONFIRMATION_FAILED', completedSteps: steps };}
             steps.push({ step: 'CONFIRM', ok: true });
 
             // Step 5: Process
@@ -450,7 +393,7 @@ export class LipaNambaJourney extends EventEmitter {
                 init.paymentRequestId,
                 identify.customerId
             );
-            if (!process.ok) return { ok: false, error: process.error || 'PROCESSING_FAILED', completedSteps: steps };
+            if (!process.ok) {return { ok: false, error: process.error || 'PROCESSING_FAILED', completedSteps: steps };}
             steps.push({ step: 'PROCESS', ok: true });
 
             return {
@@ -539,7 +482,7 @@ export class LipaNambaJourney extends EventEmitter {
         return data;
     }
 
-    async _verifyNIDA(nin, pin) {
+    async _verifyNIDA(nin, _pin) {
         // Implementation calls NIDA CIG
         // For now, provide a deterministic mock: valid NIN is 20 digits
         const ninPattern = /^[0-9]{20}$/;
@@ -551,7 +494,7 @@ export class LipaNambaJourney extends EventEmitter {
         return { verified: true, nin, firstName: 'John', lastName: 'Doe' };
     }
 
-    async _checkFIUList(customerId) {
+    async _checkFIUList(_customerId) {
         // Query FIU database
         // For now, return false (not flagged)
         return false;
@@ -576,28 +519,28 @@ export class LipaNambaJourney extends EventEmitter {
         }
     }
 
-    async _getMerchantDailyTotal(merchantId) {
+    async _getMerchantDailyTotal(_merchantId) {
         return 0;
     }
 
-    async _getCustomerDailyTotal(customerId) {
+    async _getCustomerDailyTotal(_customerId) {
         return 0;
     }
 
-    async _queueForMonitoring(paymentRequestId, customerId) {
+    async _queueForMonitoring(_paymentRequestId, _customerId) {
         // Queue for AML transaction monitoring
     }
 
-    async _submitToTIPS(txData) {
+    async _submitToTIPS(_txData) {
         // Submit to TIPS
         return { ok: true, transactionId: 'TIPS_' + Date.now() };
     }
 
-    async _logAMLTransaction(paymentRequestId, transactionId) {
+    async _logAMLTransaction(_paymentRequestId, _transactionId) {
         // Log for FIU reporting
     }
 
-    async _notifyMerchant(callbackUrl, data) {
+    async _notifyMerchant(_callbackUrl, _data) {
         // POST callback to merchant
     }
 }

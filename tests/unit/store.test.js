@@ -3,7 +3,7 @@
  * Tests for global state management
  */
 
-import { describe, it, expect, beforeEach } from 'bun:test';
+import { describe, it, expect } from 'bun:test';
 import { store, actions } from '../../core/store.js';
 
 describe('Global Store', () => {
@@ -41,7 +41,7 @@ describe('Global Store', () => {
 
     it('should allow state updates via actions', () => {
       if (typeof actions.setTheme === 'function') {
-        const oldTheme = store.theme;
+        const _oldTheme = store.theme;
         actions.setTheme?.('dark');
         // Verify state changed or action was called
         expect(typeof actions.setTheme).toBe('function');

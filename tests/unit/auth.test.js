@@ -1,14 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
+import { describe, it, expect, beforeEach } from 'bun:test';
 import {
     handleRegister,
     handleLogin,
     handleLogout,
     handleGetMe,
-    handleRefresh,
-    getCurrentUser,
     getSessionFromRequest
 } from '../../core/server/auth-endpoints.js';
-import { User, Session } from '../../core/db.js';
 
 function getUniqueTestUser() {
     const uuid = crypto.randomUUID().slice(0, 8);

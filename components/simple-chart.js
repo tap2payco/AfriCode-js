@@ -10,7 +10,7 @@ export class AfriSimpleChart extends AfriCodeComponent {
   static get observedAttributes(){return ['type','data']}
   constructor(){ super(); this.render(); }
   attributeChangedCallback(){ this.render(); }
-  render(){ const type=this.getAttribute('type')||'bar'; const dataAttr=this.getAttribute('data')||'[]'; let data=[]; try{data=JSON.parse(dataAttr)}catch(e){}
+  render(){ const type=this.getAttribute('type')||'bar'; const dataAttr=this.getAttribute('data')||'[]'; let data=[]; try{data=JSON.parse(dataAttr)}catch{/* malformed data attribute - render empty chart */}
     this.shadowRoot.innerHTML = html`
       <style>canvas{width:100%;height:200px}</style>
       <canvas></canvas>

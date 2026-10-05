@@ -8,8 +8,6 @@
  */
 
 import { AfriCodeComponent, registerComponent } from './base.js';
-import { store } from '../core/store.js';
-import { subscribe } from '../core/state.js';
 
 export class AfriNavbar extends AfriCodeComponent {
   static get observedAttributes() {
@@ -50,7 +48,16 @@ export class AfriNavbar extends AfriCodeComponent {
   render() {
     const theme = this.getAttribute('theme') || 'dark';
     const logo = this.getAttribute('logo') || 'AfriCode';
-    const sticky = this.hasAttribute('sticky');
+    // Fixed by default (historic behaviour); opt out with sticky="false"
+    const sticky = this.getAttribute('sticky') !== 'false';
+
+    const themes = {
+      dark: { start: 'var(--afri-green, #1eb53a)', end: 'var(--afri-gold, #fcd116)', accent: 'var(--afri-gold, #fcd116)' },
+      tanzania: { start: '#1EB53A', end: '#FCD116', accent: '#FCD116' },
+      maasai: { start: '#FF0000', end: '#8B0000', accent: '#FF0000' },
+      ndebele: { start: '#4169E1', end: '#FFFFFF', accent: '#4169E1' },
+    };
+    const t = themes[theme] || themes.dark;
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -69,7 +76,7 @@ export class AfriNavbar extends AfriCodeComponent {
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
           border-bottom: 1px solid var(--glass-border);
-          position: fixed;
+          position: ${sticky ? 'fixed' : 'static'};
           top: 0;
           inset-inline: 0;
           z-index: 1000;
@@ -87,7 +94,7 @@ export class AfriNavbar extends AfriCodeComponent {
         .logo-mark {
           width: 32px;
           height: 32px;
-          background: linear-gradient(135deg, var(--afri-green, #1eb53a), var(--afri-gold, #fcd116));
+          background: linear-gradient(135deg, ${t.start}, ${t.end});
           border-radius: 8px;
           display: flex;
           align-items: center;
@@ -136,7 +143,7 @@ export class AfriNavbar extends AfriCodeComponent {
           left: 50%;
           width: 0;
           height: 2px;
-          background: var(--afri-gold, #fcd116);
+          background: ${t.accent};
           transition: all 0.3s ease;
           transform: translateX(-50%);
         }

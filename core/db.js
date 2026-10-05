@@ -8,9 +8,7 @@
  * - "" (empty string) → rejected with error
  */
 import { Database } from "bun:sqlite";
-import { Validation, schemas } from './validation.js';
 import { InvalidUrlError } from './errors.js';
-import { emitDatabaseError } from './config.js';
 
 // Automatically creates/opens 'afriCode.db' in the project root
 const dbUrl = new URL('../afriCode.db', import.meta.url);

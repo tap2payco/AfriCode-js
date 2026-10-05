@@ -577,60 +577,6 @@ export function generateZulu({
 
 /**
  * Generate Swazi/Eswatini pattern
- */
-export function generateSwazi({
-  primaryColor = '#003082', // Blue
-  secondaryColor = '#FCD116', // Yellow
-  accentColor = '#C8102E',   // Red
-  backgroundColor = '#FFFFFF',
-  size = 50
-} = {}) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-      <rect width="${size}" height="${size}" fill="${backgroundColor}"/>
-      <!-- Swazi shield-like pattern -->
-      <path d="M${size * 0.5},0 C${size * 0.8},${size * 0.1} ${size},${size * 0.3} ${size},${size * 0.5} C${size},${size * 0.7} ${size * 0.8},${size * 0.9} ${size * 0.5},${size} C${size * 0.2},${size * 0.9} 0,${size * 0.7} 0,${size * 0.5} C0,${size * 0.3} ${size * 0.2},${size * 0.1} ${size * 0.5},0 Z" fill="${primaryColor}" opacity="0.8"/>
-      <!-- Diagonal stripes -->
-      <line x1="0" y1="${size * 0.2}" x2="${size * 0.2}" y2="0" stroke="${secondaryColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="0" y1="${size * 0.4}" x2="${size * 0.4}" y2="0" stroke="${accentColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="0" y1="${size * 0.6}" x2="${size * 0.6}" y2="0" stroke="${secondaryColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="0" y1="${size * 0.8}" x2="${size * 0.8}" y2="0" stroke="${accentColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="${size * 0.2}" y1="${size}" x2="${size}" y2="${size * 0.2}" stroke="${secondaryColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="${size * 0.4}" y1="${size}" x2="${size}" y2="${size * 0.4}" stroke="${accentColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="${size * 0.6}" y1="${size}" x2="${size}" y2="${size * 0.6}" stroke="${secondaryColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-      <line x1="${size * 0.8}" y1="${size}" x2="${size}" y2="${size * 0.8}" stroke="${accentColor}" stroke-width="${size * 0.1}" stroke-opacity="0.7"/>
-    </svg>
-  `;
-  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
-}
-
-/**
- * Generate Xhosa pattern
- */
-export function generateXhosa({
-  primaryColor = '#000000', // Black
-  secondaryColor = '#FFFFFF', // White
-  accentColor = '#FF0000',   // Red
-  size = 50
-} = {}) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-      <rect width="${size}" height="${size}" fill="${secondaryColor}"/>
-      <!-- Xhosa geometric triangles -->
-      <polygon points="0,0 ${size * 0.5},${size * 0.5} 0,${size}" fill="${primaryColor}"/>
-      <polygon points="${size},0 ${size * 0.5},${size * 0.5} ${size},${size}" fill="${primaryColor}"/>
-      <!-- Center diamond -->
-      <polygon points="${size * 0.4},${size * 0.3} ${size * 0.5},${size * 0.2} ${size * 0.6},${size * 0.3} ${size * 0.5},${size * 0.4}" fill="${accentColor}"/>
-      <polygon points="${size * 0.4},${size * 0.7} ${size * 0.5},${size * 0.8} ${size * 0.6},${size * 0.7} ${size * 0.5},${size * 0.6}" fill="${accentColor}"/>
-      <!-- Horizontal band -->
-      <rect x="0" y="${size * 0.45}" width="${size}" height="${size * 0.1}" fill="${primaryColor}"/>
-    </svg>
-  `;
-  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
-}
-
-/**
- * Generate Swazi/Eswatini pattern
  * Inspired by Ligwalagwala (purple-crested turaco) and royal patterns
  * Traditional shields and ceremonial designs
  */

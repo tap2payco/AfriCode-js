@@ -7,7 +7,7 @@
  * @module components/nav-drawer
  */
 
-import { AfriCodeComponent, html } from './base.js';
+import { AfriCodeComponent } from './base.js';
 
 export class AfriNavDrawer extends AfriCodeComponent {
     constructor() {
@@ -75,7 +75,7 @@ export class AfriNavDrawer extends AfriCodeComponent {
     }
 
     render() {
-        if (!this.shadowRoot) return;
+        if (!this.shadowRoot) {return;}
 
         // Apply styles first
         this.shadowRoot.innerHTML = `

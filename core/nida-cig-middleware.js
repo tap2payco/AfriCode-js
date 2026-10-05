@@ -63,7 +63,7 @@ export class NIDACIGMiddleware {
             frameworkLog('log', '[NIDA CIG] VPN tunnel established successfully');
         } catch (error) {
             frameworkLog('error', '[NIDA CIG] Failed to establish VPN tunnel:', error.message);
-            throw new Error('NIDA VPN tunnel initialization failed');
+            throw new Error('NIDA VPN tunnel initialization failed', { cause: error });
         }
     }
 
@@ -114,7 +114,7 @@ export class NIDACIGMiddleware {
             };
 
         } catch (error) {
-            throw new Error(`Failed to create signed request: ${error.message}`);
+            throw new Error(`Failed to create signed request: ${error.message}`, { cause: error });
         }
     }
 
@@ -127,49 +127,6 @@ export class NIDACIGMiddleware {
             if (!this.config[key]) {
                 throw new Error(`NIDA CIG middleware missing configuration: ${key}`);
             }
-        }
-    }
-
-    /**
-     * Create signed request for NIDA verification
-     * Implements Ed25519 signing + timestamp validation
-     */
-    async createSignedRequest(payload) {
-        try {
-            // Step 1: Prepare payload with anti-replay protection
-            const timestamp = new Date().toISOString();
-            const nonce = randomBytes(16).toString('hex');
-            
-            const requestBody = {
-                ...payload,
-                clientId: this.config.clientId,
-                timestamp,
-                nonce,
-                version: '2.1' // CIG version
-            };
-
-            // Step 2: Create canonical request string
-            const canonical = this._createCanonicalRequest(requestBody);
-
-            // Step 3: Sign with Ed25519 private key
-            const signature = await this._sign(canonical);
-
-            // Step 4: Add signature to request
-            return {
-                payload: requestBody,
-                signature,
-                headers: {
-                    'X-Signature': signature,
-                    'X-Timestamp': timestamp,
-                    'X-Nonce': nonce,
-                    'X-Client-Id': this.config.clientId,
-                    'Content-Type': 'application/json',
-                    'X-TLS-Version': 'TLS1.3'
-                }
-            };
-
-        } catch (error) {
-            throw new Error(`Failed to create signed request: ${error.message}`);
         }
     }
 
@@ -359,7 +316,7 @@ export class NIDACIGMiddleware {
             // This is a placeholder for the actual signing implementation
             return Buffer.from(hash).toString('hex');
         } catch (error) {
-            throw new Error(`Signing failed: ${error.message}`);
+            throw new Error(`Signing failed: ${error.message}`, { cause: error });
         }
     }
 
@@ -404,7 +361,7 @@ export class NIDACIGMiddleware {
             return response.json();
 
         } catch (error) {
-            throw new Error(`Secure request failed: ${error.message}`);
+            throw new Error(`Secure request failed: ${error.message}`, { cause: error });
         }
     }
 
@@ -450,9 +407,9 @@ export class NIDACIGMiddleware {
      * Convert image buffer to base64
      */
     _imageToBase64(image) {
-        if (typeof image === 'string') return image;
-        if (Buffer.isBuffer(image)) return image.toString('base64');
-        if (image instanceof Uint8Array) return Buffer.from(image).toString('base64');
+        if (typeof image === 'string') {return image;}
+        if (Buffer.isBuffer(image)) {return image.toString('base64');}
+        if (image instanceof Uint8Array) {return Buffer.from(image).toString('base64');}
         throw new Error('Invalid image format');
     }
 }

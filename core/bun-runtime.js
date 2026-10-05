@@ -258,7 +258,7 @@ export class BunHTTPServer {
 
   normalizeResponse(result) {
     // ✅ Already a Response
-    if (result instanceof Response) return result;
+    if (result instanceof Response) {return result;}
 
     // ✅ RawHtml (PRIMARY)
     if (result instanceof RawHtml) {

@@ -14,7 +14,7 @@ export class FileBasedRouter {
 
   matchRoute(pathname) {
     const resolved = this.router.resolve(pathname);
-    if (!resolved) return null;
+    if (!resolved) {return null;}
 
     return {
       type: resolved.isApi ? "api" : "page",

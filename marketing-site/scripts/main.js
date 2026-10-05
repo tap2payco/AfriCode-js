@@ -1,6 +1,6 @@
 // ===== PROCEDURAL PATTERN GENERATOR =====
 class PatternRenderer {
-  // Kente Cloth — authentic strip-woven tile with geometric blocks and warp/weft crossings
+  // Kente Cloth ï¿½ authentic strip-woven tile with geometric blocks and warp/weft crossings
   static generateKente(w = 240, h = 240) {
     const S = 24; // strip width
     const gold='#FFD700', green='#1A6B2A', red='#CC1A1A', black='#111111', blue='#003D82';
@@ -11,7 +11,7 @@ class PatternRenderer {
       const c=cols[i%cols.length];
       rects+=`<rect x="${i*S}" y="0" width="${S}" height="${h}" fill="${c}"/>`;
     }
-    // Horizontal weft bands overlay — creates the woven look
+    // Horizontal weft bands overlay ï¿½ creates the woven look
     const weftColors=[black,gold,black,red,black,green,black,gold,black,red,black];
     const bandH=h/10;
     for(let r=0;r<10;r++){
@@ -42,7 +42,7 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Ndebele — bold nested rectangles with jagged exterior extensions, black outlines
+  // Ndebele ï¿½ bold nested rectangles with jagged exterior extensions, black outlines
   static generateNdebele(w = 240, h = 240) {
     const pal=['#E8001C','#009A44','#FFD700','#0032A0','#FFFFFF','#FF6B00','#8B008B'];
     let out='';
@@ -82,7 +82,7 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Kuba Cloth — dense interlocking maze geometry (DRC Kingdom textile)
+  // Kuba Cloth ï¿½ dense interlocking maze geometry (DRC Kingdom textile)
   static generateKuba(w = 240, h = 240) {
     const bg='#C8A46E', dark='#3E2000', mid='#8B5E2A', light='#F0D090';
     const cell=20;
@@ -128,10 +128,10 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Masai Beadwork — dense bead grid with diamond chevron bands
+  // Masai Beadwork ï¿½ dense bead grid with diamond chevron bands
   static generateMasai(w = 240, h = 240) {
     const pal=['#CC0000','#FFFFFF','#1A1A1A','#007A3D','#FFD700','#003DA6','#FF6600'];
-    // Chevron band pattern — each row is a band of colors in chevron arrangement
+    // Chevron band pattern ï¿½ each row is a band of colors in chevron arrangement
     const bead=8, rows=Math.ceil(h/bead), cols=Math.ceil(w/bead);
     // Define band palette sequence (authentic Masai color order)
     const bandSeq=[0,2,1,3,2,4,2,1,5,2,1,6,2,0,2,1,3,2,4,2,1,0,2,5,2,4,2,3];
@@ -150,12 +150,12 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Zulu Beadwork — isivivane triangle panels with symbolic bead rows
+  // Zulu Beadwork ï¿½ isivivane triangle panels with symbolic bead rows
   static generateZulu(w = 240, h = 240) {
     const pal=['#FFFFFF','#000000','#CC0000','#007A3D','#FFD700','#003DA6','#FF8C00'];
     const bead=6;
     const rows=Math.ceil(h/bead), cols=Math.ceil(w/bead);
-    // Triangle-based color assignment — Zulu love letter geometry
+    // Triangle-based color assignment ï¿½ Zulu love letter geometry
     let beads='';
     for(let r=0;r<rows;r++){
       for(let c=0;c<cols;c++){
@@ -172,7 +172,7 @@ class PatternRenderer {
     </svg>`;
   }
 
-  // Hadzabe — cave rock art with constellations, animals, hunters on textured earth
+  // Hadzabe ï¿½ cave rock art with constellations, animals, hunters on textured earth
   static generateHadzabe(w = 240, h = 240) {
     const earth='#5C3317', ochre='#C87941', cream='#E8C88A', smoke='#2A1A0A';
     // Rock texture via irregular polygons
@@ -181,7 +181,7 @@ class PatternRenderer {
     rock+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${smoke}" opacity="0.4"/>`;
     // Constellation lines
     const stars=[[w*.1,h*.08],[w*.22,h*.05],[w*.38,h*.12],[w*.55,h*.06],[w*.7,h*.09],[w*.85,h*.04],[w*.9,h*.15],[w*.75,h*.18],[w*.6,h*.22]];
-    for(let i=0;i<stars.length-1;i++) rock+=`<line x1="${stars[i][0]}" y1="${stars[i][1]}" x2="${stars[i+1][0]}" y2="${stars[i+1][1]}" stroke="${cream}" stroke-width="0.8" opacity="0.7"/>`;
+    for(let i=0;i<stars.length-1;i++) {rock+=`<line x1="${stars[i][0]}" y1="${stars[i][1]}" x2="${stars[i+1][0]}" y2="${stars[i+1][1]}" stroke="${cream}" stroke-width="0.8" opacity="0.7"/>`;}
     stars.forEach(s=>{ rock+=`<circle cx="${s[0]}" cy="${s[1]}" r="2.5" fill="${cream}"/>`; });
     // Hunters (3 stick figures)
     [[w*.18,h*.55],[w*.5,h*.48],[w*.78,h*.6]].forEach(([hx,hy],i)=>{
@@ -216,9 +216,9 @@ class PatternRenderer {
 
   static renderToElement(elementId, patternType, width = 240, height = 240) {
     const element = document.getElementById(elementId);
-    if (!element) return false;
+    if (!element) {return false;}
     const patternSvg = this[`generate${patternType}`]?.(width, height);
-    if (!patternSvg) return false;
+    if (!patternSvg) {return false;}
     element.innerHTML = patternSvg;
     return true;
   }
@@ -287,12 +287,9 @@ function copyCode(button) {
     }
 }
 
-function scrollTo(selector) {
-    const element = document.querySelector(selector);
-    if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-    }
-}
+// Invoked from inline onclick= handlers in index.html / docs.html
+window.copyCommand = copyCommand;
+window.copyCode = copyCode;
 
 document.addEventListener('DOMContentLoaded', () => {
     initializeLanguageSelects();

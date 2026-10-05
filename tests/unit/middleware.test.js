@@ -19,7 +19,7 @@ describe('Middleware System', () => {
     });
 
     it('should add middleware with use()', () => {
-      const middleware = async (ctx) => ({});
+      const middleware = async (_ctx) => ({});
       manager.use(middleware);
       
       expect(manager.count()).toBe(1);
@@ -59,7 +59,7 @@ describe('Middleware System', () => {
       const context = { pathname: '/', req: { method: 'GET' } };
       const response = new Response('OK', { status: 200 });
       
-      const middleware = async (ctx) => response;
+      const middleware = async (_ctx) => response;
       
       manager.use(middleware);
       
@@ -72,7 +72,7 @@ describe('Middleware System', () => {
       const context = { pathname: '/', req: { method: 'GET' } };
       const response = new Response('Unauthorized', { status: 401 });
       
-      const middleware = async (ctx) => ({
+      const middleware = async (_ctx) => ({
         response
       });
       
@@ -101,7 +101,7 @@ describe('Middleware System', () => {
     it('should prevent concurrent execution', async () => {
       const context = { pathname: '/', req: { method: 'GET' } };
       
-      const slowMiddleware = async (ctx) => {
+      const slowMiddleware = async (_ctx) => {
         // Simulate slow middleware
         await new Promise(resolve => setTimeout(resolve, 10));
         return {};
@@ -120,7 +120,7 @@ describe('Middleware System', () => {
     });
 
     it('should clear middlewares', () => {
-      manager.use(async (ctx) => {});
+      manager.use(async (_ctx) => {});
       expect(manager.count()).toBe(1);
       
       manager.clear();

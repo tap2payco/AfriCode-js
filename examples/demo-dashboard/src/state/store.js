@@ -44,7 +44,7 @@ const state = new Proxy({
 export function subscribe(arg1, arg2) {
     let fn;
     if (typeof arg1 === 'string' && typeof arg2 === 'function') {
-        fn = (prop, val) => { if (prop === arg1) arg2(val); };
+        fn = (prop, val) => { if (prop === arg1) {arg2(val);} };
     } else if (typeof arg1 === 'function') {
         fn = arg1;
     } else {

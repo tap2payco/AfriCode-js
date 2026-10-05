@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { QueryBuilder, Model, Transaction, MigrationRunner, defineRelationships } from '../../core/db-advanced.js';
+import { QueryBuilder, Model, Transaction, MigrationRunner } from '../../core/db-advanced.js';
 import { run as dbRun, query as dbQuery, get as dbGet } from '../../core/db.js';
 
 describe('Advanced ORM', () => {
@@ -299,7 +299,7 @@ describe('Advanced ORM', () => {
 
     describe('MigrationRunner', () => {
         it('should initialize migrations table', () => {
-            const runner = new MigrationRunner(null);
+            new MigrationRunner(null);
             const tables = dbQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='migrations'");
             expect(tables.length).toBeGreaterThan(0);
         });
@@ -328,7 +328,7 @@ describe('Advanced ORM', () => {
                 // Clean up
                 try {
                     dbRun('DROP TABLE test_migration_table');
-                } catch (e) {
+                } catch {
                     // Table might not exist
                 }
                 dbRun('DELETE FROM migrations WHERE name = ?', ['test_migration_001']);
@@ -357,7 +357,7 @@ describe('Advanced ORM', () => {
                 // Clean up
                 try {
                     dbRun('DROP TABLE test_rollback_table');
-                } catch (e) {
+                } catch {
                     // Table might not exist
                 }
             } catch (error) {
@@ -397,7 +397,7 @@ describe('Advanced ORM', () => {
                 static tableName = 'test_authors';
             }
 
-            class Article extends Model {
+            class _Article extends Model {
                 static tableName = 'test_articles';
                 static relationships = {
                     author: { type: 'belongsTo', model: Author, foreignKey: 'author_id', parentKey: 'id' }
@@ -456,7 +456,7 @@ describe('Advanced ORM', () => {
         it('should perform CRUD operations efficiently', () => {
             // Create
             dbRun('INSERT INTO integration_users (name, email) VALUES (?, ?)', ['Create User', 'create@example.com']);
-            let users = dbQuery('SELECT * FROM integration_users WHERE name = ?', ['Create User']);
+            const users = dbQuery('SELECT * FROM integration_users WHERE name = ?', ['Create User']);
             expect(users.length).toBe(1);
             
             // Read

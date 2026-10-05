@@ -10,8 +10,8 @@
  * - /api/[...slug] → pages/api/[...slug].js (catch-all routes)
  */
 
-import { readdirSync, statSync } from 'fs';
-import { join, relative, extname } from 'path';
+import { readdirSync } from 'fs';
+import { join, relative } from 'path';
 
 export class FileSystemRouter {
     constructor(pagesDir = './pages') {
@@ -90,7 +90,7 @@ export class FileSystemRouter {
      * Add a route from a file
      * @private
      */
-    _addRoute(routePath, filePath, filename) {
+    _addRoute(routePath, filePath, _filename) {
         // Remove file extension and trailing index
         let pattern = routePath.replace(/\.(js|jsx|ts|tsx|html)$/, '');
         
@@ -254,9 +254,9 @@ export class FileSystemRouter {
         }
 
         // Return best match: exact > dynamic > catch-all
-        if (exactMatches.length > 0) return exactMatches[0];
-        if (dynamicMatches.length > 0) return dynamicMatches[0];
-        if (catchAllMatches.length > 0) return catchAllMatches[0];
+        if (exactMatches.length > 0) {return exactMatches[0];}
+        if (dynamicMatches.length > 0) {return dynamicMatches[0];}
+        if (catchAllMatches.length > 0) {return catchAllMatches[0];}
         return null;
     }
 
@@ -284,9 +284,9 @@ export class FileSystemRouter {
         }
 
         // Return best match: exact > dynamic > catch-all
-        if (exactMatches.length > 0) return exactMatches[0];
-        if (dynamicMatches.length > 0) return dynamicMatches[0];
-        if (catchAllMatches.length > 0) return catchAllMatches[0];
+        if (exactMatches.length > 0) {return exactMatches[0];}
+        if (dynamicMatches.length > 0) {return dynamicMatches[0];}
+        if (catchAllMatches.length > 0) {return catchAllMatches[0];}
         return null;
     }
 

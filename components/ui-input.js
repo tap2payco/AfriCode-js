@@ -30,7 +30,7 @@ export class AfriUIInput extends AfriCodeComponent {
 
   _attachListeners() {
     const input = this.shadowRoot.querySelector('input');
-    if (!input) return;
+    if (!input) {return;}
     input.addEventListener('input', () => {
       this.emit('af-ui-input', { value: input.value });
     });

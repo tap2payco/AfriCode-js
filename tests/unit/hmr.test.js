@@ -37,7 +37,7 @@ describe('HMR Server', () => {
     });
 
     it('should broadcast messages to connected clients', () => {
-        let receivedMessages = [];
+        const receivedMessages = [];
         
         // Create mock clients
         const client1 = {

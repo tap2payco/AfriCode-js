@@ -63,7 +63,7 @@ const server = Bun.serve({
 
         // --- Rate Limiter ---
         const rateResult = rateLimiter(req);
-        if (rateResult.response) return rateResult.response;
+        if (rateResult.response) {return rateResult.response;}
 
         // --- Plugin onRequest ---
         const requestMeta = {};

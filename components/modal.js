@@ -121,7 +121,7 @@ export class AfriModal extends AfriCodeComponent {
         this.emit('af-close');
     }
 
-    attributeChangedCallback(name, oldVal, newVal) {
+    attributeChangedCallback(name, _oldVal, _newVal) {
         this.render();
         if (name === 'open') {
             this._setupListeners();

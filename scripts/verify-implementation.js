@@ -27,7 +27,7 @@ try {
             console.log('   └─ All tests passing! ✨\n');
         }
     }
-} catch (err) {
+} catch {
     console.log('⚠️  Could not get test status\n');
 }
 

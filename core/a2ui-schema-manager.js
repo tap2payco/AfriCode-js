@@ -147,7 +147,7 @@ export class A2UISchemaManager {
     extractComponentMetadata(filename, content) {
         // Extract tagName
         const tagMatch = content.match(/(?:customElements\.define|registerComponent)\(['"]([a-z0-9-]+)['"]/);
-        if (!tagMatch) return null;
+        if (!tagMatch) {return null;}
 
         const tagName = tagMatch[1];
 

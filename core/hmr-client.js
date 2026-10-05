@@ -86,7 +86,7 @@
             return;
         }
 
-        const { moduleType, modulePath, filename, timestamp } = message;
+        const { moduleType, modulePath, filename } = message;
 
         console.log(`%c[HMR] Update received: ${filename}`, 'color: #4CAF50; font-weight: bold;');
 
@@ -152,7 +152,6 @@
         console.log(`%c[HMR] Reloading component: ${componentPath}`, 'color: #FF9800;');
 
         // Find all instances of the component in the DOM
-        const componentName = componentPath.split('-')[0];
         const componentElements = document.querySelectorAll(`[data-hmr-component="${componentPath}"]`);
 
         if (componentElements.length === 0) {

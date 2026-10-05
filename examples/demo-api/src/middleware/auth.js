@@ -12,10 +12,10 @@ export function getClientIP(req) {
 
 export async function requireAuth(req) {
     const cookieHeader = req.headers.get('Cookie');
-    if (!cookieHeader) return null;
+    if (!cookieHeader) {return null;}
 
     const match = cookieHeader.match(/session_id=([^;]+)/);
-    if (!match) return null;
+    if (!match) {return null;}
 
     return findSessionUser(match[1]);
 }

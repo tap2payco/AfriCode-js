@@ -89,8 +89,8 @@ ${colors.gold}╔═════════════════════
     const args = process.argv.slice(2);
     const templateName = await resolveTemplateName(args);
 
-    // Validate template
-    const validTemplates = ['starter', 'starter-3d', 'starter-tailwind', 'starter-react', 'starter-fintech', 'starter-website', 'starter-dashboard', '3d', 'tailwind', 'react', 'fintech', 'website', 'dashboard'];
+    // Template validity is enforced by the existsSync(templateDir) check below,
+    // which cannot drift out of sync with the templates/ directory.
     // Map short aliases to full template directory names
     const aliasMap = {
       '3d': 'starter-3d',

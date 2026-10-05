@@ -5,8 +5,6 @@
  * "The primary requirement... is the optimization of the rendering pipeline." - Blueprint
  */
 
-import { file } from "bun";
-
 // Registry of component definitions for SSR
 // In a real framework, this would parse the component class
 // For v1, we map tags to their Shadow DOM HTML
@@ -24,7 +22,7 @@ const componentRegistry = {
             </nav>
         </template>
     `,
-    'af-card': (attrs) => `
+    'af-card': (_attrs) => `
         <template shadowrootmode="open">
             <style>
             :host { display: block; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; color: white; }

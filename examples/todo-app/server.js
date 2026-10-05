@@ -62,7 +62,7 @@ const server = Bun.serve({
                 return new Response(JSON.stringify({ error: 'Invalid id' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
             }
             const body = await req.json();
-            const updated = db.query('UPDATE todos SET completed = ? WHERE id = ?', [body.completed ? 1 : 0, id]);
+            db.query('UPDATE todos SET completed = ? WHERE id = ?', [body.completed ? 1 : 0, id]);
             return new Response(JSON.stringify({ id, completed: Boolean(body.completed) }), {
                 headers: { 'Content-Type': 'application/json' }
             });

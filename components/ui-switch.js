@@ -19,7 +19,7 @@ export class AfriUISwitch extends AfriCodeComponent {
 
   connectedCallback() {
     this.shadowRoot.querySelector('button')?.addEventListener('click', (event) => {
-      if (this.hasAttribute('disabled')) return;
+      if (this.hasAttribute('disabled')) {return;}
       const next = !this.hasAttribute('checked');
       if (next) {
         this.setAttribute('checked', '');

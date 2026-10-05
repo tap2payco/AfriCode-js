@@ -3,7 +3,7 @@
  */
 import { Layout } from '../core/html.js';
 
-export default function NavDrawerDemo({ title = 'Navigation Drawer Demo', request }) {
+export default function NavDrawerDemo({ title = 'Navigation Drawer Demo', request: _request }) {
   return Layout({
     title: title,
     children: `

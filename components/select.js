@@ -38,7 +38,6 @@ export class AfriSelect extends AfriCodeComponent {
 
     _setupListeners() {
         const trigger = this.shadowRoot.querySelector('.select-trigger');
-        const dropdown = this.shadowRoot.querySelector('.select-dropdown');
 
         trigger?.addEventListener('click', () => {
             this._toggleDropdown();

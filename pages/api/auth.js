@@ -10,7 +10,7 @@ function buildCookie(request, sessionId) {
 async function parseJsonBody(request) {
     try {
         return await request.json();
-    } catch (error) {
+    } catch {
         return null;
     }
 }

@@ -23,7 +23,7 @@ function scanDirectory(dir, issues = []) {
                 }
             }
         }
-    } catch(e) {
+    } catch {
         // Ignore if dir doesn't exist
     }
     return issues;

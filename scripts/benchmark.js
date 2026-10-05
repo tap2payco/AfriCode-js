@@ -19,7 +19,7 @@ async function runBenchmark() {
     try {
         const stats = statSync(sdkPath);
         rawSize = stats.size;
-    } catch(e) {
+    } catch {
         console.error('❌ Failed to find dist/africode.js. Did the build fail?');
         process.exit(1);
     }

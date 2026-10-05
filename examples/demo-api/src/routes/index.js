@@ -82,7 +82,7 @@ export function resolveRoute(method, pathname) {
 
     // 3. Dynamic parameter match
     for (const route of dynamicRoutes) {
-        if (route.method !== method) continue;
+        if (route.method !== method) {continue;}
         const match = pathname.match(route.regex);
         if (match) {
             const params = {};

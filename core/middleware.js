@@ -60,7 +60,7 @@ export class MiddlewareManager {
    */
   async run(context) {
     if (this.isRunning) {
-      throw new MiddlewareError('Middleware pipeline is already running');
+      throw new AfriCodeError('Middleware pipeline is already running', 'MIDDLEWARE_ALREADY_RUNNING', {}, 500);
     }
     
     this.isRunning = true;

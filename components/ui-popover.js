@@ -30,11 +30,11 @@ export class AfriUIPopover extends AfriCodeComponent {
 
   _attachListeners() {
     const trigger = this.shadowRoot.querySelector('.trigger');
-    if (!trigger) return;
+    if (!trigger) {return;}
     trigger.addEventListener('click', () => {
       this._open = !this._open;
-      if (this._open) this.setAttribute('open', '');
-      else this.removeAttribute('open');
+      if (this._open) {this.setAttribute('open', '');}
+      else {this.removeAttribute('open');}
       this.render();
       this._attachListeners();
     });

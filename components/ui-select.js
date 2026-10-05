@@ -29,7 +29,7 @@ export class AfriUISelect extends AfriCodeComponent {
 
   _attachListeners() {
     const select = this.shadowRoot.querySelector('select');
-    if (!select) return;
+    if (!select) {return;}
     select.addEventListener('change', () => {
       this.emit('af-ui-select', { value: select.value });
     });

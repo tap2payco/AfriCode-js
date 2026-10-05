@@ -15,12 +15,12 @@ export class AppTopbar extends HTMLElement {
     }
 
     disconnectedCallback() {
-        if (this.unsubscribe) this.unsubscribe();
+        if (this.unsubscribe) {this.unsubscribe();}
     }
 
     // Capitalize first letter
     getTitle() {
-        if (state.currentPage === 'dashboard') return 'Overview';
+        if (state.currentPage === 'dashboard') {return 'Overview';}
         return state.currentPage.charAt(0).toUpperCase() + state.currentPage.slice(1);
     }
 

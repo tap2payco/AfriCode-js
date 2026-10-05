@@ -15,7 +15,7 @@ export const MetricsHooks = {
         meta.requestUrl = req?.url || 'UNKNOWN';
     },
 
-    onResponse: async ({ req, meta }) => {
+    onResponse: async ({ _req, meta }) => {
         const latency = (performance.now() - (meta.requestStart || 0)).toFixed(2);
         console.log(`[Metrics] ${meta.requestMethod} ${meta.requestUrl} → ${latency}ms`);
     },

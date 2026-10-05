@@ -126,10 +126,6 @@ export class AfriInput extends AfriCodeComponent {
         return ruleMap[ruleName] || null;
     }
 
-    attributeChangedCallback() {
-        this.render();
-    }
-
     render() {
         const type = this.getAttribute('type') || 'text';
         const name = this.getAttribute('name') || '';

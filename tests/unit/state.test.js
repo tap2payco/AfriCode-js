@@ -3,7 +3,7 @@
  * Tests for reactive state, signals, and effects
  */
 
-import { describe, it, expect, beforeEach } from 'bun:test';
+import { describe, it, expect } from 'bun:test';
 import { 
   createReactiveState, 
   subscribe, 
@@ -146,7 +146,7 @@ describe('Reactive State Management', () => {
 
     it('should track dependencies for effects', () => {
       const [count, setCount] = createSignal(0);
-      const effectRuns = 0;
+      const _effectRuns = 0;
 
       // Effects should run when signal changes
       setCount(1);
@@ -178,11 +178,11 @@ describe('Reactive State Management', () => {
     });
 
     it('should return cleanup function', () => {
-      let cleanedUp = false;
+      let _cleanedUp = false;
 
       const effect = createEffect(() => {
         return () => {
-          cleanedUp = true;
+          _cleanedUp = true;
         };
       });
 

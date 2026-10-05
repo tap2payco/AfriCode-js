@@ -1,5 +1,4 @@
 import { spawnSync } from 'child_process';
-import { resolve } from 'path';
 
 export async function test() {
     console.log('\n🌍 AfriCode Testing Suite');
