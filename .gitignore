@@ -49,3 +49,6 @@ brain/
 
 # Quarantine / audit artifacts
 .quarantine/
+
+# timestamped CLI backups (never ship these)
+bin/*.js.[0-9]*
