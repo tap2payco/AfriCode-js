@@ -2,9 +2,9 @@ name: AfriCode CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "public", "develop" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "public", "develop" ]
 
 jobs:
   build-and-test:
