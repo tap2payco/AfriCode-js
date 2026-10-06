@@ -2,8 +2,8 @@
 
 **Purpose**: This document defines the canonical technology stack, coding conventions, and framework grammar for all AI agents building on AfriCode. It ensures generated code is "native" and secure.
 
-**Last Updated**: May 2, 2026  
-**Framework Version**: 5.0.0  
+**Last Updated**: October 6, 2026  
+**Framework Version**: 5.0.13  
 **Target Deployment**: Bun Runtime (v1.3.12+) on AMD AI Cloud & Alibaba Cloud Assets
 
 ---
@@ -11,6 +11,7 @@
 ## 🏗️ Canonical Technology Stack
 
 ### Runtime & Build
+
 - **Runtime**: Bun v1.3.12+ (native, all-in-one: runtime + bundler + test runner)
 - **Language**: ES2024 JavaScript (native, no transpilation needed for modern syntax)
 - **Module Format**: ESM (native Bun import/export)
@@ -18,6 +19,7 @@
 - **Development Server**: Bun.serve() with FileSystemRouter for automatic routing
 
 ### UI & Components
+
 - **Component Model**: Web Components (Custom Elements + Shadow DOM + Slots)
 - **State Management**: Proxy-based reactivity (core/state.js) — zero virtual DOM
 - **Styling**: CSS Variables + Logical Properties (CSS Containment Level 3)
@@ -25,12 +27,14 @@
 - **Message Protocol**: A2UI v1.0 (core/a2ui.js) for AI-generated interfaces
 
 ### Data & Persistence
+
 - **Primary Store**: Bun.SQLite (synchronous API, ultra-fast)
 - **Migration System**: Bun-native SQL scripts in migrations/ folder
 - **Query Pattern**: Direct SQL with type-safe parameter binding
 - **Cache Layer**: In-memory Proxy objects with automatic expiry
 
 ### Security & Compliance
+
 - **Authentication**: Session-based (HttpOnly cookies + SameSite=Strict)
 - **Hashing**: Argon2id (built into Bun)
 - **Fintech Compliance**: NIDA CIG + TIPS + AML/FIU middleware
@@ -76,13 +80,10 @@ AfriCode/
 │   ├── select.js                # Select dropdown
 │   ├── modal.js                 # Modal dialog
 │   ├── navbar.js                # Navigation bar
-│   └── [33 total components]
-├── patterns/                     # Procedural SVG generators
-│   ├── kente.js                 # Kente weaving patterns
-│   ├── shuka.js                 # Maasai Shuka tartan
-│   ├── ndebele.js               # Ndebele geometric
-│   ├── kitenge.js               # Kitenge florals
-│   └── [8 regional patterns]
+│   ├── kyc-upload.js            # KYC document capture
+│   ├── wallet-balance.js        # Wallet balance display
+│   ├── transaction-ledger.js    # Transaction list
+│   └── [83 registered components - see COMPONENT_SCHEMA.json for the full list]
 ├── samples/                      # 🆕 Hand-curated LLM examples
 │   ├── README.md                # Usage guide for agents
 │   ├── basic-app/               # Minimal app (5 files)
@@ -146,6 +147,7 @@ AfriCode/
 ## 🎯 Coding Conventions (AI Must Follow)
 
 ### File Naming & Structure
+
 - **Component files**: `kebab-case.js` (e.g., `payment-form.js`)
 - **Utility/service files**: `kebab-case.js` (e.g., `merchant-service.js`)
 - **Test files**: `*.test.js` (e.g., `nida-flow.test.js`)
@@ -155,27 +157,32 @@ AfriCode/
 ### JavaScript Patterns
 
 #### ✅ CORRECT
+
+This shows how to author a _new_ component in your own project. `af-payment-form`
+is not part of the package — do not emit it unless you have written it. Only tags
+listed in `COMPONENT_SCHEMA.json` ship with `@africode/core`.
+
 ```javascript
-// components/payment-form.js
+// components/payment-form.js (a component you write, not one we provide)
 export class PaymentForm extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
   }
-  
+
   connectedCallback() {
     this.render();
     this.setupEventListeners();
   }
-  
+
   render() {
     this.shadowRoot.innerHTML = `...`;
   }
-  
+
   setupEventListeners() {
     this.addEventListener('submit', (e) => this.handleSubmit(e));
   }
-  
+
   async handleSubmit(e) {
     e.preventDefault();
     const result = await this.validate();
@@ -187,14 +194,13 @@ customElements.define('af-payment-form', PaymentForm);
 ```
 
 #### ❌ AVOID
+
 ```javascript
 // DON'T use React JSX
 const PaymentForm = () => <form>...</form>;
 
 // DON'T use Vue/Svelte syntax
-<script setup>
-  const form = ref(null);
-</script>
+<script setup>const form = ref(null);</script>;
 
 // DON'T use external state libraries (Redux, Zustand)
 import { store } from '@stores/payment';
@@ -207,14 +213,15 @@ this.shadowRoot.querySelector('.form'); // ✅ Encapsulated
 ```
 
 ### State Management Pattern
+
 ```javascript
-// core/app-state.js (CORRECT)
+// core/state.js provides createReactiveState (CORRECT)
 import { createReactiveState } from 'africode/core/state.js';
 
 export const appState = createReactiveState({
   user: null,
   payment: { amount: 0, status: 'idle' },
-  nida: { verified: false, nin: null }
+  nida: { verified: false, nin: null },
 });
 
 // Subscribe to changes
@@ -224,19 +231,20 @@ appState.subscribe('payment.status', (newStatus) => {
 ```
 
 ### API Route Pattern
+
 ```javascript
 // pages/api/payment.js (CORRECT)
 export async function POST(request) {
   const body = await request.json();
-  
+
   // Validate input
   const validation = validatePayload(body, paymentSchema);
   if (!validation.ok) return new Response(validation.error, { status: 400 });
-  
+
   // Check compliance
   const amlResult = await checkAMLScreening(body.amount);
   if (!amlResult.ok) return new Response('Transaction blocked', { status: 403 });
-  
+
   // Process payment
   const tx = await processPayment(body);
   return new Response(JSON.stringify(tx), { status: 200 });
@@ -244,27 +252,29 @@ export async function POST(request) {
 ```
 
 ### Component Composition
+
 ```javascript
 // pages/checkout.html (CORRECT)
-<af-payment-form id="form">
-  <af-nida-verify slot="identity"></af-nida-verify>
-  <af-card slot="summary">
-    <h2>Order Summary</h2>
-    <af-price amount="50000"></af-price>
-  </af-card>
-</af-payment-form>
+<af-card theme="tanzania" variant="outlined">
+  <h2>Order Summary</h2>
+  <af-wallet-balance endpoint="/api/wallet"></af-wallet-balance>
+  <af-kyc-upload endpoint="/api/kyc" max-size-mb="5"></af-kyc-upload>
+  <af-button slot="footer" variant="primary" theme="tanzania">Pay now</af-button>
+</af-card>
 
 <script type="module">
-  import 'africode/components/index.js';
-  
-  const form = document.querySelector('af-payment-form');
-  form.addEventListener('success', (e) => {
-    console.log('Payment confirmed:', e.detail);
+  import '@africode/core/components';
+
+  // Payment orchestration is a server-side primitive, not a component:
+  // see core/lipa-namba-journey.js (LipaNambaJourney#executeFullJourney).
+  document.querySelector('af-button').addEventListener('click', async () => {
+    await fetch('/api/transfer', { method: 'POST' });
   });
 </script>
 ```
 
 ### Error Handling
+
 ```javascript
 // Middleware pattern
 export function complianceCheck(handler) {
@@ -275,10 +285,9 @@ export function complianceCheck(handler) {
       return await handler(request);
     } catch (error) {
       console.error('Compliance error:', error);
-      return new Response(
-        JSON.stringify({ error: error.message, code: 'COMPLIANCE_ERROR' }),
-        { status: 403 }
-      );
+      return new Response(JSON.stringify({ error: error.message, code: 'COMPLIANCE_ERROR' }), {
+        status: 403,
+      });
     }
   };
 }
@@ -289,40 +298,42 @@ export function complianceCheck(handler) {
 ## 🔐 Fintech Compliance Grammar
 
 ### NIDA Verification Flow
+
 ```javascript
-// core/server/nida-flow.js
+// core/nida-cig-middleware.js (NIDACIGMiddleware)
 export async function verifyNIDA(nin, pin) {
   // Step 1: Sign request with Ed25519 private key
   const signature = await signRequest({ nin, timestamp: Date.now() }, privateKey);
-  
+
   // Step 2: Call CIG endpoint over TLS 1.3
   const response = await fetch('https://api.nida.go.tz/cig/verify', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Signature': signature,
-      'X-Client-Id': 'africode-v5'
+      'X-Client-Id': 'africode-v5',
     },
-    body: JSON.stringify({ nin, pin })
+    body: JSON.stringify({ nin, pin }),
   });
-  
+
   // Step 3: Validate response signature
   const data = await response.json();
   const isValid = await verifySignature(data, data.signature, nidaPublicKey);
-  
+
   if (!isValid) throw new Error('Invalid signature from NIDA');
   return data;
 }
 ```
 
 ### TIPS Payment Flow
+
 ```javascript
-// core/server/tips-flow.js
+// core/lipa-namba-journey.js (LipaNambaJourney)
 export async function initiateP2PPayment(sender, receiver, amount) {
   // Validate both parties exist in NIDA
   await verifyNIDA(sender.nin);
   await verifyNIDA(receiver.nin);
-  
+
   // Create TIPS transaction
   const tipsPayload = {
     transactionType: 'P2P',
@@ -331,41 +342,43 @@ export async function initiateP2PPayment(sender, receiver, amount) {
     amount: amount,
     currency: 'TZS',
     reference: generateReference(),
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
-  
+
   // Sign and send to TIPS
   const tipsResponse = await callTIPS('/p2p/initiate', tipsPayload);
-  
+
   // Log for AML/FIU reporting
   await logAMLTransaction(tipsResponse.transactionId, tipsPayload);
-  
+
   return tipsResponse;
 }
 ```
 
 ### AML Screening
+
 ```javascript
-// core/server/aml-check.js
+// core/compliance.js (AMLComplianceEngine)
 export async function screenTransaction(amount, nin) {
   // Query FIU's AML database
   const suspicious = await queryFIUList(nin);
   if (suspicious) return { ok: false, reason: 'SUSPICIOUS_PARTY' };
-  
+
   // Check transaction limits
   const dailyTotal = await getDailyTransactionTotal(nin);
-  if (dailyTotal + amount > 50_000_000) { // 50M TZS daily limit
+  if (dailyTotal + amount > 50_000_000) {
+    // 50M TZS daily limit
     return { ok: false, reason: 'AMOUNT_EXCEEDS_LIMIT' };
   }
-  
+
   // Queue for AML reporting (24-hour window)
   await queueAMLReport({
     transactionId: generateId(),
     amount,
     nin,
-    timestamp: new Date()
+    timestamp: new Date(),
   });
-  
+
   return { ok: true };
 }
 ```
@@ -389,48 +402,47 @@ export async function screenTransaction(amount, nin) {
       "tagName": "af-button",
       "filePath": "components/button.js",
       "slots": ["default"],
+      "className": "AfriButton",
       "attributes": {
-        "variant": { "type": "string", "enum": ["primary", "secondary", "ghost"], "default": "primary" },
-        "size": { "type": "string", "enum": ["sm", "md", "lg"], "default": "md" },
-        "disabled": { "type": "boolean", "default": false }
+        "variant": {
+          "type": "string",
+          "default": "primary",
+          "required": false,
+          "enum": ["ghost", "gradient", "primary", "secondary"]
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["lg", "md", "sm"]
+        },
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele", "ocean"]
+        },
+        "disabled": { "type": "boolean", "default": false, "required": false },
+        "loading": { "type": "boolean", "default": false, "required": false }
       },
-      "events": [
-        { "name": "click", "detail": { "type": "object" } }
-      ],
-      "cssCustomProperties": [
-        "--af-button-bg",
-        "--af-button-text",
-        "--af-button-border"
-      ],
+      "events": [],
+      "cssCustomProperties": ["--af-button-bg", "--af-button-text", "--af-button-border"],
       "example": "<af-button variant=\"primary\" size=\"lg\">Click Me</af-button>",
       "securityNotes": "Sanitizes slot content"
     },
     {
-      "tagName": "af-nida-verify",
-      "filePath": "components/nida-verify.js",
+      "tagName": "af-kyc-upload",
+      "className": "AfriKycUpload",
+      "filePath": "components/kyc-upload.js",
       "slots": [],
       "attributes": {
-        "nin": { "type": "string", "required": true, "pattern": "^[0-9]{20}$" },
-        "pin": { "type": "string", "required": true }
+        "endpoint": { "type": "string" },
+        "max-size-mb": { "type": "string" }
       },
-      "events": [
-        { "name": "verified", "detail": { "verified": true, "user": {} } }
-      ],
-      "complianceNotes": "NIDA CIG v2.1 compliant, Ed25519 signed requests"
-    },
-    {
-      "tagName": "af-payment-form",
-      "filePath": "components/payment-form.js",
-      "slots": ["identity", "summary"],
-      "attributes": {
-        "merchant-id": { "type": "string", "required": true },
-        "amount": { "type": "number", "required": true }
-      },
-      "events": [
-        { "name": "success", "detail": { "transactionId": "", "status": "" } },
-        { "name": "error", "detail": { "error": "", "code": "" } }
-      ],
-      "complianceNotes": "Auto-screens AML, enforces TIPS standards"
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-kyc-upload></af-kyc-upload>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     }
   ],
   "forbiddenPatterns": [
@@ -447,6 +459,7 @@ export async function screenTransaction(amount, nin) {
 ## ⚡ Bun-Native Optimization Rules
 
 ### 🎯 Inversion of Control
+
 ```javascript
 // ❌ OLD: Library pattern (user calls your code)
 import { PaymentForm } from 'africode/components';
@@ -458,10 +471,11 @@ const form = new PaymentForm();
 ```
 
 ### 🎯 Asset Optimization (Bun Plugins)
+
 ```javascript
 // bunfig.toml - Bun configuration
-[build]
-plugins = ["./build-plugins/svg-optimizer.js"]
+[build];
+plugins = ['./build-plugins/svg-optimizer.js'];
 
 // build-plugins/svg-optimizer.js
 export default {
@@ -470,16 +484,17 @@ export default {
     build.onLoad({ filter: /\.svg$/ }, async (args) => {
       const svg = await Bun.file(args.path).text();
       const minified = minifySVG(svg);
-      return { 
+      return {
         contents: `export default "${minified}"`,
-        loader: 'js'
+        loader: 'js',
       };
     });
-  }
+  },
 };
 ```
 
 ### 🎯 5ms Startup Target
+
 - No lazy imports in critical paths
 - Bun.SQLite ready before route handling
 - All validators pre-compiled at startup
@@ -489,14 +504,16 @@ export default {
 
 ## 🧪 Test Pyramid (70/20/10)
 
-### Unit Tests (70%) — core/*/
+### Unit Tests (70%) — core/\*/
+
 ```bash
 bun test tests/unit/*.test.js
 # Focus: individual functions, validators, pattern generators
 # Example: patterns.test.js — verify Kente weave algorithm
 ```
 
-### Integration Tests (20%) — pages/api/*/
+### Integration Tests (20%) — pages/api/\*/
+
 ```bash
 bun test tests/integration/*.test.js
 # Focus: A2UI rendering, router matching, compliance middleware
@@ -504,6 +521,7 @@ bun test tests/integration/*.test.js
 ```
 
 ### E2E Tests (10%) — critical user journeys
+
 ```bash
 bun test tests/e2e/*.test.js
 # Focus: signup-nida, lipa-namba payment, merchant-checkout
@@ -536,7 +554,7 @@ export function createHMRServer() {
 When building apps with this spec, AI agents MUST:
 
 1. **Only use pre-approved components** from COMPONENT_SCHEMA.json
-2. **Never generate raw HTML** — use af-* Web Components
+2. **Never generate raw HTML** — use af-\* Web Components
 3. **Prefer AfriCode-native patterns first**; use external libraries only when they provide a clear, justified enhancement and are already supported by the project
 4. **Always validate inputs** with schemas in core/validation.js
 5. **Always call compliance middleware** before processing payments

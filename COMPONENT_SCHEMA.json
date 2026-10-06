@@ -1,986 +1,66 @@
 {
   "version": "5.0.13",
-  "timestamp": "2026-10-06T06:37:51.535Z",
+  "timestamp": "2026-10-06T07:30:41.788Z",
   "components": [
     {
-      "tagName": "af-cta-banner",
-      "className": "AfriCTABanner",
-      "filePath": "components/cta-banner.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "subtitle": {
-          "type": "string"
-        },
-        "cta-text": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-cta-banner></af-cta-banner>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-dropdown",
-      "className": "AfriDropdown",
-      "filePath": "components/dropdown.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "open": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-dropdown></af-dropdown>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-pricing-card",
-      "className": "AfriPricingCard",
-      "filePath": "components/pricing-card.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "price": {
-          "type": "string"
-        },
-        "frequency": {
-          "type": "string"
-        },
-        "highlight": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-pricing-card></af-pricing-card>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-card",
-      "className": "AfriCard",
-      "filePath": "components/card.js",
-      "slots": [
-        "default"
-      ],
+      "tagName": "af-accordion",
+      "className": "AfriAccordion",
+      "filePath": "components/accordion.js",
+      "description": "AfriCode Accordion Component Collapsible content sections for FAQs and organized information. Suitable for: FAQs, Settings, Documentation, Course content",
+      "slots": ["items"],
       "attributes": {
         "theme": {
-          "type": "string"
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
         },
-        "variant": {
-          "type": "string"
-        },
-        "clickable": {
-          "type": "string"
-        },
-        "image": {
-          "type": "string"
+        "multiple": {
+          "type": "boolean",
+          "default": false,
+          "required": false
         }
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-card></af-card>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-dashboard-metric",
-      "className": "AfriDashboardMetric",
-      "filePath": "components/dashboard-metric.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "value": {
-          "type": "string"
-        },
-        "delta": {
-          "type": "string"
-        },
-        "trend": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-dashboard-metric></af-dashboard-metric>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-accordion theme=\"tanzania\">Content</af-accordion>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
       "tagName": "af-alert",
       "className": "AfriAlert",
       "filePath": "components/alert.js",
-      "slots": [
-        "default"
-      ],
+      "description": "AfriCode Alert/Notification Component Status messages, alerts, and notifications with cultural theming. Suitable for: Healthcare alerts, Financial notifications, System messages",
+      "slots": ["default"],
       "attributes": {
         "type": {
-          "type": "string"
+          "type": "string",
+          "default": "info",
+          "required": false,
+          "enum": ["success", "warning", "error", "info"]
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "dismissible": {
-          "type": "string"
+          "type": "boolean",
+          "default": false,
+          "required": false
         }
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-alert></af-alert>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-error-boundary",
-      "className": "AfriErrorBoundary",
-      "filePath": "components/error-boundary.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "theme": {
-          "type": "string"
-        },
-        "fallback-message": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-error-boundary></af-error-boundary>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-divider",
-      "className": "AfriDivider",
-      "filePath": "components/divider.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "pattern": {
-          "type": "string"
-        },
-        "height": {
-          "type": "string"
-        },
-        "color": {
-          "type": "string"
-        },
-        "flip": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-divider></af-divider>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-video-player",
-      "className": "AfriVideoPlayer",
-      "filePath": "components/video-player.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-video-player></af-video-player>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-testimonial",
-      "className": "AfriTestimonial",
-      "filePath": "components/testimonial.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "author": {
-          "type": "string"
-        },
-        "role": {
-          "type": "string"
-        },
-        "company": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-testimonial></af-testimonial>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-pagination",
-      "className": "AfriPagination",
-      "filePath": "components/pagination.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-pagination></af-pagination>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-icon",
-      "className": "AfriIcon",
-      "filePath": "components/icon.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "name": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-icon></af-icon>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-filter-bar",
-      "className": "AfriFilterBar",
-      "filePath": "components/filter-bar.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-filter-bar></af-filter-bar>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-section",
-      "className": "AfriSection",
-      "filePath": "components/section.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-section></af-section>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-chip",
-      "className": "AfriUIChip",
-      "filePath": "components/ui-chip.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "dismissible": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-chip></af-ui-chip>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-dashboard-card",
-      "className": "AfriDashboardCard",
-      "filePath": "components/dashboard-card.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "variant": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-dashboard-card></af-dashboard-card>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-tooltip",
-      "className": "AfriTooltip",
-      "filePath": "components/tooltip.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "text": {
-          "type": "string"
-        },
-        "position": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-tooltip></af-tooltip>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-theme-toggle",
-      "className": "Theme-toggleComponent",
-      "filePath": "components/theme-toggle.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-theme-toggle></af-theme-toggle>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-progress-ring",
-      "className": "AfriUIProgressRing",
-      "filePath": "components/ui-progress-ring.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "value": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "stroke": {
-          "type": "string"
-        },
-        "label": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-progress-ring></af-ui-progress-ring>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-toast",
-      "className": "AfriToast",
-      "filePath": "components/toast.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "type": {
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        },
-        "duration": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-toast></af-toast>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-navbar",
-      "className": "AfriNavbar",
-      "filePath": "components/navbar.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "theme": {
-          "type": "string"
-        },
-        "logo": {
-          "type": "string"
-        },
-        "sticky": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-navbar></af-navbar>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-motion",
-      "className": "MotionComponent",
-      "filePath": "components/motion.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "animate": {
-          "type": "string"
-        },
-        "transition": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-motion></af-motion>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-cart-drawer",
-      "className": "AfriCartDrawer",
-      "filePath": "components/cart-drawer.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-cart-drawer></af-cart-drawer>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-avatar",
-      "className": "AfriUIAvatar",
-      "filePath": "components/ui-avatar.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "src": {
-          "type": "string"
-        },
-        "initials": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "badge": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-avatar></af-ui-avatar>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-button",
-      "className": "AfriButton",
-      "filePath": "components/button.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "theme": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "string"
-        },
-        "loading": {
-          "type": "string"
-        },
-        "icon": {
-          "type": "string"
-        },
-        "aria-label": {
-          "type": "string"
-        }
-      },
-      "events": [
-        {
-          "name": "click",
-          "detail": {
-            "type": "object"
-          }
-        }
-      ],
-      "cssCustomProperties": [],
-      "example": "<af-button></af-button>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-badge",
-      "className": "AfriBadge",
-      "filePath": "components/badge.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "removable": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-badge></af-badge>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-tag",
-      "className": "AfriUITag",
-      "filePath": "components/ui-tag.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-tag></af-ui-tag>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-code-block",
-      "className": "AfriCodeBlock",
-      "filePath": "components/code-block.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-code-block></af-code-block>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-select",
-      "className": "AfriSelect",
-      "filePath": "components/select.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "placeholder": {
-          "type": "string"
-        },
-        "theme": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        },
-        "required": {
-          "type": "string"
-        },
-        "aria-label": {
-          "type": "string"
-        },
-        "aria-describedby": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-select></af-select>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-switch",
-      "className": "AfriUISwitch",
-      "filePath": "components/ui-switch.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "checked": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        }
-      },
-      "events": [
-        {
-          "name": "click",
-          "detail": {
-            "type": "object"
-          }
-        }
-      ],
-      "cssCustomProperties": [],
-      "example": "<af-ui-switch></af-ui-switch>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-textarea",
-      "className": "AfriUITextarea",
-      "filePath": "components/ui-textarea.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "placeholder": {
-          "type": "string"
-        },
-        "rows": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        }
-      },
-      "events": [
-        {
-          "name": "click",
-          "detail": {
-            "type": "object"
-          }
-        }
-      ],
-      "cssCustomProperties": [],
-      "example": "<af-ui-textarea></af-ui-textarea>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-file-uploader",
-      "className": "AfriFileUploader",
-      "filePath": "components/file-uploader.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-file-uploader></af-file-uploader>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-table",
-      "className": "AfriUITable",
-      "filePath": "components/ui-table.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "striped": {
-          "type": "string"
-        },
-        "bordered": {
-          "type": "string"
-        },
-        "compact": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-table></af-ui-table>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-button",
-      "className": "AfriUIButton",
-      "filePath": "components/ui-button.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "string"
-        },
-        "loading": {
-          "type": "string"
-        },
-        "full-width": {
-          "type": "string"
-        },
-        "aria-label": {
-          "type": "string"
-        }
-      },
-      "events": [
-        {
-          "name": "click",
-          "detail": {
-            "type": "object"
-          }
-        }
-      ],
-      "cssCustomProperties": [],
-      "example": "<af-ui-button></af-ui-button>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-search-box",
-      "className": "AfriSearchBox",
-      "filePath": "components/search-box.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-search-box></af-search-box>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-react",
-      "className": "AfriReact",
-      "filePath": "components/react.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "component": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-react></af-react>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-tooltip",
-      "className": "AfriUITooltip",
-      "filePath": "components/ui-tooltip.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "text": {
-          "type": "string"
-        },
-        "position": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-tooltip></af-ui-tooltip>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-pattern-showcase",
-      "className": "PatternShowcase",
-      "filePath": "components/pattern-showcase.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "region": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-pattern-showcase></af-pattern-showcase>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-dashboard-activity-list",
-      "className": "AfriDashboardActivityList",
-      "filePath": "components/dashboard-activity-list.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "empty-text": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-dashboard-activity-list></af-dashboard-activity-list>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-tabs",
-      "className": "AfriUITabs",
-      "filePath": "components/ui-tabs.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "active": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-tabs></af-ui-tabs>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-skeleton",
-      "className": "AfriSkeleton",
-      "filePath": "components/skeleton.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "width": {
-          "type": "string"
-        },
-        "height": {
-          "type": "string"
-        },
-        "lines": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-skeleton></af-skeleton>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-tabs",
-      "className": "AfriTabs",
-      "filePath": "components/tabs.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "theme": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-tabs></af-tabs>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-team-grid",
-      "className": "AfriTeamGrid",
-      "filePath": "components/team-grid.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-team-grid></af-team-grid>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-sidebar",
-      "className": "AfriSidebar",
-      "filePath": "components/sidebar.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "position": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-sidebar></af-sidebar>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-stat",
-      "className": "AfriUIStat",
-      "filePath": "components/ui-stat.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "value": {
-          "type": "string"
-        },
-        "delta": {
-          "type": "string"
-        },
-        "trend": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-stat></af-ui-stat>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-alert type=\"info\">Content</af-alert>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
       "tagName": "af-auth-form",
       "className": "AfriAuthForm",
       "filePath": "components/auth-form.js",
-      "slots": [
-        "default"
-      ],
+      "description": "",
+      "slots": [],
       "attributes": {
         "endpoint": {
           "type": "string"
@@ -990,36 +70,627 @@
         }
       },
       "events": [],
-      "cssCustomProperties": [],
+      "cssCustomProperties": [
+        "--af-border",
+        "--af-danger",
+        "--af-font-family",
+        "--af-muted",
+        "--af-primary",
+        "--af-smart-border",
+        "--af-smart-danger",
+        "--af-smart-field-bg",
+        "--af-smart-muted",
+        "--af-smart-primary",
+        "--af-smart-primary-text",
+        "--af-smart-success",
+        "--af-smart-text",
+        "--af-success",
+        "--af-surface-muted",
+        "--af-text"
+      ],
       "example": "<af-auth-form></af-auth-form>",
-      "securityNotes": "Sanitizes slot content"
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
-      "tagName": "af-gallery",
-      "className": "AfriGallery",
-      "filePath": "components/gallery.js",
-      "slots": [
-        "default"
-      ],
+      "tagName": "af-auth",
+      "className": "AfriAuth",
+      "filePath": "components/auth.js",
+      "description": "AfriCode Auth Component A \"Profound Dark\" themed login/register form. Usage: <af-auth></af-auth>",
+      "slots": [],
       "attributes": {},
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-gallery></af-gallery>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-auth></af-auth>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-avatar",
+      "className": "AfriAvatar",
+      "filePath": "components/avatar.js",
+      "description": "AfriCode Avatar Component User profile images and initials with status indicators. Suitable for: User profiles, Comments, Team members, Chat",
+      "slots": [],
+      "attributes": {
+        "src": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["sm", "md", "lg", "xl"]
+        },
+        "status": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele", "gold"]
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-avatar size=\"md\" theme=\"tanzania\"></af-avatar>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-badge",
+      "className": "AfriBadge",
+      "filePath": "components/badge.js",
+      "description": "AfriCode Badge/Tag Component Status indicators, labels, and tags. Suitable for: E-commerce (product tags), Healthcare (status), Finance (categories)",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "default",
+          "required": false,
+          "enum": [
+            "default",
+            "success",
+            "warning",
+            "error",
+            "info",
+            "tanzania",
+            "maasai",
+            "ndebele",
+            "gold"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["sm", "md", "lg"]
+        },
+        "removable": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-badge variant=\"default\" size=\"md\">Content</af-badge>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-breadcrumb",
+      "className": "AfriBreadcrumb",
+      "filePath": "components/breadcrumb.js",
+      "description": "AfriCode Breadcrumb Component Simple breadcrumb trail for website navigation.",
+      "slots": ["default"],
+      "attributes": {
+        "separator": {
+          "type": "string",
+          "default": "/",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-breadcrumb separator=\"/\">Content</af-breadcrumb>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-button",
+      "className": "AfriButton",
+      "filePath": "components/button.js",
+      "description": "AfriCode Button Component Versatile button with multiple variants, sizes, and cultural themes. Suitable for: E-commerce, Healthcare, Education, Finance, Government",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "primary",
+          "required": false,
+          "enum": ["ghost", "gradient", "primary", "secondary"]
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["lg", "md", "sm"]
+        },
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele", "ocean"]
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "icon": {
+          "type": "string"
+        },
+        "aria-label": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-button variant=\"primary\" size=\"md\" theme=\"tanzania\">Content</af-button>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-card",
+      "className": "AfriCard",
+      "filePath": "components/card.js",
+      "description": "AfriCode Simple Card Component Versatile content card for various use cases. Suitable for: Product cards, Blog posts, Team members, Stats",
+      "slots": ["default", "footer"],
+      "attributes": {
+        "theme": {
+          "type": "string",
+          "default": "default",
+          "required": false,
+          "enum": ["default", "tanzania", "maasai", "ndebele"]
+        },
+        "variant": {
+          "type": "string",
+          "default": "elevated",
+          "required": false,
+          "enum": ["elevated", "outlined", "flat"]
+        },
+        "clickable": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "image": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--font-body",
+        "--glass-bg",
+        "--glass-blur",
+        "--glass-border",
+        "--radius-lg",
+        "--text-muted",
+        "--text-primary"
+      ],
+      "example": "<af-card theme=\"default\" variant=\"elevated\">Content</af-card>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-carousel",
+      "className": "AfriCarousel",
+      "filePath": "components/carousel.js",
+      "description": "AfriCode Carousel Minimal image/content carousel with navigation.",
+      "slots": ["default"],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-carousel>Content</af-carousel>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-cart-drawer",
+      "className": "AfriCartDrawer",
+      "filePath": "components/cart-drawer.js",
+      "description": "AfriCode Cart Drawer A slide-over cart drawer for e-commerce flows.",
+      "slots": ["default"],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cart-drawer>Content</af-cart-drawer>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-code-block",
+      "className": "AfriCodeBlock",
+      "filePath": "components/code-block.js",
+      "description": "AfriCode Code Block Syntax-highlighted code block wrapper (lightweight).",
+      "slots": ["default"],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-code-block>Content</af-code-block>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-contact-form",
+      "className": "AfriContactForm",
+      "filePath": "components/contact-form.js",
+      "description": "AfriCode Contact Form Ready-to-use contact form with basic validation.",
+      "slots": [],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-contact-form></af-contact-form>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-cookie-consent",
+      "className": "AfriCookieConsent",
+      "filePath": "components/cookie-consent.js",
+      "description": "AfriCode Cookie Consent Simple cookie consent bar.",
+      "slots": [],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cookie-consent></af-cookie-consent>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-cta-banner",
+      "className": "AfriCTABanner",
+      "filePath": "components/cta-banner.js",
+      "description": "AfriCode CTA Banner Simple call-to-action banner for marketing pages.",
+      "slots": [],
+      "attributes": {
+        "title": {
+          "type": "string",
+          "default": "Get started today",
+          "required": false
+        },
+        "subtitle": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "cta-text": {
+          "type": "string",
+          "default": "Try for free",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cta-banner title=\"Get started today\" cta-text=\"Try for free\"></af-cta-banner>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-cultural-card",
+      "className": "CulturalCard",
+      "filePath": "components/cultural-card.js",
+      "description": "AfriCode Cultural Card Component Interactive card showcasing African cultural patterns with region selection and animated pattern backgrounds.",
+      "slots": ["default"],
+      "attributes": {
+        "culture": {
+          "type": "string",
+          "default": "maasai",
+          "required": false
+        },
+        "interactive": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-cultural-card culture=\"maasai\">Content</af-cultural-card>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-dashboard-activity-list",
+      "className": "AfriDashboardActivityList",
+      "filePath": "components/dashboard-activity-list.js",
+      "description": "AfriCode Dashboard Activity List Displays recent activity or event history in a dashboard card.",
+      "slots": ["default"],
+      "attributes": {
+        "title": {
+          "type": "string",
+          "default": "Recent Activity",
+          "required": false
+        },
+        "empty-text": {
+          "type": "string",
+          "default": "No recent activity available.",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-activity-list title=\"Recent Activity\" empty-text=\"No recent activity available.\">Content</af-dashboard-activity-list>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-dashboard-card",
+      "className": "AfriDashboardCard",
+      "filePath": "components/dashboard-card.js",
+      "description": "AfriCode Dashboard Card A reusable dashboard surface for metrics, lists, and analytics.",
+      "slots": ["default", "header"],
+      "attributes": {
+        "title": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "variant": {
+          "type": "string",
+          "default": "surface",
+          "required": false,
+          "enum": ["surface", "elevated"]
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-card variant=\"surface\">Content</af-dashboard-card>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-dashboard-metric",
+      "className": "AfriDashboardMetric",
+      "filePath": "components/dashboard-metric.js",
+      "description": "AfriCode Dashboard Metric Summary tile for key performance indicators.",
+      "slots": [],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "Metric",
+          "required": false
+        },
+        "value": {
+          "type": "string",
+          "default": "0",
+          "required": false
+        },
+        "delta": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "trend": {
+          "type": "string",
+          "default": "neutral",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-metric label=\"Metric\" value=\"0\" trend=\"neutral\"></af-dashboard-metric>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-dashboard-shell",
+      "className": "AfriDashboardShell",
+      "filePath": "components/dashboard-shell.js",
+      "description": "AfriCode Dashboard Shell A layout container for dashboard applications. Use slots for sidebar, topbar, and page content.",
+      "slots": ["default", "sidebar", "topbar"],
+      "attributes": {
+        "sidebar-width": {
+          "type": "string",
+          "default": "280px",
+          "required": false
+        },
+        "topbar-height": {
+          "type": "string",
+          "default": "72px",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": ["--af-bg", "--af-surface", "--af-text"],
+      "example": "<af-dashboard-shell sidebar-width=\"280px\" topbar-height=\"72px\">Content</af-dashboard-shell>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-dashboard-topbar",
+      "className": "AfriDashboardTopbar",
+      "filePath": "components/dashboard-topbar.js",
+      "description": "AfriCode Dashboard Topbar Top navigation bar for dashboard control and page context.",
+      "slots": ["actions"],
+      "attributes": {
+        "title": {
+          "type": "string",
+          "default": "Dashboard",
+          "required": false
+        },
+        "description": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dashboard-topbar title=\"Dashboard\">Content</af-dashboard-topbar>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-divider",
+      "className": "AfriDivider",
+      "filePath": "components/divider.js",
+      "description": "AfriCode Section Divider Component Patterned SVG dividers for separating content sections using African motifs. Supports patterns: zigzag, waves, diamonds, triangles.",
+      "slots": [],
+      "attributes": {
+        "pattern": {
+          "type": "string",
+          "default": "zigzag",
+          "required": false
+        },
+        "height": {
+          "type": "string",
+          "default": "50",
+          "required": false
+        },
+        "color": {
+          "type": "string",
+          "default": "currentColor",
+          "required": false
+        },
+        "flip": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-divider pattern=\"zigzag\" height=\"50\" color=\"currentColor\"></af-divider>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-dropdown",
+      "className": "AfriDropdown",
+      "filePath": "components/dropdown.js",
+      "description": "AfriCode Dropdown Component Dropdown menu with keyboard navigation.",
+      "slots": ["default"],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "Menu",
+          "required": false
+        },
+        "open": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-dropdown label=\"Menu\">Content</af-dropdown>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-error-boundary",
+      "className": "AfriErrorBoundary",
+      "filePath": "components/error-boundary.js",
+      "description": "AfriCode Error Boundary Component Native Web Component implementation of an error boundary. Listens for 'af-component-error' events bubbling up from children. Gracefully displays a localized fallback UI.",
+      "slots": ["default"],
+      "attributes": {
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele", "ocean"]
+        },
+        "fallback-message": {
+          "type": "string",
+          "default": "A part of this page failed to load.",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-error-boundary theme=\"tanzania\" fallback-message=\"A part of this page failed to load.\">Content</af-error-boundary>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-faq-accordion",
+      "className": "AfriFAQAccordion",
+      "filePath": "components/faq-accordion.js",
+      "description": "AfriCode FAQ Accordion Simple accordion for FAQ sections.",
+      "slots": ["default"],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-faq-accordion>Content</af-faq-accordion>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-feature-grid",
+      "className": "AfriFeatureGrid",
+      "filePath": "components/feature-grid.js",
+      "description": "AfriCode Feature Grid Component Responsive feature tiles for website marketing sections.",
+      "slots": ["default"],
+      "attributes": {
+        "columns": {
+          "type": "string",
+          "default": "3",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-feature-grid columns=\"3\">Content</af-feature-grid>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-file-uploader",
+      "className": "AfriFileUploader",
+      "filePath": "components/file-uploader.js",
+      "description": "AfriCode File Uploader Simple drag-and-drop file uploader component.",
+      "slots": [],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-file-uploader></af-file-uploader>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-filter-bar",
+      "className": "AfriFilterBar",
+      "filePath": "components/filter-bar.js",
+      "description": "AfriCode Filter Bar Simple filter controls for listing pages.",
+      "slots": ["default"],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-filter-bar>Content</af-filter-bar>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-footer",
+      "className": "AfriFooter",
+      "filePath": "components/footer.js",
+      "description": "AfriCode Footer Component Flexible website footer with logo, links, and legal slot.",
+      "slots": ["description", "links", "resources", "legal"],
+      "attributes": {
+        "company": {
+          "type": "string",
+          "default": "AfriCode",
+          "required": false
+        },
+        "year": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-footer company=\"AfriCode\">Content</af-footer>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
     },
     {
       "tagName": "af-form",
       "className": "AfriForm",
       "filePath": "components/form.js",
-      "slots": [
-        "default"
-      ],
+      "description": "Smart Form Component Handles submission, loading state, and validation. Usage: <af-form action=\"/api/login\" method=\"POST\"> <af-input name=\"email\"></af-input> </af-form>",
+      "slots": [],
       "attributes": {
         "action": {
           "type": "string"
         },
         "method": {
-          "type": "string"
+          "type": "string",
+          "default": "GET",
+          "required": false
         },
         "error": {
           "type": "string"
@@ -1033,553 +704,27 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-form></af-form>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-form method=\"GET\"></af-form>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
-      "tagName": "af-ui-card",
-      "className": "AfriUICard",
-      "filePath": "components/ui-card.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "variant": {
-          "type": "string"
-        },
-        "bordered": {
-          "type": "string"
-        },
-        "clickable": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-card></af-ui-card>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-avatar",
-      "className": "AfriAvatar",
-      "filePath": "components/avatar.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "src": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "theme": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-avatar></af-avatar>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-language-switcher",
-      "className": "AfriLanguageSwitcher",
-      "filePath": "components/language-switcher.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "current": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-language-switcher></af-language-switcher>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-newsletter-signup",
-      "className": "AfriNewsletterSignup",
-      "filePath": "components/newsletter-signup.js",
-      "slots": [
-        "default"
-      ],
+      "tagName": "af-gallery",
+      "className": "AfriGallery",
+      "filePath": "components/gallery.js",
+      "description": "AfriCode Gallery Responsive image gallery grid with lightbox slot support.",
+      "slots": ["default"],
       "attributes": {},
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-newsletter-signup></af-newsletter-signup>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-auth",
-      "className": "AfriAuth",
-      "filePath": "components/auth.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-auth></af-auth>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-product-card",
-      "className": "AfriProductCard",
-      "filePath": "components/product-card.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "price": {
-          "type": "string"
-        },
-        "image": {
-          "type": "string"
-        },
-        "currency": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-product-card></af-product-card>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-progress",
-      "className": "AfriProgress",
-      "filePath": "components/progress.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "value": {
-          "type": "string"
-        },
-        "max": {
-          "type": "string"
-        },
-        "theme": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
-        "label": {
-          "type": "string"
-        },
-        "animated": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-progress></af-progress>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-cookie-consent",
-      "className": "AfriCookieConsent",
-      "filePath": "components/cookie-consent.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-cookie-consent></af-cookie-consent>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-kyc-upload",
-      "className": "AfriKycUpload",
-      "filePath": "components/kyc-upload.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "endpoint": {
-          "type": "string"
-        },
-        "max-size-mb": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-kyc-upload></af-kyc-upload>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-transaction-ledger",
-      "className": "AfriTransactionLedger",
-      "filePath": "components/transaction-ledger.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "endpoint": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-transaction-ledger></af-transaction-ledger>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-select",
-      "className": "AfriUISelect",
-      "filePath": "components/ui-select.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "placeholder": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        }
-      },
-      "events": [
-        {
-          "name": "click",
-          "detail": {
-            "type": "object"
-          }
-        }
-      ],
-      "cssCustomProperties": [],
-      "example": "<af-ui-select></af-ui-select>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-popover",
-      "className": "AfriUIPopover",
-      "filePath": "components/ui-popover.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "open": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-ui-popover></af-ui-popover>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-simple-chart",
-      "className": "AfriSimpleChart",
-      "filePath": "components/simple-chart.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-simple-chart></af-simple-chart>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-accordion",
-      "className": "AfriAccordion",
-      "filePath": "components/accordion.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "theme": {
-          "type": "string"
-        },
-        "multiple": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-accordion></af-accordion>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-loader",
-      "className": "AfriLoader",
-      "filePath": "components/loader.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "size": {
-          "type": "string"
-        },
-        "color": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-loader></af-loader>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-hero",
-      "className": "AfriHero",
-      "filePath": "components/hero.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "subtitle": {
-          "type": "string"
-        },
-        "pattern": {
-          "type": "string"
-        },
-        "overlay": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-hero></af-hero>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-contact-form",
-      "className": "AfriContactForm",
-      "filePath": "components/contact-form.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-contact-form></af-contact-form>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-dashboard-topbar",
-      "className": "AfriDashboardTopbar",
-      "filePath": "components/dashboard-topbar.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "title": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-dashboard-topbar></af-dashboard-topbar>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-carousel",
-      "className": "AfriCarousel",
-      "filePath": "components/carousel.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-carousel></af-carousel>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-feature-grid",
-      "className": "AfriFeatureGrid",
-      "filePath": "components/feature-grid.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "columns": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-feature-grid></af-feature-grid>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-breadcrumb",
-      "className": "AfriBreadcrumb",
-      "filePath": "components/breadcrumb.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "separator": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-breadcrumb></af-breadcrumb>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-footer",
-      "className": "AfriFooter",
-      "filePath": "components/footer.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "company": {
-          "type": "string"
-        },
-        "year": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-footer></af-footer>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-table",
-      "className": "AfriTable",
-      "filePath": "components/table.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "theme": {
-          "type": "string"
-        },
-        "striped": {
-          "type": "string"
-        },
-        "hoverable": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-table></af-table>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-wallet-balance",
-      "className": "AfriWalletBalance",
-      "filePath": "components/wallet-balance.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "endpoint": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-wallet-balance></af-wallet-balance>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-ui-input",
-      "className": "AfriUIInput",
-      "filePath": "components/ui-input.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "label": {
-          "type": "string"
-        },
-        "placeholder": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        },
-        "value": {
-          "type": "string"
-        },
-        "disabled": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        }
-      },
-      "events": [
-        {
-          "name": "click",
-          "detail": {
-            "type": "object"
-          }
-        }
-      ],
-      "cssCustomProperties": [],
-      "example": "<af-ui-input></af-ui-input>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-dashboard-shell",
-      "className": "AfriDashboardShell",
-      "filePath": "components/dashboard-shell.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "sidebar-width": {
-          "type": "string"
-        },
-        "topbar-height": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-dashboard-shell></af-dashboard-shell>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-gallery>Content</af-gallery>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
     },
     {
       "tagName": "af-grid",
       "className": "AfriGrid",
       "filePath": "components/grid.js",
-      "slots": [
-        "default"
-      ],
+      "description": "AfriCode Grid Layout — <af-grid> A fully-featured, reactive responsive grid system. Attributes: min-width — Minimum column width before wrapping (default: 280px) gap — Grid gap spacing (default: 24px) columns — Fixed column count (overrides auto-fit / min-width) rows — Fixed row count for explici...",
+      "slots": ["default"],
       "attributes": {
         "min-width": {
           "type": "string"
@@ -1603,7 +748,9 @@
           "type": "string"
         },
         "dense": {
-          "type": "string"
+          "type": "boolean",
+          "default": false,
+          "required": false
         },
         "sidebar-side": {
           "type": "string"
@@ -1611,111 +758,121 @@
         "sidebar-width": {
           "type": "string"
         },
-        "": {
-          "type": "string"
-        }
-      },
-      "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-grid></af-grid>",
-      "securityNotes": "Sanitizes slot content"
-    },
-    {
-      "tagName": "af-modal",
-      "className": "AfriModal",
-      "filePath": "components/modal.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {
-        "open": {
-          "type": "string"
-        },
-        "theme": {
-          "type": "string"
-        },
-        "size": {
-          "type": "string"
-        },
         "aria-label": {
           "type": "string"
-        },
-        "aria-labelledby": {
-          "type": "string"
         }
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-modal></af-modal>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-grid>Content</af-grid>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
     },
     {
-      "tagName": "af-cultural-card",
-      "className": "CulturalCard",
-      "filePath": "components/cultural-card.js",
-      "slots": [
-        "default"
-      ],
+      "tagName": "af-hero",
+      "className": "AfriHero",
+      "filePath": "components/hero.js",
+      "description": "AfriHero Component High-impact hero section with support for patterns and rhythmic layout. <af-hero title=\"AfriCode\" subtitle=\"The Rhythmic Web Framework\" pattern=\"kente\"> </af-hero>",
+      "slots": ["default", "actions"],
       "attributes": {
-        "culture": {
-          "type": "string"
+        "title": {
+          "type": "string",
+          "default": "AfriCode",
+          "required": false
         },
-        "interactive": {
+        "subtitle": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "pattern": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "overlay": {
           "type": "string"
         }
       },
       "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-cultural-card></af-cultural-card>",
-      "securityNotes": "Sanitizes slot content"
+      "cssCustomProperties": ["--bg-base", "--text-main", "--text-muted", "--text-secondary"],
+      "example": "<af-hero title=\"AfriCode\">Content</af-hero>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
-      "tagName": "af-faq-accordion",
-      "className": "AfriFAQAccordion",
-      "filePath": "components/faq-accordion.js",
-      "slots": [
-        "default"
-      ],
-      "attributes": {},
+      "tagName": "af-icon",
+      "className": "AfriIcon",
+      "filePath": "components/icon.js",
+      "description": "",
+      "slots": [],
+      "attributes": {
+        "name": {
+          "type": "string",
+          "default": "circle",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "24",
+          "required": false
+        }
+      },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-faq-accordion></af-faq-accordion>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-icon name=\"circle\" size=\"24\"></af-icon>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
       "tagName": "af-input",
       "className": "AfriInput",
       "filePath": "components/input.js",
-      "slots": [
-        "default"
-      ],
+      "description": "AfriCode Input Component Form input with validation, icons, and cultural styling. Suitable for: All sectors requiring data collection",
+      "slots": [],
       "attributes": {
         "type": {
-          "type": "string"
+          "type": "string",
+          "default": "text",
+          "required": false
         },
         "name": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "label": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "placeholder": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "error": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "helper": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "theme": {
-          "type": "string"
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
         },
         "icon": {
-          "type": "string"
+          "type": "string",
+          "default": "",
+          "required": false
         },
         "required": {
-          "type": "string"
+          "type": "boolean",
+          "default": false,
+          "required": false
         },
         "aria-label": {
           "type": "string"
@@ -1729,52 +886,207 @@
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-input></af-input>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-input type=\"text\" theme=\"tanzania\"></af-input>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
-      "tagName": "af-stepper",
-      "className": "AfriStepper",
-      "filePath": "components/stepper.js",
-      "slots": [
-        "default"
+      "tagName": "af-kanga-card",
+      "className": "KangaCard",
+      "filePath": "components/kanga-card.js",
+      "description": "AfriCode Kanga Card Component A card component inspired by the traditional East African Kanga textile. Structure follows the authentic Kanga layout: - pindo: decorative border frame - mji: central content area - jina: Swahili proverb inscription slot",
+      "slots": ["default", "proverb"],
+      "attributes": {
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
+        },
+        "proverb": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "proverb-translation": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--radius-lg",
+        "--shadow-lg",
+        "--space-13",
+        "--space-21",
+        "--space-3",
+        "--space-8",
+        "--transition-base"
       ],
-      "attributes": {},
+      "example": "<af-kanga-card theme=\"tanzania\">Content</af-kanga-card>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-kyc-upload",
+      "className": "AfriKycUpload",
+      "filePath": "components/kyc-upload.js",
+      "description": "",
+      "slots": [],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        },
+        "max-size-mb": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--af-border",
+        "--af-danger",
+        "--af-font-family",
+        "--af-muted",
+        "--af-primary",
+        "--af-smart-border",
+        "--af-smart-danger",
+        "--af-smart-field-bg",
+        "--af-smart-muted",
+        "--af-smart-primary",
+        "--af-smart-primary-text",
+        "--af-smart-success",
+        "--af-smart-surface",
+        "--af-smart-text",
+        "--af-success",
+        "--af-surface",
+        "--af-surface-muted",
+        "--af-text"
+      ],
+      "example": "<af-kyc-upload></af-kyc-upload>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-language-switcher",
+      "className": "AfriLanguageSwitcher",
+      "filePath": "components/language-switcher.js",
+      "description": "AfriCode Language Switcher A premium dropdown that uses native language names.",
+      "slots": [],
+      "attributes": {
+        "current": {
+          "type": "string",
+          "default": "en",
+          "required": false
+        },
+        "open": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--accent-gold",
+        "--afri-void",
+        "--font-body",
+        "--glass-bg",
+        "--glass-border",
+        "--radius-md",
+        "--radius-sm",
+        "--text-primary"
+      ],
+      "example": "<af-language-switcher current=\"en\"></af-language-switcher>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-loader",
+      "className": "AfriLoader",
+      "filePath": "components/loader.js",
+      "description": "AfriCode Loading Spinner Component Cultural loading indicators using spinning Adinkra symbols or geometric rotation.",
+      "slots": [],
+      "attributes": {
+        "size": {
+          "type": "string",
+          "default": "40",
+          "required": false
+        },
+        "color": {
+          "type": "string",
+          "default": "currentColor",
+          "required": false
+        },
+        "type": {
+          "type": "string",
+          "default": "spiral",
+          "required": false
+        }
+      },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-stepper></af-stepper>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-loader size=\"40\" color=\"currentColor\" type=\"spiral\"></af-loader>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
-      "tagName": "af-ui-badge",
-      "className": "AfriUIBadge",
-      "filePath": "components/ui-badge.js",
-      "slots": [
-        "default"
-      ],
+      "tagName": "af-modal",
+      "className": "AfriModal",
+      "filePath": "components/modal.js",
+      "description": "AfriCode Modal/Dialog Component Accessible modal dialog with backdrop and animations. Suitable for: Confirmations, Forms, Details view, Alerts",
+      "slots": ["default", "header", "footer"],
       "attributes": {
-        "variant": {
-          "type": "string"
+        "open": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
         },
         "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["sm", "md", "lg", "full"]
+        },
+        "aria-label": {
           "type": "string"
         },
-        "pill": {
+        "aria-labelledby": {
+          "type": "string",
+          "default": "modal-title",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-modal theme=\"tanzania\" size=\"md\" aria-labelledby=\"modal-title\">Content</af-modal>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-motion",
+      "className": null,
+      "filePath": "components/motion.js",
+      "description": "af-motion A wrapper component that bridges the gap between Web Components and Framer Motion's vanilla JS animation engine. Usage: <af-motion animate='{\"y\": [20, 0], \"opacity\": [0, 1]}'> <div class=\"content\">...</div> </af-motion>",
+      "slots": ["default"],
+      "attributes": {
+        "animate": {
+          "type": "string"
+        },
+        "transition": {
           "type": "string"
         }
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-ui-badge></af-ui-badge>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-motion>Content</af-motion>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
     },
     {
       "tagName": "af-nav-drawer",
       "className": "AfriNavDrawer",
       "filePath": "components/nav-drawer.js",
-      "slots": [
-        "default"
-      ],
+      "description": "AfriCode Navigation Drawer Component A responsive navigation drawer that works on mobile and desktop with smooth animations and accessibility features.",
+      "slots": ["title", "content"],
       "attributes": {
         "open": {
           "type": "string"
@@ -1786,36 +1098,1119 @@
           "type": "string"
         },
         "overlay": {
-          "type": "string"
+          "type": "boolean",
+          "default": false,
+          "required": false
         }
       },
       "events": [],
-      "cssCustomProperties": [],
-      "example": "<af-nav-drawer></af-nav-drawer>",
-      "securityNotes": "Sanitizes slot content"
+      "cssCustomProperties": [
+        "--af-bg",
+        "--af-border-color",
+        "--af-hover-bg",
+        "--af-primary",
+        "--af-shadow-lg",
+        "--af-text"
+      ],
+      "example": "<af-nav-drawer>Content</af-nav-drawer>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     },
     {
-      "tagName": "af-kanga-card",
-      "className": "KangaCard",
-      "filePath": "components/kanga-card.js",
-      "slots": [
-        "default"
-      ],
+      "tagName": "af-navbar",
+      "className": "AfriNavbar",
+      "filePath": "components/navbar.js",
+      "description": "AfriCode Navigation Bar Component Responsive navigation with logo, links, and mobile menu. Suitable for: All websites and web applications",
+      "slots": ["default"],
       "attributes": {
         "theme": {
+          "type": "string",
+          "default": "dark",
+          "required": false,
+          "enum": ["dark", "tanzania", "maasai", "ndebele"]
+        },
+        "logo": {
+          "type": "string",
+          "default": "AfriCode",
+          "required": false
+        },
+        "sticky": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--afri-gold",
+        "--afri-green",
+        "--bg-base",
+        "--glass-bg",
+        "--glass-border",
+        "--nav-height",
+        "--text-muted",
+        "--text-primary"
+      ],
+      "example": "<af-navbar theme=\"dark\" logo=\"AfriCode\">Content</af-navbar>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-newsletter-signup",
+      "className": "AfriNewsletterSignup",
+      "filePath": "components/newsletter-signup.js",
+      "description": "AfriCode Newsletter Signup Simple email capture component.",
+      "slots": [],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-newsletter-signup></af-newsletter-signup>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-pagination",
+      "className": "AfriPagination",
+      "filePath": "components/pagination.js",
+      "description": "AfriCode Pagination Simple pagination control for lists.",
+      "slots": [],
+      "attributes": {
+        "page": {
           "type": "string"
         },
-        "proverb": {
-          "type": "string"
-        },
-        "proverb-translation": {
+        "pages": {
           "type": "string"
         }
       },
       "events": [],
       "cssCustomProperties": [],
-      "example": "<af-kanga-card></af-kanga-card>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-pagination></af-pagination>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-pattern-showcase",
+      "className": "PatternShowcase",
+      "filePath": "components/pattern-showcase.js",
+      "description": "AfriCode Pattern Showcase Component Interactive gallery displaying all African cultural patterns with hover effects and pattern information.",
+      "slots": [],
+      "attributes": {
+        "region": {
+          "type": "string",
+          "default": "all",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["sm", "md", "lg"]
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-pattern-showcase region=\"all\" size=\"md\"></af-pattern-showcase>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-pricing-card",
+      "className": "AfriPricingCard",
+      "filePath": "components/pricing-card.js",
+      "description": "AfriCode Pricing Card Component Pricing plan card for SaaS and business websites.",
+      "slots": ["default", "action"],
+      "attributes": {
+        "title": {
+          "type": "string",
+          "default": "Standard",
+          "required": false
+        },
+        "price": {
+          "type": "string",
+          "default": "$49",
+          "required": false
+        },
+        "frequency": {
+          "type": "string",
+          "default": "per month",
+          "required": false
+        },
+        "highlight": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-pricing-card title=\"Standard\" price=\"$49\" frequency=\"per month\">Content</af-pricing-card>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-product-card",
+      "className": "AfriProductCard",
+      "filePath": "components/product-card.js",
+      "description": "AfriCode Product Card Product display card for e-commerce pages.",
+      "slots": [],
+      "attributes": {
+        "title": {
+          "type": "string",
+          "default": "Product",
+          "required": false
+        },
+        "price": {
+          "type": "string",
+          "default": "0",
+          "required": false
+        },
+        "image": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "currency": {
+          "type": "string",
+          "default": "$",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-product-card title=\"Product\" price=\"0\" currency=\"$\"></af-product-card>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-progress",
+      "className": "AfriProgress",
+      "filePath": "components/progress.js",
+      "description": "AfriCode Progress Bar Component Progress indicators for loading, completion, and metrics. Suitable for: File uploads, Course progress, Health goals, Downloads",
+      "slots": [],
+      "attributes": {
+        "value": {
+          "type": "string"
+        },
+        "max": {
+          "type": "string"
+        },
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele", "gold", "gradient"]
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["sm", "md", "lg"]
+        },
+        "label": {
+          "type": "string"
+        },
+        "animated": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-progress theme=\"tanzania\" size=\"md\"></af-progress>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-react",
+      "className": "AfriReact",
+      "filePath": "components/react.js",
+      "description": "AfriCode React Interoperability Wrapper Mounts a React component tree inside an AfriCode Web Component's Shadow DOM. This allows teams to embed React views within AfriCode pages without replacing the framework's routing, build, or HMR systems. Usage: import { AfriReact } from 'africode/components...",
+      "slots": [],
+      "attributes": {
+        "component": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-react></af-react>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-search-box",
+      "className": "AfriSearchBox",
+      "filePath": "components/search-box.js",
+      "description": "AfriCode Search Box Search input with debounced emit for live search.",
+      "slots": [],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-search-box></af-search-box>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-section",
+      "className": "AfriSection",
+      "filePath": "components/section.js",
+      "description": "AfriCode Content Section Standardized vertical spacing and containerization.",
+      "slots": ["default"],
+      "attributes": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--bg-base",
+        "--bg-surface",
+        "--glass-border",
+        "--page-max-width",
+        "--text-primary"
+      ],
+      "example": "<af-section>Content</af-section>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-select",
+      "className": "AfriSelect",
+      "filePath": "components/select.js",
+      "description": "AfriCode Select/Dropdown Component Custom styled select dropdown for forms. Suitable for: Forms, Filters, Settings, Language selection",
+      "slots": ["default"],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "Select an option",
+          "required": false
+        },
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
+        },
+        "error": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "required": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "aria-label": {
+          "type": "string"
+        },
+        "aria-describedby": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-select placeholder=\"Select an option\" theme=\"tanzania\">Content</af-select>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-sidebar",
+      "className": "AfriSidebar",
+      "filePath": "components/sidebar.js",
+      "description": "AfriCode Sidebar Component Collapsible side navigation with pattern header. Reactively binded to the Global Store.",
+      "slots": ["default"],
+      "attributes": {
+        "position": {
+          "type": "string",
+          "default": "left",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": ["--ease-drum"],
+      "example": "<af-sidebar position=\"left\">Content</af-sidebar>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-simple-chart",
+      "className": "AfriSimpleChart",
+      "filePath": "components/simple-chart.js",
+      "description": "AfriCode Simple Chart Tiny chart wrapper for simple bar/line charts using Canvas.",
+      "slots": [],
+      "attributes": {
+        "type": {
+          "type": "string",
+          "default": "bar",
+          "required": false
+        },
+        "data": {
+          "type": "string",
+          "default": "[]",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-simple-chart type=\"bar\" data=\"[]\"></af-simple-chart>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-skeleton",
+      "className": "AfriSkeleton",
+      "filePath": "components/skeleton.js",
+      "description": "AfriCode Skeleton Component Loading placeholder with shimmer animation.",
+      "slots": [],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "text",
+          "required": false,
+          "enum": ["text", "title", "avatar", "card", "button"]
+        },
+        "width": {
+          "type": "string",
+          "default": "100%",
+          "required": false
+        },
+        "height": {
+          "type": "string",
+          "default": "auto",
+          "required": false
+        },
+        "lines": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-skeleton variant=\"text\" width=\"100%\" height=\"auto\"></af-skeleton>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-stepper",
+      "className": "AfriStepper",
+      "filePath": "components/stepper.js",
+      "description": "AfriCode Stepper Multi-step wizard component.",
+      "slots": [],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-stepper></af-stepper>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-table",
+      "className": "AfriTable",
+      "filePath": "components/table.js",
+      "description": "AfriCode Data Table Component Sortable, paginated data table with cultural theming. Suitable for: Finance dashboards, Admin panels, Healthcare records, Inventory",
+      "slots": [],
+      "attributes": {
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
+        },
+        "striped": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "hoverable": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-table theme=\"tanzania\"></af-table>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-tabs",
+      "className": "AfriTabs",
+      "filePath": "components/tabs.js",
+      "description": "AfriCode Tabs Component Tabbed navigation for organized content sections. Suitable for: Dashboards, Settings, Product details, Documentation",
+      "slots": ["tabs"],
+      "attributes": {
+        "theme": {
+          "type": "string",
+          "default": "tanzania",
+          "required": false,
+          "enum": ["tanzania", "maasai", "ndebele"]
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-tabs theme=\"tanzania\">Content</af-tabs>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-team-grid",
+      "className": "AfriTeamGrid",
+      "filePath": "components/team-grid.js",
+      "description": "AfriCode Team Grid Displays team members in a responsive grid.",
+      "slots": ["default"],
+      "attributes": {},
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-team-grid>Content</af-team-grid>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-testimonial",
+      "className": "AfriTestimonial",
+      "filePath": "components/testimonial.js",
+      "description": "AfriCode Testimonial Component Card for customer quotes and endorsement sections.",
+      "slots": ["default"],
+      "attributes": {
+        "author": {
+          "type": "string",
+          "default": "Customer",
+          "required": false
+        },
+        "role": {
+          "type": "string",
+          "default": "Founder",
+          "required": false
+        },
+        "company": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-testimonial author=\"Customer\" role=\"Founder\">Content</af-testimonial>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-theme-toggle",
+      "className": null,
+      "filePath": "components/theme-toggle.js",
+      "description": "",
+      "slots": [],
+      "attributes": {},
+      "events": [
+        {
+          "name": "theme-changed",
+          "detail": {
+            "type": "object"
+          }
+        }
+      ],
+      "cssCustomProperties": [
+        "--afri-obsidian",
+        "--bg-surface-elevated",
+        "--border-color",
+        "--brand-green",
+        "--ease-snap",
+        "--font-body",
+        "--radius-lg",
+        "--space-13",
+        "--space-8",
+        "--text-main"
+      ],
+      "example": "<af-theme-toggle></af-theme-toggle>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-toast",
+      "className": "AfriToast",
+      "filePath": "components/toast.js",
+      "description": "AfriCode Toast Component Notification toasts with customizable types and auto-dismiss.",
+      "slots": [],
+      "attributes": {
+        "type": {
+          "type": "string",
+          "default": "info",
+          "required": false,
+          "enum": ["success", "error", "warning", "info"]
+        },
+        "message": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "duration": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-toast type=\"info\"></af-toast>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-tooltip",
+      "className": "AfriTooltip",
+      "filePath": "components/tooltip.js",
+      "description": "AfriCode Tooltip Component Hover tooltips with positioning options.",
+      "slots": ["default"],
+      "attributes": {
+        "text": {
+          "type": "string",
+          "default": "Tooltip",
+          "required": false
+        },
+        "position": {
+          "type": "string",
+          "default": "top",
+          "required": false,
+          "enum": ["top", "bottom", "left", "right"]
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-tooltip text=\"Tooltip\" position=\"top\">Content</af-tooltip>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-transaction-ledger",
+      "className": "AfriTransactionLedger",
+      "filePath": "components/transaction-ledger.js",
+      "description": "",
+      "slots": [],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--af-border",
+        "--af-danger",
+        "--af-font-family",
+        "--af-muted",
+        "--af-smart-border",
+        "--af-smart-danger",
+        "--af-smart-muted",
+        "--af-smart-surface",
+        "--af-smart-text",
+        "--af-surface",
+        "--af-text"
+      ],
+      "example": "<af-transaction-ledger></af-transaction-ledger>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
+    },
+    {
+      "tagName": "af-ui-avatar",
+      "className": "AfriUIAvatar",
+      "filePath": "components/ui-avatar.js",
+      "description": "AfriCode UI Avatar User avatar component with initials fallback and optional badge.",
+      "slots": [],
+      "attributes": {
+        "src": {
+          "type": "string"
+        },
+        "initials": {
+          "type": "string",
+          "default": "AC",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false
+        },
+        "badge": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-avatar initials=\"AC\" size=\"md\"></af-ui-avatar>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-badge",
+      "className": "AfriUIBadge",
+      "filePath": "components/ui-badge.js",
+      "description": "AfriCode UI Badge A minimal badge component for status labels and counters.",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "secondary",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false
+        },
+        "pill": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": ["--af-ui-badge-bg"],
+      "example": "<af-ui-badge variant=\"secondary\" size=\"md\">Content</af-ui-badge>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-button",
+      "className": "AfriUIButton",
+      "filePath": "components/ui-button.js",
+      "description": "AfriCode UI Button A shadcn-style button component with variant and size options. Works well with Tailwind-style theming and Shadow DOM.",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "primary",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["lg", "md", "sm"]
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "loading": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "full-width": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "aria-label": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-button variant=\"primary\" size=\"md\">Content</af-ui-button>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-card",
+      "className": "AfriUICard",
+      "filePath": "components/ui-card.js",
+      "description": "AfriCode UI Card A lightweight card component for content grouping. Provides subtle elevation and variant support.",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "elevated",
+          "required": false
+        },
+        "bordered": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "clickable": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-card variant=\"elevated\">Content</af-ui-card>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-chip",
+      "className": "AfriUIChip",
+      "filePath": "components/ui-chip.js",
+      "description": "AfriCode UI Chip Compact pill element for tags, status chips, and inline metadata.",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "neutral",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false
+        },
+        "dismissible": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-chip variant=\"neutral\" size=\"md\">Content</af-ui-chip>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-input",
+      "className": "AfriUIInput",
+      "filePath": "components/ui-input.js",
+      "description": "AfriCode UI Input A styled input component with label support for forms and data entry.",
+      "slots": [],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "type": {
+          "type": "string",
+          "default": "text",
+          "required": false
+        },
+        "value": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "error": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-input type=\"text\"></af-ui-input>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-popover",
+      "className": "AfriUIPopover",
+      "filePath": "components/ui-popover.js",
+      "description": "AfriCode UI Popover A small popover panel for contextual actions and menus.",
+      "slots": ["default"],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "Open",
+          "required": false
+        },
+        "open": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-popover label=\"Open\">Content</af-ui-popover>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-progress-ring",
+      "className": "AfriUIProgressRing",
+      "filePath": "components/ui-progress-ring.js",
+      "description": "AfriCode UI Progress Ring Circular progress indicator that pairs well with dashboard metrics.",
+      "slots": [],
+      "attributes": {
+        "value": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-progress-ring></af-ui-progress-ring>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-select",
+      "className": "AfriUISelect",
+      "filePath": "components/ui-select.js",
+      "description": "AfriCode UI Select A styled select component with label support and custom appearance.",
+      "slots": ["default"],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "Select an option",
+          "required": false
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "error": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-select placeholder=\"Select an option\">Content</af-ui-select>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-stat",
+      "className": "AfriUIStat",
+      "filePath": "components/ui-stat.js",
+      "description": "AfriCode UI Stat Metric summary card for dashboard statistics.",
+      "slots": [],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "Metric",
+          "required": false
+        },
+        "value": {
+          "type": "string",
+          "default": "0",
+          "required": false
+        },
+        "delta": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "trend": {
+          "type": "string",
+          "default": "neutral",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-stat label=\"Metric\" value=\"0\" trend=\"neutral\"></af-ui-stat>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-switch",
+      "className": "AfriUISwitch",
+      "filePath": "components/ui-switch.js",
+      "description": "AfriCode UI Switch A form control switch component with accessible state.",
+      "slots": [],
+      "attributes": {
+        "checked": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-switch size=\"md\"></af-ui-switch>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-table",
+      "className": "AfriUITable",
+      "filePath": "components/ui-table.js",
+      "description": "AfriCode UI Table A styled table component for dashboard and data display.",
+      "slots": ["default"],
+      "attributes": {
+        "striped": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "bordered": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "compact": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-table>Content</af-ui-table>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-tabs",
+      "className": "AfriUITabs",
+      "filePath": "components/ui-tabs.js",
+      "description": "AfriCode UI Tabs A simple tabbed interface for content panels.",
+      "slots": ["default"],
+      "attributes": {
+        "active": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-tabs>Content</af-ui-tabs>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-tag",
+      "className": "AfriUITag",
+      "filePath": "components/ui-tag.js",
+      "description": "AfriCode UI Tag Simple inline tag for metadata, status, and category labels.",
+      "slots": ["default"],
+      "attributes": {
+        "variant": {
+          "type": "string",
+          "default": "secondary",
+          "required": false
+        },
+        "size": {
+          "type": "string",
+          "default": "md",
+          "required": false,
+          "enum": ["sm", "md", "lg"]
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-tag variant=\"secondary\" size=\"md\">Content</af-ui-tag>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-textarea",
+      "className": "AfriUITextarea",
+      "filePath": "components/ui-textarea.js",
+      "description": "AfriCode UI Textarea Styled textarea component for forms and content entry.",
+      "slots": [],
+      "attributes": {
+        "label": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "rows": {
+          "type": "string",
+          "default": "4",
+          "required": false
+        },
+        "disabled": {
+          "type": "boolean",
+          "default": false,
+          "required": false
+        },
+        "error": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-textarea rows=\"4\"></af-ui-textarea>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-ui-tooltip",
+      "className": "AfriUITooltip",
+      "filePath": "components/ui-tooltip.js",
+      "description": "AfriCode UI Tooltip Lightweight tooltip component for inline help and hover hints.",
+      "slots": ["default"],
+      "attributes": {
+        "text": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "position": {
+          "type": "string",
+          "default": "top",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-ui-tooltip position=\"top\">Content</af-ui-tooltip>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-video-player",
+      "className": "AfriVideoPlayer",
+      "filePath": "components/video-player.js",
+      "description": "AfriCode Video Player Lightweight video player wrapper.",
+      "slots": [],
+      "attributes": {
+        "src": {
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        "poster": {
+          "type": "string",
+          "default": "",
+          "required": false
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [],
+      "example": "<af-video-player></af-video-player>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
+    },
+    {
+      "tagName": "af-wallet-balance",
+      "className": "AfriWalletBalance",
+      "filePath": "components/wallet-balance.js",
+      "description": "",
+      "slots": [],
+      "attributes": {
+        "endpoint": {
+          "type": "string"
+        }
+      },
+      "events": [],
+      "cssCustomProperties": [
+        "--af-border",
+        "--af-danger",
+        "--af-font-family",
+        "--af-muted",
+        "--af-smart-border",
+        "--af-smart-danger",
+        "--af-smart-muted",
+        "--af-smart-surface",
+        "--af-smart-text",
+        "--af-surface",
+        "--af-text"
+      ],
+      "example": "<af-wallet-balance></af-wallet-balance>",
+      "securityNotes": "Writes to shadowRoot.innerHTML directly; validate any value passed in as an attribute."
     }
   ],
   "forbiddenPatterns": [
