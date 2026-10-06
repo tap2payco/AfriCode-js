@@ -1,1 +1,15 @@
+# Mirror the three checks CI runs (.github/workflows/ci.yml) so a clean
+# pipeline is verified before anything leaves the machine.
+#
+# pre-commit only lints STAGED files, so a problem in a file nobody is
+# currently editing goes unnoticed. That is how a duplicate function
+# declaration in core/patterns.js — a fatal parse error that made ESLint
+# skip the whole module — survived 54 commits before it was found.
+# Linting the whole repo here closes that gap.
+#
+# Fail fast: lint is quickest, build is slowest.
+set -e
+
+bun run lint
 bun test
+bun run build
