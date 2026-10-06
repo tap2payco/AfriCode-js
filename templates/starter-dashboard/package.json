@@ -9,6 +9,6 @@
     "migrate": "bun run ./bin/africode.js migrate"
   },
   "dependencies": {
-"@africode/core": "^5.0.12"
+"@africode/core": "^5.0.13"
   }
 }

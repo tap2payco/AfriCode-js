@@ -1,6 +1,6 @@
 {
   "name": "africode-marketing-site",
-  "version": "5.0.11",
+  "version": "5.0.13",
   "description": "Marketing site for AfriCode's Bun-native runtime, Web Components, starters, and A2UI schema flow.",
   "main": "index.html",
   "scripts": {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * AfriCode v5.0.0 Demo
+ * AfriCode v5 Demo
  * Showcasing Bun-native runtime, A2UI protocol, and fintech compliance
  */
 
@@ -11,7 +11,7 @@ import { html } from './core/html.js';
 import { createReactiveState } from './core/state.js';
 
 // Initialize Bun-native runtime
-console.log('🚀 Initializing AfriCode v5.0.0...');
+console.log('🚀 Initializing AfriCode v5...');
 
 const runtime = initBunRuntime({
     server: { port: 3000 },
@@ -157,7 +157,7 @@ runtime.server.route('GET', '/', async () => {
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>AfriCode v5.0.0 Demo</title>
+            <title>AfriCode v5 Demo</title>
             <style>
                 body {
                     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -197,7 +197,7 @@ runtime.server.route('GET', '/', async () => {
         </head>
         <body>
             <div class="container">
-                <h1>🚀 AfriCode v5.0.0 Demo</h1>
+                <h1>🚀 AfriCode v5 Demo</h1>
                 <p>Bun-native framework with generative AI, fintech compliance, and real-time performance</p>
 
                 <div class="metric">

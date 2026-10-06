@@ -9,6 +9,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, extname } from 'path';
 
+// Track the real package version so the manifest cannot drift out of date
+const { version: PKG_VERSION } = JSON.parse(readFileSync('package.json', 'utf8'));
+
 const COMPONENTS_DIR = 'components';
 const OUTPUT_FILE = 'COMPONENT_SCHEMA.json';
 
@@ -63,7 +66,7 @@ function generateSchema() {
   });
 
   const schema = {
-    version: "5.0.0",
+    version: PKG_VERSION,
     timestamp: new Date().toISOString(),
     components,
     forbiddenPatterns: [

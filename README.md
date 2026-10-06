@@ -3,7 +3,7 @@
 > **Autonomous Framework for African Digital Economy**  
 > Bridging AI safety, fintech compliance, and cultural heritage through high-performance web architecture.
 
-![Version: 5.0.12](https://img.shields.io/badge/Version-5.0.12-green.svg)
+![Version: 5.0.13](https://img.shields.io/badge/Version-5.0.13-green.svg)
 ![Status: Cloud Ready](https://img.shields.io/badge/Status-Cloud%20Ready-brightgreen.svg)
 ![AMD AI Cloud: $100 Credits](https://img.shields.io/badge/AMD%20AI%20Cloud-%24100%20Credits-orange.svg)
 ![Alibaba Cloud: Free Tier](https://img.shields.io/badge/Alibaba%20Cloud-Free%20Tier-blue.svg)

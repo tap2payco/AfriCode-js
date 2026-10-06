@@ -4,7 +4,7 @@ All notable changes to the **AfriCode Framework** will be documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [5.0.13] - 2026-10-06
 
 ### Fixed
 - **`core/patterns.js` failed to parse**: `generateSwazi` and `generateXhosa` were each declared twice. ESLint aborted on the file, so the whole module went unlinted. Removed the stale first copy of each; the surviving definitions are the ones that already won at runtime and that `cultural-card.js` expects.

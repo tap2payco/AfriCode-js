@@ -1,6 +1,6 @@
 {
   "name": "@africode/core",
-  "version": "5.0.12",
+  "version": "5.0.13",
   "description": "Bun-native full-stack framework with generative AI, fintech compliance, and real-time performance - built for Tanzanian digital economy",
   "module": "core/sdk.js",
   "main": "core/sdk.js",

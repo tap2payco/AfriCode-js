@@ -1,5 +1,5 @@
 /**
- * AfriCode v5.0.0 - Autonomous Framework Entry Point
+ * AfriCode v5 - Autonomous Framework Entry Point
  * African-centric full-stack framework with AI safety and fintech compliance
  */
 
@@ -17,7 +17,7 @@ import {
     DatabaseError, ComponentError
 } from '../core/errors.js';
 
-// v5.0.0 autonomous features
+// v5 autonomous features
 import { initA2UI, A2UIRenderer, A2UIProtocol } from '../core/a2ui.js';
 import { NIDAClient, TIPSClient, AMLComplianceEngine, ComplianceMiddleware } from '../core/compliance.js';
 import { initBunRuntime, HotReloadEngine, BunHTTPServer, BunDatabase, PerformanceMonitor } from '../core/bun-runtime.js';
@@ -60,7 +60,7 @@ export class AfriCode {
      * Initialize the autonomous framework
      */
     async initialize(): Promise<void> {
-        console.log('🚀 Initializing AfriCode v5.0.0...');
+        console.log('🚀 Initializing AfriCode v5...');
 
         // Initialize Bun runtime
         await initBunRuntime();
@@ -170,7 +170,7 @@ export {
     ComponentError
 };
 
-// v5.0.0 autonomous exports
+// v5 autonomous exports
 export {
     initA2UI,
     A2UIRenderer,
