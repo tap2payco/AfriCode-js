@@ -163,6 +163,13 @@ describe('COMPONENT_SCHEMA.json (committed manifest)', () => {
     }
   });
 
+  it('is reproducible, so drift is detectable', () => {
+    // The manifest used to carry a generation timestamp, which meant every run
+    // produced a diff and "is this up to date?" was unanswerable. Keep it
+    // stable so a stale manifest is a real, visible difference.
+    expect(schema).not.toHaveProperty('timestamp');
+  });
+
   it('carries real attribute metadata, not bare string stubs', () => {
     const attrs = schema.components.flatMap((c) => Object.values(c.attributes));
     expect(attrs.length).toBeGreaterThan(200);

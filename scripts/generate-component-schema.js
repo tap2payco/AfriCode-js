@@ -15,6 +15,7 @@
 
 import { readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, extname } from 'path';
+import { format, resolveConfig } from 'prettier';
 import { extractComponentMetadata, NON_COMPONENT_FILES } from '../core/a2ui-extract.js';
 
 // Track the real package version so the manifest cannot drift out of date
@@ -23,7 +24,7 @@ const { version: PKG_VERSION } = JSON.parse(readFileSync('package.json', 'utf8')
 const COMPONENTS_DIR = 'components';
 const OUTPUT_FILE = 'COMPONENT_SCHEMA.json';
 
-function generateSchema() {
+async function generateSchema() {
   const componentFiles = readdirSync(COMPONENTS_DIR)
     .filter((file) => extname(file) === '.js' && !NON_COMPONENT_FILES.includes(file))
     .sort();
@@ -44,7 +45,10 @@ function generateSchema() {
 
   const schema = {
     version: PKG_VERSION,
-    timestamp: new Date().toISOString(),
+    // Deliberately no generation timestamp: it made every regeneration produce
+    // a diff, so "is the manifest up to date?" could never be answered. Git
+    // records when this file changed. Reproducible output is what lets
+    // tests/unit/a2ui-extract.test.js assert the manifest matches the source.
     components,
     forbiddenPatterns: [
       'eval()',
@@ -54,7 +58,16 @@ function generateSchema() {
     ],
   };
 
-  writeFileSync(OUTPUT_FILE, `${JSON.stringify(schema, null, 2)}\n`);
+  // Format with prettier so the generator and the lint-staged pre-commit hook
+  // agree. Writing raw JSON.stringify output meant the hook reformatted the
+  // file and the next regeneration undid it, forever.
+  const prettierConfig = await resolveConfig(OUTPUT_FILE);
+  const json = await format(JSON.stringify(schema, null, 2), {
+    ...prettierConfig,
+    filepath: OUTPUT_FILE,
+    parser: 'json',
+  });
+  writeFileSync(OUTPUT_FILE, json);
 
   // Report coverage so gaps are visible rather than silently shipped
   const attrs = components.flatMap((c) => Object.values(c.attributes));
@@ -78,4 +91,4 @@ function generateSchema() {
   }
 }
 
-generateSchema();
+await generateSchema();
