@@ -23,7 +23,10 @@ export default function HomePage({ data }) {
           <div>
             <span class="eyebrow">Website starter</span>
             <h1>Launch a fast, structured site with AfriCode.</h1>
-            <p class="hero-copy">A production-minded starter for product pages, service sites, and content launches with clean sections, theme tokens, and a contact-ready call to action.</p>
+            <p class="hero-copy">
+              A production-minded starter for product pages, service sites, and content launches
+              with clean sections, theme tokens, and a contact-ready call to action.
+            </p>
             <div class="hero-actions">
               <a class="button primary" href="#contact">Start a project</a>
               <a class="button" href="#features">Explore sections</a>
@@ -91,7 +94,9 @@ export default function HomePage({ data }) {
           <div>
             <span class="eyebrow">Contact</span>
             <h2>Connect this CTA to your own endpoint.</h2>
-            <p class="muted">The `.env.example` file includes contact and newsletter placeholders.</p>
+            <p class="muted">
+              The <code>.env.example</code> file includes contact and newsletter placeholders.
+            </p>
           </div>
           <form class="signup">
             <input type="email" placeholder="you@example.com" aria-label="Email address" />
@@ -111,6 +116,6 @@ export default function HomePage({ data }) {
           event.currentTarget.querySelector('button').textContent = 'Received';
         });
       </script>
-    `
+    `,
   });
 }
