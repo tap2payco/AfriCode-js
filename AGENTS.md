@@ -1,6 +1,25 @@
-# 🤖 AGENTS.md — AfriCode v5.0.0 Robot-First Specification
+# 🤖 AGENTS.md — AfriCode v5 Robot-First Specification
 
 **Purpose**: This document defines the canonical technology stack, coding conventions, and framework grammar for all AI agents building on AfriCode. It ensures generated code is "native" and secure.
+
+> ## ⚠️ Read this before generating fintech code
+>
+> The web framework is implemented and usable. **The fintech compliance modules
+> are scaffolding.** `LipaNambaJourney` and `AMLComplianceEngine` model the shape
+> of a Bank of Tanzania payment lifecycle but do not contact NIDA, TIPS or the
+> FIU, and do not persist payment state. Their integration methods throw unless
+> constructed with `{ mockCompliance: true }` / `{ mockReporting: true }`.
+>
+> So, when generating code:
+>
+> - **Do not** present a `LipaNambaJourney` flow as a working payment. It returns
+>   `MOCK_TIPS_`-prefixed transaction ids and screens nobody.
+> - **Do not** claim AML/FIU reporting happens. Nothing is filed.
+> - **Do** use `NIDACIGMiddleware` for signing — that part is real Ed25519 — but
+>   say it has not been verified against a live CIG endpoint.
+> - **Do** tell the user which parts are stubs when you scaffold a payment flow.
+>
+> See the Module status table in README.md for the full breakdown.
 
 **Last Updated**: October 6, 2026  
 **Framework Version**: 5.0.13  
@@ -37,8 +56,9 @@
 
 - **Authentication**: Session-based (HttpOnly cookies + SameSite=Strict)
 - **Hashing**: Argon2id (built into Bun)
-- **Fintech Compliance**: NIDA CIG + TIPS + AML/FIU middleware
-- **Cryptography**: Ed25519 for message signing (Bun.crypto)
+- **Fintech Compliance**: NIDA CIG signing implemented; TIPS submission and FIU
+  filing are **not implemented** (scaffold — see the warning above)
+- **Cryptography**: Ed25519 for message signing, via `node:crypto` sign/verify
 - **CORS**: Frame-based origin isolation via Web Components
 
 ---
@@ -84,35 +104,12 @@ AfriCode/
 │   ├── wallet-balance.js        # Wallet balance display
 │   ├── transaction-ledger.js    # Transaction list
 │   └── [83 registered components - see COMPONENT_SCHEMA.json for the full list]
-├── samples/                      # 🆕 Hand-curated LLM examples
+├── samples/                      # Hand-curated LLM examples
 │   ├── README.md                # Usage guide for agents
-│   ├── basic-app/               # Minimal app (5 files)
-│   │   ├── package.json
-│   │   ├── pages/index.html
-│   │   ├── styles/theme.css
-│   │   └── core/app.js
-│   ├── fintech-kiosk/           # Payment flow (Lipa Namba)
-│   │   ├── pages/
-│   │   │   ├── index.html       # Entry
-│   │   │   ├── [payment-id].html # Dynamic route
-│   │   │   └── api/payment.js
-│   │   ├── components/
-│   │   │   ├── payment-form.js
-│   │   │   ├── nida-verify.js
-│   │   │   └── confirmation.js
-│   │   └── core/
-│   │       ├── merchant-service.js
-│   │       └── compliance-check.js
-│   ├── cultural-showcase/       # Pattern display
-│   │   ├── pages/
-│   │   ├── components/
-│   │   └── core/pattern-service.js
-│   ├── admin-dashboard/         # Multi-user app
-│   │   ├── pages/auth/login.html
-│   │   ├── pages/dashboard/
-│   │   ├── components/data-table.js
-│   │   └── middleware/auth-check.js
-│   └── [8+ regional examples]
+│   ├── basic-app/               # Minimal app
+│   └── fintech-kiosk/           # Payment flow (scaffold — see warning above)
+│       ├── core/payment-engine.js
+│       └── middleware/compliance-check.js
 ├── migrations/                   # SQL schema versioning
 │   └── 001_initial_schema.sql   # Base schema with compliance fields
 ├── styles/                       # Design tokens
@@ -126,14 +123,12 @@ AfriCode/
 │   │   └── [compliance tests]
 │   ├── integration/             # 20% integration tests
 │   │   ├── a2ui.test.js
-│   │   ├── router.test.js
-│   │   ├── nida-flow.test.js    # NIDA verification
-│   │   ├── tips-payment.test.js # TIPS payment
-│   │   └── aml-screening.test.js
+│   │   ├── nida-flow.test.js    # Ed25519 signing + MITM rejection
+│   │   ├── lipa-namba.test.js   # payment orchestration (stubs)
+│   │   ├── hmr-workflow.test.js
+│   │   └── fresh-install.test.js
 │   └── e2e/                     # 10% critical journeys
-│       ├── signup-nida.test.js  # Register + verify
-│       ├── lipa-namba.test.js   # Payment flow
-│       └── merchant-checkout.test.js
+│       └── lipa-namba.test.js   # full journey against stubs
 ├── package.json                  # Main entry point metadata
 ├── bunfig.toml                   # Bun configuration
 ├── tsconfig.json                 # TypeScript settings (optional)
@@ -297,90 +292,79 @@ export function complianceCheck(handler) {
 
 ## 🔐 Fintech Compliance Grammar
 
-### NIDA Verification Flow
+> The examples below show the **real** API surface. Note which parts run and
+> which throw. The previous version of this section showed helper functions
+> (`signRequest`, `callTIPS`, `queryFIUList`, `queueAMLReport`,
+> `getDailyTransactionTotal`) that do not exist anywhere in the package.
+
+### NIDA Verification — implemented
+
+`NIDACIGMiddleware` signs with Ed25519 and verifies NIDA's response signature.
+It throws rather than sending an unsigned request, and throws on a signature it
+cannot verify. Not yet exercised against a live CIG endpoint.
 
 ```javascript
-// core/nida-cig-middleware.js (NIDACIGMiddleware)
-export async function verifyNIDA(nin, pin) {
-  // Step 1: Sign request with Ed25519 private key
-  const signature = await signRequest({ nin, timestamp: Date.now() }, privateKey);
+// core/nida-cig-middleware.js
+import { NIDACIGMiddleware } from '@africode/core/core/nida-cig-middleware.js';
 
-  // Step 2: Call CIG endpoint over TLS 1.3
-  const response = await fetch('https://api.nida.go.tz/cig/verify', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Signature': signature,
-      'X-Client-Id': 'africode-v5',
-    },
-    body: JSON.stringify({ nin, pin }),
-  });
+const nida = new NIDACIGMiddleware({
+  clientId: process.env.NIDA_CLIENT_ID,
+  privateKeyPem: process.env.NIDA_PRIVATE_KEY, // Ed25519, PKCS#8 PEM
+  publicKeyPem: process.env.NIDA_PUBLIC_KEY, // Ed25519, SPKI PEM
+  nidaPublicKeyPem: process.env.NIDA_SERVER_KEY, // verifies the response
+  vpnConfig: { enabled: true },
+});
 
-  // Step 3: Validate response signature
-  const data = await response.json();
-  const isValid = await verifySignature(data, data.signature, nidaPublicKey);
-
-  if (!isValid) throw new Error('Invalid signature from NIDA');
-  return data;
-}
+// Throws 'Response signature verification failed — possible MITM attack'
+// if NIDA's signature does not verify.
+const result = await nida.verifyNIN(nin, pin);
 ```
 
-### TIPS Payment Flow
+### TIPS Payment — NOT implemented
+
+`LipaNambaJourney` sequences the steps, validates with Zod and applies BoT
+limits. It does not reach NIDA, TIPS or the FIU, and state lives in an
+in-memory `Map`.
 
 ```javascript
-// core/lipa-namba-journey.js (LipaNambaJourney)
-export async function initiateP2PPayment(sender, receiver, amount) {
-  // Validate both parties exist in NIDA
-  await verifyNIDA(sender.nin);
-  await verifyNIDA(receiver.nin);
+// core/lipa-namba-journey.js
+import { LipaNambaJourney } from '@africode/core';
 
-  // Create TIPS transaction
-  const tipsPayload = {
-    transactionType: 'P2P',
-    senderNIN: sender.nin,
-    receiverNIN: receiver.nin,
-    amount: amount,
-    currency: 'TZS',
-    reference: generateReference(),
-    timestamp: new Date().toISOString(),
-  };
+// Production default: each unimplemented integration throws with its reason.
+const journey = new LipaNambaJourney();
 
-  // Sign and send to TIPS
-  const tipsResponse = await callTIPS('/p2p/initiate', tipsPayload);
+// Development only. Reports success without performing any check.
+const dev = new LipaNambaJourney({ mockCompliance: true });
 
-  // Log for AML/FIU reporting
-  await logAMLTransaction(tipsResponse.transactionId, tipsPayload);
-
-  return tipsResponse;
-}
+const payment = await dev.executeFullJourney(
+  { merchantId, customerPhone, amount, description },
+  { nin, pin },
+  { code: otp }
+);
+// => { ok: true, transactionId: 'MOCK_TIPS_...', steps: [...] }
+//    The MOCK_ prefix is deliberate: no funds moved.
 ```
 
-### AML Screening
+**When a user asks for a payment flow**, scaffold the UI and API route, use
+this class for the orchestration, and tell them plainly that TIPS submission,
+NIDA lookup, FIU screening and AML logging still need implementing before it
+can take real money.
+
+### AML Screening — scoring implemented, filing is not
+
+Risk scoring and rule evaluation run locally and are usable. Filing with the
+FIU throws, because there is no FIU client and no job queue.
 
 ```javascript
-// core/compliance.js (AMLComplianceEngine)
-export async function screenTransaction(amount, nin) {
-  // Query FIU's AML database
-  const suspicious = await queryFIUList(nin);
-  if (suspicious) return { ok: false, reason: 'SUSPICIOUS_PARTY' };
+// core/compliance.js
+import { AMLComplianceEngine } from '@africode/core';
 
-  // Check transaction limits
-  const dailyTotal = await getDailyTransactionTotal(nin);
-  if (dailyTotal + amount > 50_000_000) {
-    // 50M TZS daily limit
-    return { ok: false, reason: 'AMOUNT_EXCEEDS_LIMIT' };
-  }
+const aml = new AMLComplianceEngine({ reportingWindow: 24 });
 
-  // Queue for AML reporting (24-hour window)
-  await queueAMLReport({
-    transactionId: generateId(),
-    amount,
-    nin,
-    timestamp: new Date(),
-  });
-
-  return { ok: true };
-}
+// Scoring works. If the transaction is flagged suspicious, _scheduleReporting
+// throws: the 24-hour reporting obligation must be met by other means.
+const assessment = await aml.evaluateTransaction(transaction, customer);
+// => { riskScore, flags, suspicious, evaluatedAt }
 ```
 
 ---
@@ -395,8 +379,7 @@ export async function screenTransaction(amount, nin) {
 
 ```json
 {
-  "version": "5.0.0",
-  "timestamp": "2026-05-02T00:00:00Z",
+  "version": "5.0.13",
   "components": [
     {
       "tagName": "af-button",
@@ -427,8 +410,8 @@ export async function screenTransaction(amount, nin) {
       },
       "events": [],
       "cssCustomProperties": ["--af-button-bg", "--af-button-text", "--af-button-border"],
-      "example": "<af-button variant=\"primary\" size=\"lg\">Click Me</af-button>",
-      "securityNotes": "Sanitizes slot content"
+      "example": "<af-button variant=\"primary\" size=\"md\" theme=\"tanzania\">Content</af-button>",
+      "securityNotes": "Renders via the html tagged template, which escapes interpolated values."
     },
     {
       "tagName": "af-kyc-upload",
@@ -516,16 +499,18 @@ bun test tests/unit/*.test.js
 
 ```bash
 bun test tests/integration/*.test.js
-# Focus: A2UI rendering, router matching, compliance middleware
-# Example: nida-flow.test.js — full verification ceremony
+# Focus: A2UI rendering, HMR workflow, fresh install, NIDA signing
+# Example: nida-flow.test.js — signs with real Ed25519 keys and asserts a
+# forged response signature is rejected
 ```
 
 ### E2E Tests (10%) — critical user journeys
 
 ```bash
 bun test tests/e2e/*.test.js
-# Focus: signup-nida, lipa-namba payment, merchant-checkout
-# Example: lipa-namba.test.js — real TIPS transaction simulation
+# Focus: the Lipa Namba journey (tests/e2e/lipa-namba.test.js)
+# Note: this exercises orchestration against the development stubs, not TIPS.
+# It also asserts that a default-configured journey REFUSES to report success.
 ```
 
 ---
@@ -553,14 +538,24 @@ export function createHMRServer() {
 
 When building apps with this spec, AI agents MUST:
 
-1. **Only use pre-approved components** from COMPONENT_SCHEMA.json
+1. **Only use pre-approved components** from COMPONENT_SCHEMA.json. That file is
+   generated from the source and lists every tag that exists, with its
+   attributes, allowed values and defaults. If a tag is not in it, it does not
+   exist — do not emit it.
 2. **Never generate raw HTML** — use af-\* Web Components
 3. **Prefer AfriCode-native patterns first**; use external libraries only when they provide a clear, justified enhancement and are already supported by the project
 4. **Always validate inputs** with schemas in core/validation.js
-5. **Always call compliance middleware** before processing payments
-6. **Always sign NIDA requests** with Ed25519 keys
-7. **Always log transactions** for AML/FIU reporting
-8. **Always use Bun-native APIs** (no Node.js polyfills)
+5. **Always sign NIDA requests** with real Ed25519 keys. `NIDACIGMiddleware`
+   enforces this: it throws rather than sending an unsigned request.
+6. **Never claim compliance the framework does not perform.** AML screening,
+   FIU filing and TIPS submission are not implemented. Do not write code or
+   prose that implies a payment was screened, reported or settled. If the user
+   needs those, say what is missing (see the Fintech Compliance Grammar).
+7. **Never enable `mockCompliance` or `mockReporting` in code intended for
+   production.** They exist so local development can proceed; they fabricate
+   success. If you set either, say so in the same breath.
+8. **Always use Bun-native APIs** (no Node.js polyfills), except `node:crypto`
+   for Ed25519, which is what the NIDA layer uses.
 
 ---
 
@@ -598,6 +593,6 @@ bun test tests/e2e/    # 10% critical journeys
 
 ---
 
-**Last Reviewed**: May 2, 2026  
-**Next Review**: August 2, 2026 (quarterly)  
+**Last Reviewed**: October 26, 2026  
+**Next Review**: January 26, 2027 (quarterly)  
 **Contact**: framework@africode.dev

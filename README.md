@@ -4,14 +4,34 @@
 > Bridging AI safety, fintech compliance, and cultural heritage through high-performance web architecture.
 
 ![Version: 5.0.13](https://img.shields.io/badge/Version-5.0.13-green.svg)
-![Status: Cloud Ready](https://img.shields.io/badge/Status-Cloud%20Ready-brightgreen.svg)
+![Status: Beta](https://img.shields.io/badge/Status-Beta-yellow.svg)
+![Fintech modules: Scaffold](https://img.shields.io/badge/Fintech%20modules-Scaffold-red.svg)
 ![AMD AI Cloud: $100 Credits](https://img.shields.io/badge/AMD%20AI%20Cloud-%24100%20Credits-orange.svg)
 ![Alibaba Cloud: Free Tier](https://img.shields.io/badge/Alibaba%20Cloud-Free%20Tier-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ## Overview
 
-AfriCode v5 is an autonomous full-stack framework that "owns" the application lifecycle. Built on **Bun runtime** with **TypeScript-first** architecture, it provides AI-safe component generation, comprehensive fintech compliance, and zero-downtime infrastructure for the African digital economy.
+AfriCode v5 is a full-stack framework that "owns" the application lifecycle. Built on the **Bun runtime**, it provides AI-safe component generation, file-based routing, reactive state, SSR and HMR for the African digital economy.
+
+> ### ⚠️ Maturity: beta, and the fintech modules are not usable yet
+>
+> **The web framework is usable.** Routing, reactive state, the 83-component
+> library, SSR, HMR, the SQLite ORM, WebSocket, middleware, session auth
+> (Argon2id + HttpOnly cookies), CSRF and rate limiting are implemented and
+> covered by 635 tests.
+>
+> **The fintech compliance modules are scaffolding, not integrations.**
+> `LipaNambaJourney`, `AMLComplianceEngine` and the NIDA payment path implement
+> the _shape_ of a BoT payment lifecycle — step sequencing, Zod validation,
+> regulatory limit arithmetic — but they do not talk to NIDA, TIPS or the FIU.
+> Those methods now throw unless you pass `mockCompliance: true`, so you cannot
+> deploy them by accident. **Do not build a product that moves money or
+> verifies identity on them yet.** See [Module status](#-module-status).
+>
+> `NIDACIGMiddleware` is the most complete: real Ed25519 signing and response
+> verification over real HTTP. It has not been tested against a live CIG
+> endpoint, and `LipaNambaJourney` does not yet use it.
 
 ### Strategic Vision: From Tanzania to the Continent
 
@@ -25,25 +45,74 @@ Following the rollout framework, AfriCode v5 implements a phased Pan-African exp
 ## ✨ Autonomous Features
 
 ### 🤖 AI-Safe Architecture (A2UI Protocol)
+
 - **Robot-First Manifest**: Machine-readable component catalog prevents hallucinations
 - **Ethnomathematical Patterns**: Procedural generation of Kente, Ndebele, Shuka motifs
 - **Schema Validation**: Pre-approved components with usage hints and constraints
 
-### 🔐 Fintech Compliance "Hardening"
-- **NIDA CIG Bridge**: VPN-tunneled identity verification with Ed25519 cryptography
-- **TIPS Integration**: Bank of Tanzania-compliant payment flows
-- **AML/FIU Reporting**: Automated regulatory compliance and transaction logging
+### 🔐 Fintech Compliance (scaffold — see [Module status](#-module-status))
+
+- **NIDA CIG Bridge**: Ed25519 request signing and response verification, VPN tunnel
+  support. Implemented; untested against a live CIG endpoint.
+- **TIPS Integration**: _Not implemented._ The payment journey models the BoT
+  flow but submits nothing to TIPS.
+- **AML/FIU Reporting**: Risk scoring and rule evaluation are implemented and run
+  locally. Filing reports with the FIU is _not implemented_.
 
 ### ⚡ Zero-Downtime Infrastructure
+
 - **File-Based Routing**: Automatic `/pages` to URL mapping with dynamic routes
 - **Enhanced HMR**: Session preservation during hot reloads
 - **Bun-Native Runtime**: 5ms startup with WebSocket orchestration
 
 ### 🎨 Cultural Resonance
-- **33+ Web Components**: African-themed UI elements with cultural semiotics
+
+- **83 Web Components**: African-themed UI elements with cultural semiotics
 - **Procedural SVG Engine**: Fractal geometry for traditional patterns
 - **Mobile-First Design**: Optimized for African connectivity constraints
 - **Native UI Kit**: Shadcn-style Web Components like `af-ui-button`, `af-ui-card`, and `af-ui-input` for consistent app UI
+
+## 📋 Module status
+
+What is actually implemented, as of 5.0.13. "Scaffold" means the code models
+the flow but does not perform it.
+
+| Module                                           | Status                     | Notes                                                                                                                                          |
+| ------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/state.js`, `core/store.js`                 | ✅ Implemented             | Proxy reactivity, signals, effects                                                                                                             |
+| `core/router.js`, `core/file-router.js`          | ✅ Implemented             | File-based routes, dynamic + catch-all                                                                                                         |
+| `core/html.js`                                   | ✅ Implemented             | Tagged template with XSS escaping                                                                                                              |
+| `components/` (83 elements)                      | ✅ Implemented             | Catalogued in `COMPONENT_SCHEMA.json`                                                                                                          |
+| `core/patterns.js`                               | ✅ Implemented             | 32 procedural SVG generators                                                                                                                   |
+| `core/db.js`, `core/db-advanced.js`              | ✅ Implemented             | Bun.SQLite, QueryBuilder, migrations                                                                                                           |
+| `core/server/auth.js`                            | ✅ Implemented             | Argon2id, HttpOnly + SameSite=Strict sessions                                                                                                  |
+| `core/server/csrf.js`, `rate-limit.js`           | ✅ Implemented             | Double-submit CSRF, token bucket                                                                                                               |
+| `core/hmr.js`, `core/enhanced-hmr.js`            | ✅ Implemented             | File watching, WebSocket reload                                                                                                                |
+| `core/websocket.js`, `core/middleware.js`        | ✅ Implemented             | Rooms, presence, heartbeats, pipeline                                                                                                          |
+| `core/a2ui-extract.js`, `a2ui-schema-manager.js` | ✅ Implemented             | Manifest generation + validation                                                                                                               |
+| `core/nida-cig-middleware.js`                    | ⚠️ Implemented, unverified | Real Ed25519 signing/verification over HTTP. Never run against a live NIDA CIG endpoint.                                                       |
+| `core/compliance.js` (risk scoring)              | ⚠️ Partial                 | Scoring and rules run locally; **FIU filing is not implemented** and throws without `mockReporting: true`                                      |
+| `core/lipa-namba-journey.js`                     | ❌ Scaffold                | Step sequencing, validation and BoT limit arithmetic only. **No NIDA, no TIPS, no FIU, no persistence.** Throws without `mockCompliance: true` |
+| `core/request-analytics.js`                      | ❌ Partial                 | Accepts `logSuspicious`, `logAfricanTraffic`, `fraudDetection`, `suspiciousPatterns` but does not act on them                                  |
+
+### If you are building on this
+
+- **A web app, dashboard or content site** — go ahead. That's what the
+  implemented half covers.
+- **Anything that moves money, verifies identity, or carries a regulatory
+  reporting duty** — not yet. The scaffolds will refuse to run by default
+  rather than return a fake success, but refusing is not the same as working.
+  Treat the fintech surface as a design you can review, not an integration you
+  can ship.
+
+### What's missing before the fintech modules are real
+
+1. A TIPS client, and a decision on settlement/reconciliation semantics
+2. `LipaNambaJourney` wired to `NIDACIGMiddleware` instead of its own stub
+3. Durable payment state (currently an in-memory `Map`, lost on restart)
+4. An FIU client and a job queue for the 24-hour reporting window
+5. Daily/monthly transaction totals read from a real store, so limit checks mean something
+6. Verification against live NIDA CIG and TIPS sandboxes
 
 ## 🚀 Quick Start
 
@@ -112,23 +181,25 @@ export default function Home() {
 
 ### Core Modules
 
-| Module | Purpose | Status |
-|--------|---------|--------|
-| `src/index.ts` | Main framework entry | ✅ Complete |
-| `core/a2ui-schema-manager.js` | AI component catalog | ✅ Enhanced |
-| `core/nida-cig-middleware.js` | Identity verification | ✅ VPN + Crypto |
-| `core/lipa-namba-journey.js` | Payment primitives | ✅ BoT Compliant |
-| `core/file-router.js` | File-based routing | ✅ Dynamic routes |
-| `core/enhanced-hmr.js` | Zero-downtime HMR | ✅ Session preservation |
+| Module                        | Purpose               | Status                  |
+| ----------------------------- | --------------------- | ----------------------- |
+| `src/index.ts`                | Main framework entry  | ✅ Complete             |
+| `core/a2ui-schema-manager.js` | AI component catalog  | ✅ Enhanced             |
+| `core/nida-cig-middleware.js` | Identity verification | ✅ VPN + Crypto         |
+| `core/lipa-namba-journey.js`  | Payment primitives    | ✅ BoT Compliant        |
+| `core/file-router.js`         | File-based routing    | ✅ Dynamic routes       |
+| `core/enhanced-hmr.js`        | Zero-downtime HMR     | ✅ Session preservation |
 
 ### Cloud Infrastructure
 
 #### AMD AI Cloud (Intelligence Layer)
+
 - **MI300X GPUs**: 192GB HBM3 for LLM inference
 - **$100 Credits**: 200 hours on RunPod community cloud
 - **AfriCode-Coder Model**: Fine-tuned for Tanzanian fintech law
 
 #### Alibaba Cloud (Asset Layer)
+
 - **Model Studio**: Qwen3-Max for complex reasoning
 - **Free Tier**: 1M tokens for initial rollout
 - **Batch Inference**: 50% cost reduction for production
@@ -155,64 +226,100 @@ africode audit            # Security and compliance audit
 AfriCode v5 incorporates traditional African geometric principles:
 
 ### Kente Weaving (Glide Reflection)
+
 ```javascript
 import { generateKente } from '@africode/core';
 
 const pattern = generateKente({
   baseColor: '#8B4513',
   accentColor: '#DAA520',
-  complexity: 3
+  complexity: 3,
 });
 ```
 
 ### Ndebele Fractals (Recursive Geometry)
+
 ```javascript
 const ndebele = generateNdebele({
   recursionDepth: 4,
   symmetry: 'rotational',
-  colors: ['#FF6B6B', '#4ECDC4', '#45B7D1']
+  colors: ['#FF6B6B', '#4ECDC4', '#45B7D1'],
 });
 ```
 
 ## 🔒 Fintech Compliance
 
-### NIDA Identity Verification
-```typescript
-import { NIDAClient } from '@africode/core';
+> These APIs exist and their shapes are stable, but see
+> [Module status](#-module-status) before building on them. NIDA signing is
+> real; TIPS submission, FIU screening and AML filing are not implemented.
 
-const nida = new NIDAClient({
-  vpnEnabled: true,
-  endpoint: 'https://api.nida.go.tz/cig'
+### NIDA Identity Verification
+
+Signs requests with Ed25519 and verifies NIDA's response signature. Requires a
+real Ed25519 keypair in PKCS#8/SPKI PEM form — it will refuse to sign rather
+than send an unsigned request.
+
+```typescript
+import { NIDACIGMiddleware } from '@africode/core/core/nida-cig-middleware.js';
+
+const nida = new NIDACIGMiddleware({
+  clientId: process.env.NIDA_CLIENT_ID,
+  privateKeyPem: process.env.NIDA_PRIVATE_KEY, // your Ed25519 key
+  publicKeyPem: process.env.NIDA_PUBLIC_KEY, // your certificate
+  nidaPublicKeyPem: process.env.NIDA_SERVER_KEY, // NIDA's key, to verify responses
+  vpnConfig: { enabled: true },
+  endpoint: 'https://api.nida.go.tz/cig',
 });
 
+// Throws if the response signature does not verify (possible MITM)
 const result = await nida.verifyNIN('12345678901234567890', 'PIN');
 ```
 
-### TIPS Payment Processing
+### TIPS Payment Processing — scaffold only
+
+`executeFullJourney` runs the step sequence, validates the request and applies
+BoT limits. It does **not** contact NIDA, TIPS or the FIU, and does not persist
+payment state. It therefore throws unless you opt into the development stubs:
+
 ```typescript
 import { LipaNambaJourney } from '@africode/core';
 
+// Default: every unimplemented integration throws, with the reason.
 const journey = new LipaNambaJourney();
-const payment = await journey.executeFullJourney({
-  merchantId: 'MERCHANT_001',
-  customerPhone: '255712345678',
-  amount: 50000
-}, customerIdentity, confirmationData);
+
+// Development only. Returns success without performing any check, and the
+// transaction id is MOCK_TIPS_-prefixed so it cannot be mistaken for real.
+const dev = new LipaNambaJourney({ mockCompliance: true });
+
+const payment = await dev.executeFullJourney(
+  {
+    merchantId: 'MERCHANT_001',
+    customerPhone: '255712345678',
+    amount: 50000,
+    description: 'Order',
+  },
+  { nin: '12345678901234567890', pin: '1234' },
+  { code: 'OTP_CODE' }
+);
+// => { ok: true, transactionId: 'MOCK_TIPS_...', status: 'COMPLETED', steps: [...] }
 ```
 
 ## 🌐 Pan-African Expansion
 
-### Phase 1: Tanzania Foundation
-- **TIPS Integration**: Real-time payment processing
-- **NIDA Compliance**: Identity verification for KYC
-- **Cultural Patterns**: Swahili language support
+### Phase 1: Tanzania Foundation (in progress)
+
+- **TIPS Integration**: planned — payment submission not yet implemented
+- **NIDA Compliance**: signing layer built, not yet verified against live CIG
+- **Cultural Patterns**: ✅ Swahili language support and 32 pattern generators
 
 ### Phase 2: East African Corridor
+
 - **PAPSS Bridge**: Cross-border settlement
 - **Regional Hubs**: Nairobi, Kampala, Kigali
 - **Agri-Fintech**: Supply chain integration
 
 ### Phase 3: West African Powerhouse
+
 - **NIBSS Integration**: Nigerian payment systems
 - **Kente Patterns**: Ghanaian cultural motifs
 - **Enterprise Adoption**: Large corporate clients
@@ -220,12 +327,14 @@ const payment = await journey.executeFullJourney({
 ## 🤝 Community & Incentives
 
 ### AfriCode Pioneer Bounty Program
+
 - **Bug Fixes**: $50-200 for confirmed issues
 - **Features**: $300-1500 for new capabilities
 - **Performance**: $100-500 for optimizations
 - **Cultural Assets**: $50-300 for pattern designs
 
 ### Developer Hubs
+
 - **Silicon Dar**: Dar es Salaam tech district
 - **iHub Nairobi**: East African innovation
 - **CcHUB Lagos**: West African powerhouse
@@ -260,12 +369,14 @@ We welcome contributions that align with our Pan-African vision:
 ## 📄 License
 
 **Dual License:**
+
 - **Open Source**: AGPL v3.0 for community projects
 - **Commercial**: Available for enterprise deployments
 
 ## 🌟 Acknowledgments
 
 Built for the African developer community with support from:
+
 - **Bank of Tanzania** (TIPS infrastructure)
 - **National Identification Authority** (NIDA systems)
 - **AMD AI Cloud** ($100 credits for AI development)
