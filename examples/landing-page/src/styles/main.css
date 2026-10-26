@@ -1,0 +1,221 @@
+/**
+ * Njia landing page — layout only.
+ *
+ * Colour, type scale and spacing come from AfriCode's africanity.css tokens.
+ * This file positions the af-* components and styles the slotted children they
+ * expect (for example .feature-card, which af-feature-grid styles via
+ * ::slotted). Nothing here restyles a component's internals.
+ */
+
+:root {
+  --njia-max: 1180px;
+  --njia-gap: 24px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-base, #0b1120);
+  color: var(--text-primary, #e8eef7);
+  font-family: 'Inter', system-ui, sans-serif;
+  /* af-navbar is fixed; keep the hero clear of it */
+  padding-block-start: 80px;
+}
+
+/* ---------- stats row ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--njia-gap);
+  max-width: var(--njia-max);
+  margin: 0 auto;
+  padding: 56px 5% 8px;
+}
+
+/* ---------- feature grid children ---------- */
+
+.feature-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.feature-card p {
+  margin: 0;
+  /* No colour here: af-feature-grid's slotted card sets its own, which is
+     correct for the white panel it renders. Overriding it with a dark-theme
+     token is what made this text invisible. */
+  color: #475569;
+  line-height: 1.65;
+}
+
+/* ---------- rails ---------- */
+
+.rails {
+  border-radius: 20px;
+  background-repeat: repeat;
+  background-size: 260px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  overflow: hidden;
+}
+
+/* Scrim so the generated pattern stays decorative behind the cards */
+.rails-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--njia-gap);
+  padding: 32px;
+  background: color-mix(in srgb, var(--bg-base, #0b1120) 93%, transparent);
+}
+
+.rails-inner h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.rails-inner p {
+  margin: 0;
+  color: var(--text-muted, #9bb0c9);
+  font-size: 0.9rem;
+}
+
+/* ---------- testimonials and pricing ---------- */
+
+.quotes,
+.pricing {
+  display: grid;
+  gap: var(--njia-gap);
+}
+
+.quotes {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.pricing {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+}
+
+.pricing ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  /* af-pricing-card already sets a readable colour per variant; only soften it. */
+  line-height: 1.8;
+  opacity: 0.85;
+}
+
+/* ---------- FAQ ---------- */
+
+af-faq-accordion details {
+  border-block-end: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  padding: 16px 0;
+}
+
+af-faq-accordion summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+af-faq-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+af-faq-accordion summary::before {
+  content: '+';
+  display: inline-block;
+  width: 1.2em;
+  color: var(--afri-gold, #fcd116);
+  font-weight: 700;
+}
+
+af-faq-accordion details[open] summary::before {
+  content: '\2212';
+}
+
+af-faq-accordion p {
+  margin: 10px 0 0 1.2em;
+  color: var(--text-muted, #9bb0c9);
+  line-height: 1.6;
+}
+
+/* ---------- CTA ---------- */
+
+.cta-wrap {
+  /* Pattern intentionally omitted: af-cta-banner already renders a gradient,
+     and layering the Shuka weave behind it made both unreadable. The Kente
+     backdrop on the rails section is where the pattern engine is showcased. */
+  padding: 0;
+  margin: 72px auto;
+  max-width: var(--njia-max);
+  border-radius: 20px;
+}
+
+/* ---------- footer note ---------- */
+
+.built-with {
+  max-width: var(--njia-max);
+  margin: 0 auto;
+  padding: 32px 5% 64px;
+  text-align: center;
+  color: var(--text-muted, #9bb0c9);
+  font-size: 0.9rem;
+}
+
+/* ---------- light theme ---------- */
+
+:root[data-theme='light'] body {
+  background: #f7f9fc;
+  color: #0f172a;
+}
+
+:root[data-theme='light'] .rails-inner {
+  background: color-mix(in srgb, #f7f9fc 85%, transparent);
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+  .stats {
+    padding-inline: 16px;
+  }
+
+  .rails-inner {
+    padding: 16px;
+  }
+
+  .cta-wrap {
+    margin-inline: 16px;
+  }
+}
+
+/* ---------- footer slotted links ---------- */
+
+af-footer a {
+  display: block;
+  color: var(--text-muted, #9bb0c9);
+  text-decoration: none;
+  padding-block: 4px;
+  font-size: 0.92rem;
+}
+
+af-footer a:hover {
+  color: var(--afri-gold, #fcd116);
+}
+
+af-footer [slot='description'],
+af-footer [slot='legal'] {
+  color: var(--text-muted, #9bb0c9);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* ---------- hero spacing ---------- */
+
+af-hero [slot='actions'] {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

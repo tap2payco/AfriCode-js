@@ -57,6 +57,10 @@ export class AfriFeatureGrid extends AfriCodeComponent {
           padding: 1.5rem;
           border-radius: 24px;
           background: #ffffff;
+          /* The card forces a white panel, so it must set its own text colour.
+             Inheriting the host page's colour makes slotted content invisible
+             on any dark-themed page. */
+          color: #1a1a1a;
           border: 1px solid rgba(15, 23, 42, 0.08);
           box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
         }

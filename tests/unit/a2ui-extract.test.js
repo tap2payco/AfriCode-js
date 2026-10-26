@@ -178,3 +178,39 @@ describe('COMPONENT_SCHEMA.json (committed manifest)', () => {
     expect(attrs.filter((a) => a.type === 'boolean').length).toBeGreaterThan(30);
   });
 });
+
+describe('Component registry parity', () => {
+  // COMPONENT_SCHEMA.json is what AI agents read to decide which tags exist.
+  // components/index.js is what actually registers custom elements. When they
+  // disagree, the catalog advertises a component that renders as an inert
+  // unknown element in the browser — which is exactly the hallucination the
+  // manifest is supposed to prevent, except the manifest is the one lying.
+  //
+  // This drifted to 20 of 83 components (af-cta-banner, af-faq-accordion,
+  // af-carousel, af-product-card and others) before a demo page caught it.
+  const schema = JSON.parse(readFileSync('COMPONENT_SCHEMA.json', 'utf8'));
+  const registry = readFileSync('components/index.js', 'utf8');
+
+  const isRegistered = (tagName, filePath) => {
+    const moduleName = filePath.split('/').pop();
+    const lazy = registry.includes(`'${tagName}'`);
+    const eager = new RegExp(
+      `export \\{[^}]+\\} from '\\./${moduleName.replace('.', '\\.')}'`
+    ).test(registry);
+    return lazy || eager;
+  };
+
+  it('registers every catalogued component', () => {
+    const unregistered = schema.components
+      .filter((c) => !isRegistered(c.tagName, c.filePath))
+      .map((c) => c.tagName);
+    expect(unregistered).toEqual([]);
+  });
+
+  it('registers no component that is not catalogued', () => {
+    const catalogued = new Set(schema.components.map((c) => c.tagName));
+    const mapped = [...registry.matchAll(/'(af-[a-z0-9-]+)':\s*\(\)\s*=>/g)].map((m) => m[1]);
+    const phantom = mapped.filter((t) => !catalogued.has(t));
+    expect(phantom).toEqual([]);
+  });
+});

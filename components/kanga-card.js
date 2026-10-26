@@ -1,12 +1,12 @@
 /**
  * AfriCode Kanga Card Component
- * 
+ *
  * A card component inspired by the traditional East African Kanga textile.
  * Structure follows the authentic Kanga layout:
  * - pindo: decorative border frame
  * - mji: central content area
  * - jina: Swahili proverb inscription slot
- * 
+ *
  * @module components/kanga-card
  */
 
@@ -49,20 +49,20 @@ export class KangaCard extends AfriCodeComponent {
         primary: '#1EB53A',
         accent: '#FCD116',
         border: '#00A3DD',
-        text: '#000000'
+        text: '#000000',
       },
       maasai: {
         primary: '#8B0000',
         accent: '#FF0000',
         border: '#000000',
-        text: '#FFFFFF'
+        text: '#FFFFFF',
       },
       ndebele: {
         primary: '#4169E1',
         accent: '#FFD700',
         border: '#FF69B4',
-        text: '#000000'
-      }
+        text: '#000000',
+      },
     };
 
     return themes[theme] || themes.tanzania;
@@ -78,7 +78,7 @@ export class KangaCard extends AfriCodeComponent {
     if (pindo) {
       const pattern = patterns.generateKangaBorder({
         primaryColor: colors.primary,
-        accentColor: colors.accent
+        accentColor: colors.accent,
       });
       pindo.style.backgroundImage = `url("${pattern}")`;
       pindo.style.backgroundRepeat = 'repeat';
@@ -150,6 +150,10 @@ export class KangaCard extends AfriCodeComponent {
         /* Content slot styles */
         ::slotted(*) {
           margin: 0;
+          /* .mji forces a white background, so the content must set its own
+             colour. Without this it inherits the host page's text colour and
+             disappears entirely on any dark-themed page. */
+          color: #1a1a1a;
         }
 
         ::slotted(h1), ::slotted(h2), ::slotted(h3) {
@@ -165,12 +169,16 @@ export class KangaCard extends AfriCodeComponent {
           </div>
         </div>
         
-        ${proverb ? `
+        ${
+          proverb
+            ? `
           <div class="jina">
             <p class="swahili">${proverb}</p>
             ${translation ? `<p class="translation">${translation}</p>` : ''}
           </div>
-        ` : '<div class="jina"><slot name="proverb"></slot></div>'}
+        `
+            : '<div class="jina"><slot name="proverb"></slot></div>'
+        }
       </article>
     `;
 

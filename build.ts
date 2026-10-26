@@ -1,7 +1,7 @@
 /**
  * AfriCode Bun Builder
  * Builds optimized distribution bundles for npm/browser
- * 
+ *
  * Usage:
  *   bun build.ts
  *   bun run build (from package.json)
@@ -47,12 +47,16 @@ async function buildFramework() {
       sourcemap: 'external',
       splitting: false,
       target: 'browser',
+      // react is an optional peer used only by components/react.js (af-react),
+      // and bun:sqlite is server-only. Bundling either fails the browser
+      // build; consumers resolve react through their own import map.
+      external: ['react', 'react-dom', 'react-dom/client', 'bun:sqlite'],
       naming: 'africode.[ext]',
     });
 
     if (!esmResult.success) {
       console.error('Build logs:', esmResult.logs);
-      throw new Error(`ESM build failed: ${esmResult.logs.map(l => l.message).join(', ')}`);
+      throw new Error(`ESM build failed: ${esmResult.logs.map((l) => l.message).join(', ')}`);
     }
 
     console.log(`   ${colors.green}✓ Built africode.js${colors.reset}`);
@@ -72,6 +76,7 @@ async function buildFramework() {
       sourcemap: 'external',
       splitting: false,
       target: 'browser',
+      external: ['react', 'react-dom', 'react-dom/client', 'bun:sqlite'],
       naming: 'components.[ext]',
     });
 
@@ -88,7 +93,7 @@ async function buildFramework() {
 
     // Generate bundle report
     console.log(`${colors.yellow}5. Generating build report...${colors.reset}`);
-    
+
     const stats = {
       timestamp: new Date().toISOString(),
       version: JSON.parse(await Bun.file('package.json').text()).version,
@@ -104,19 +109,13 @@ async function buildFramework() {
           minified: true,
         },
         styles: {
-          files: [
-            'styles/africanity.css',
-            'styles/typography.css',
-          ],
+          files: ['styles/africanity.css', 'styles/typography.css'],
         },
       },
       buildTime: `${(performance.now() - startTime).toFixed(2)}ms`,
     };
 
-    await writeFile(
-      path.join(distDir, 'build-info.json'),
-      JSON.stringify(stats, null, 2)
-    );
+    await writeFile(path.join(distDir, 'build-info.json'), JSON.stringify(stats, null, 2));
 
     console.log(`   ${colors.green}✓ Build report generated\n${colors.reset}`);
 
@@ -124,8 +123,9 @@ async function buildFramework() {
     console.log(`${colors.green}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${colors.reset}`);
     console.log(`${colors.green}✅ Build completed successfully!${colors.reset}\n`);
     console.log(`   ${colors.blue}Output directory: ./dist${colors.reset}`);
-    console.log(`   ${colors.blue}Build time: ${(performance.now() - startTime).toFixed(2)}ms${colors.reset}\n`);
-
+    console.log(
+      `   ${colors.blue}Build time: ${(performance.now() - startTime).toFixed(2)}ms${colors.reset}\n`
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`\n${colors.red}❌ Build failed${colors.reset}`);

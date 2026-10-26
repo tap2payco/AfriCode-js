@@ -1,0 +1,14 @@
+{
+  "name": "njia-landing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo landing page for a fictional payment orchestration company, built with AfriCode",
+  "scripts": {
+    "dev": "bun run ../../bin/africode.js dev",
+    "build": "bun run ../../bin/africode.js build"
+  },
+  "dependencies": {
+    "@africode/core": "^5.0.13"
+  }
+}
