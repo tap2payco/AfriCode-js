@@ -1,6 +1,6 @@
 # AfriCode Marketing Site
 
-Professional marketing website for AfriCode v5.0.13 - the Bun-native full-stack framework and CLI.
+Professional marketing website for AfriCode v5.0.14 - the Bun-native full-stack framework and CLI.
 
 ## 📁 Structure
 
@@ -25,6 +25,7 @@ marketing-site/
 ### Local Development
 
 **Option 1: Using Python**
+
 ```bash
 cd marketing-site
 python -m http.server 3000
@@ -32,12 +33,14 @@ python -m http.server 3000
 ```
 
 **Option 2: Using Bun scripts**
+
 ```bash
 bun run dev
 # Open http://localhost:3000
 ```
 
 **Option 3: Using Node.js HTTP Server**
+
 ```bash
 npm install -g http-server
 cd marketing-site
@@ -46,6 +49,7 @@ http-server . -p 3000
 ```
 
 **Option 4: Using Python's built-in server**
+
 ```bash
 cd marketing-site
 python -m http.server 3000
@@ -55,30 +59,36 @@ python -m http.server 3000
 ## 📄 Pages
 
 ### 1. Landing Page (index.html)
+
 - Hero section with value proposition
 - 9 core features showcased
 - Quick start steps
 - Performance metrics
 - Call-to-action buttons
-- Content reflects the current v5.0.13 framework and CLI workflow.
+- Content reflects the current v5.0.14 framework and CLI workflow.
 
 ### 2. Showcase (showcase.html)
+
 - Public gallery for example builds
 - Notes the distinction between the marketing showcase and the framework route at `/showcase`
 - Guides users toward templates and install steps
 
 ### 3. Blog (blog.html)
+
 - Release notes and framework updates
 - Implementation guidance and roadmap notes
 
 ### 4. Templates (templates.html)
+
 - Starter layouts for launch pages, dashboards, payments, and content portals
 
 ### 5. Components Showcase (components.html)
+
 - Web Components are documented by practical UI category.
 - The source registry is the authority for the current component set.
 
 ### 6. Documentation (docs.html)
+
 - Installation instructions
 - Quick start guide
 - Core concepts:
@@ -112,6 +122,7 @@ python -m http.server 3000
 ## 🚀 Deployment Options
 
 ### Vercel (Recommended for Static Sites)
+
 ```bash
 # Install Vercel CLI
 npm i -g vercel
@@ -122,6 +133,7 @@ vercel deploy
 ```
 
 ### Netlify
+
 ```bash
 # Drag and drop marketing-site folder to Netlify
 # Or use Netlify CLI:
@@ -131,6 +143,7 @@ netlify deploy --prod --dir=.
 ```
 
 ### GitHub Pages
+
 ```bash
 # Push marketing-site to GitHub repository
 # Enable GitHub Pages in repository settings
@@ -138,6 +151,7 @@ netlify deploy --prod --dir=.
 ```
 
 ### Heroku
+
 ```bash
 # Create app
 heroku create my-africode-marketing
@@ -147,6 +161,7 @@ git subtree push --prefix marketing-site heroku main
 ```
 
 ### Docker
+
 ```dockerfile
 FROM nginx:alpine
 COPY marketing-site /usr/share/nginx/html
@@ -155,6 +170,7 @@ CMD ["nginx", "-g", "daemon off;"]
 ```
 
 ### AWS S3 + CloudFront
+
 ```bash
 # Upload marketing-site to S3 bucket
 aws s3 sync marketing-site/ s3://my-bucket/
@@ -165,11 +181,13 @@ aws s3 sync marketing-site/ s3://my-bucket/
 ## 📋 Content Management
 
 ### Update Links
+
 - **npm Package**: Update link in docs.html and footer
 - **GitHub**: Update repository links across all pages
 - **Support**: Add email or chat widget to docs.html
 
 ### Customize
+
 - Update company name/logo in navbar
 - Change colors in `styles/main.css` (`:root` variables)
 - Add/remove sections as needed
@@ -184,11 +202,12 @@ aws s3 sync marketing-site/ s3://my-bucket/
 - Fast loading (no heavy dependencies)
 
 To improve SEO further, add to each page's `<head>`:
+
 ```html
-<meta property="og:title" content="Page Title">
-<meta property="og:description" content="Page description">
-<meta property="og:image" content="https://...">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Page Title" />
+<meta property="og:description" content="Page description" />
+<meta property="og:image" content="https://..." />
+<meta name="twitter:card" content="summary_large_image" />
 ```
 
 ## 🔐 Security
@@ -202,11 +221,14 @@ To improve SEO further, add to each page's `<head>`:
 ## 📊 Analytics (Optional)
 
 Add Google Analytics to `<head>` of all pages:
+
 ```html
 <script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag() {
+    dataLayer.push(arguments);
+  }
   gtag('js', new Date());
   gtag('config', 'GA_MEASUREMENT_ID');
 </script>
@@ -221,6 +243,7 @@ Add Google Analytics to `<head>` of all pages:
 - Fast load times
 
 Test on mobile:
+
 - Chrome DevTools device emulation
 - Physical devices
 - BrowserStack or similar services
@@ -252,4 +275,4 @@ AGPL v3 - See LICENSE file in main repository
 
 ---
 
-Built with care for the African developer community. Built with AfriCode v5.0.13.
+Built with care for the African developer community. Built with AfriCode v5.0.14.

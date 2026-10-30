@@ -4,9 +4,93 @@ All notable changes to the **AfriCode Framework** will be documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.14] - 2026-10-30
+
+Fixes a broken out-of-the-box experience, restores a quarter of the component
+library, and replaces placeholder cryptography with real Ed25519.
+
+### Security
+
+- **NIDA request signing was not signing anything.** `_sign()` returned
+  `SHA-512(message)` as hex with no private key involved, so it authenticated
+  nothing — any party holding the message could produce the same value.
+  `_verifySignature()` recomputed that hash and compared, and additionally
+  returned `true` outright when the signature was the literal
+  `'mock-signature'` or the key was `'mock-key'`. Both are now real Ed25519
+  via `node:crypto`. Signing refuses a missing, unreadable or non-Ed25519 key
+  rather than sending an unsigned request, and verification has no bypass.
+
+### Fixed — out-of-the-box experience
+
+- **`create-africode --template website` returned HTTP 500 on the first page
+  load.** An unescaped backtick in template prose closed the `html` template
+  literal, so a property access ran against the rendered result.
+- **The tailwind starter crashed server-side**, importing `africode/...` from
+  before the `@africode/core` rename.
+- **Every scaffolded app 404'd its own stylesheet.** The dev server served
+  static assets from the project root only, while its own templates place them
+  under `src/`. Static assets now follow the same `hasSrc` convention pages do.
+- **20 of 83 components were never registered.** `af-cta-banner`,
+  `af-faq-accordion`, `af-carousel`, `af-product-card`, `af-newsletter-signup`
+  and 15 others shipped and appeared in `COMPONENT_SCHEMA.json`, but
+  `components/index.js` neither exported nor lazily mapped them, so they
+  rendered as inert unknown elements.
+- **`Layout()` loaded the unbundled SDK**, which reaches bare specifiers
+  (`zod`) that no browser resolves, aborting component registration partway.
+  The client script is now a `script` option defaulting to the bundled
+  `dist/` build; pass `''` to omit it.
+- Template import maps now point at `dist/` and include a trailing-slash entry
+  so subpaths resolve.
+- `af-feature-grid` and `af-kanga-card` set white panels without a text
+  colour, making slotted content invisible on any dark-themed page.
+- `examples/todo-app` silently dropped every write: `db.query(sql, params)`
+  builds a prepared statement in Bun but never executes it.
+
+### Changed — fintech modules now refuse to fake compliance
+
+`LipaNambaJourney` and `AMLComplianceEngine` model the shape of a Bank of
+Tanzania payment lifecycle but do not contact NIDA, TIPS or the FIU. Nine
+methods previously returned plausible success: identity verification accepted
+any 20-digit string, FIU screening flagged nobody, daily totals returned 0 so
+every limit passed, TIPS submission fabricated a transaction id, and the
+24-hour FIU reporting obligation was a log line.
+
+**Breaking:** those methods now throw by default. Development requires an
+explicit `{ mockCompliance: true }` / `{ mockReporting: true }`, which warns
+per method and prefixes mock transaction ids with `MOCK_TIPS_`. This is
+deliberate — the previous behaviour was to silently succeed.
+
+### Changed — A2UI manifest describes how to call components
+
+Every attribute was previously a bare `{"type": "string"}`. The manifest now
+carries 29 enums, 164 defaults and 35 booleans, plus slots, events, CSS custom
+properties and descriptions, recovered by static analysis that never asserts
+what it cannot prove (`required: true` is never emitted). Build-time and
+runtime extraction share one implementation, and output is reproducible so a
+stale manifest is a visible diff.
+
+`AGENTS.md` previously told agents to use three components that do not exist
+and import from five paths that do not exist; corrected.
+
+### Added
+
+- `examples/landing-page` — a marketing site for a fictional payment
+  orchestration company, built with 15 `af-*` components and patterns
+  generated at render time. The six fixes above were all found by building it.
+- 44 tests: starter templates must render, the catalog and registry must
+  agree, and NIDA must reject forged signatures and altered payloads.
+- `react` / `react-dom` declared as optional peer dependencies and marked
+  external in the build, so `af-react` is shippable rather than silently
+  excluded.
+
+### Test Results
+
+- 658 tests, 0 failures. Lint 0 errors. Build succeeds.
+
 ## [5.0.13] - 2026-10-06
 
 ### Fixed
+
 - **`core/patterns.js` failed to parse**: `generateSwazi` and `generateXhosa` were each declared twice. ESLint aborted on the file, so the whole module went unlinted. Removed the stale first copy of each; the surviving definitions are the ones that already won at runtime and that `cultural-card.js` expects.
 - **NIDA VPN tunnelling and client certificate were silently dead**: `createSignedRequest` was defined twice in `core/nida-cig-middleware.js`, and the second (which wins) dropped the VPN tunnel initialisation, the `tunnelId`, the `X-Client-Certificate` header and `X-VPN-Tunnel`. Removed the subset copy so signed requests carry them again.
 - **Dead payment orchestrator**: `executeFullJourney` was defined twice in `core/lipa-namba-journey.js`. The unreachable first copy called `processTIPSTransaction`, which does not exist on the class. Removed it; the tested implementation is unchanged.
@@ -26,6 +110,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added the missing `beforeEach` import to three test files that relied on it as an injected global.
 
 ### Changed
+
 - `bun run lint` now passes: **0 errors** (was 268, which failed CI at the lint step). The 338 remaining `no-console` warnings are non-blocking.
 - `no-unused-vars` now treats a leading `_` as "deliberately unused" (`argsIgnorePattern`, `caughtErrorsIgnorePattern`, `varsIgnorePattern`), so reserved parameters and interface signatures can be kept without disabling the rule.
 - Applied ESLint's `curly` autofix across the codebase and removed dead imports, dead locals and unused catch bindings.
@@ -34,26 +119,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - README version badge now reflects the published version instead of claiming 5.0.0.
 
 ### Known gaps (unchanged behaviour, now visible)
+
 - `af-breadcrumb` accepts a `separator` attribute but does not render separators between slotted items; the value is now exposed as the `--af-breadcrumb-separator` custom property pending a markup decision.
 - `core/request-analytics.js` accepts `logSuspicious`, `logAfricanTraffic`, `fraudDetection` and `suspiciousPatterns` but does not act on them, and `AFRICAN_COUNTRIES` is unused. Marked with `_` prefixes rather than removed, to keep the documented option names.
 
 ### Test Results
-- 607 tests, 0 failures, ~4s full suite. `bun run build` succeeds.
 
+- 607 tests, 0 failures, ~4s full suite. `bun run build` succeeds.
 
 ## [5.0.12] - 2026-09-20
 
 ### Fixed
+
 - Fix test suite hang caused by dangling `setInterval` timers in WebSocketServer heartbeat mechanism. Intervals are now tracked per-connection and cleared on disconnect/shutdown.
 - Fix HMRServer not clearing pending debounce `setTimeout` timers in `stop()`.
 - Remove tracked SQLite WAL files (`*.db`, `*.db-shm`, `*.db-wal`) from git and add to `.gitignore`.
 - Fix Husky deprecation warning in pre-commit hook.
 
 ### Changed
+
 - Refactor dev server (`core/cli/commands/dev.js`) to use `HMRServer` for file watching and broadcasting instead of hand-rolled duplicate logic. Now benefits from proper debounce (100ms), module type classification (page/component/style/core), and test file filtering.
 - Remove dead code: `core/heartbeat.js` (unused module).
 
 ### Test Results
+
 - 602 tests, 0 failures, ~20s full suite (was hanging indefinitely before fix)
 
 ## [5.0.11] - 2026-07-23
@@ -73,6 +162,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [5.0.8] - 2026-06-28
 
 ### 🔧 Unified UI System
+
 - All `af-`, `af-ui-`, and `af-dashboard-` components now ship together in the single `@africode/core` package for unified theming, registry, and versioning.
 
 ## [3.0.0] - 2026-04-22
@@ -82,6 +172,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 This release marks the transition from the v2.5.0 beta phase to a fully production-ready, enterprise-grade architecture. AfriCode is now a comprehensive full-stack ecosystem.
 
 ### Added
+
 - **Plugin Registry Ecosystem**: Introduced the `AfriPluginRegistry` with strict hook lifecycle management (`onConfigLoad`, `onRequest`, `onResponse`, `onError`).
 - **Plugin Operational Hardening**: Implemented a 200ms `Promise.race` execution guarantee for all hooks to prevent main-thread blocking.
 - **Strict/Safe Execution Modes**: Isolated error handling for test vs. production environments, allowing rogue plugins to be disabled at runtime.
@@ -96,21 +187,26 @@ This release marks the transition from the v2.5.0 beta phase to a fully producti
 - **Testing Coverage**: 100% pass rate across core framework elements including HTML escaping, reactive states, state store, and pattern generation.
 
 ### Changed
+
 - **Reactive State Improvements**: Fixed crucial bugs regarding proxy wrapping on subscribers and store property initialization.
 - **Security Enhancements**: Filtered `process.env` explicitly to prevent sensitive environment variables (e.g., Database credentials, JWT tokens) from leaking into loaded plugins.
 - **Pattern Generation Engine**: Restored and exposed missing African pattern functions (`generateKanga`, `generateKubaBorder`, etc.).
 
 ### Fixed
+
 - Fixed an XSS vulnerability potential within the core `html` template string interpolator.
 - Addressed state immutability flaws that previously allowed untracked DOM changes.
 - Addressed build pipeline inconsistencies with `esbuild` vs `bun.build` to generate clean `africode.js` and `components.js` distributions.
 
 ### Removed
+
 - Removed legacy global state mutators that circumvented the new proxy-based `createReactiveState`.
 
 ---
 
 ## [2.5.0] - 2026-03-15
+
 ### Added
+
 - Initial Africanity components.
 - Preliminary routing engine.

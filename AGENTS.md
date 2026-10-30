@@ -22,7 +22,7 @@
 > See the Module status table in README.md for the full breakdown.
 
 **Last Updated**: October 6, 2026  
-**Framework Version**: 5.0.13  
+**Framework Version**: 5.0.14  
 **Target Deployment**: Bun Runtime (v1.3.12+) on AMD AI Cloud & Alibaba Cloud Assets
 
 ---
@@ -379,7 +379,7 @@ const assessment = await aml.evaluateTransaction(transaction, customer);
 
 ```json
 {
-  "version": "5.0.13",
+  "version": "5.0.14",
   "components": [
     {
       "tagName": "af-button",

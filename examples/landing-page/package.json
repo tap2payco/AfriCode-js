@@ -9,6 +9,6 @@
     "build": "bun run ../../bin/africode.js build"
   },
   "dependencies": {
-    "@africode/core": "^5.0.13"
+    "@africode/core": "^5.0.14"
   }
 }
