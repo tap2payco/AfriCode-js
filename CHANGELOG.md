@@ -4,7 +4,7 @@ All notable changes to the **AfriCode Framework** will be documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [5.0.14] - 2026-10-30
+## [5.0.14] - 2026-11-19
 
 Fixes a broken out-of-the-box experience, restores a quarter of the component
 library, and replaces placeholder cryptography with real Ed25519.
@@ -19,6 +19,34 @@ library, and replaces placeholder cryptography with real Ed25519.
   `'mock-signature'` or the key was `'mock-key'`. Both are now real Ed25519
   via `node:crypto`. Signing refuses a missing, unreadable or non-Ed25519 key
   rather than sending an unsigned request, and verification has no bypass.
+
+### Fixed — TypeScript support
+
+- **The shipped type definitions did not parse.** `core/sdk.d.ts` declared
+  `ReactiveState` as an `interface` containing a mapped type
+  (`[K in keyof T]`), which is only valid in a type alias, and declared
+  `motion.fadeIn` as `animation config` — placeholder prose where a type
+  belonged. Any TypeScript consumer importing `@africode/core` got a wall of
+  syntax errors from inside `node_modules`.
+- **`package.json` pointed `types` at a `.js` file** (`core/sdk.js`), so
+  resolution worked only by TypeScript's adjacent-file fallback. `types` and
+  the root `exports` condition now both name `core/sdk.d.ts`.
+- **The definitions described a different API than the one that ships.**
+  `Layout` was declared as a class with `render(): HTMLElement`; it is a
+  function taking an options object and returning `RawHtml`. `html()` was
+  declared as returning `string`; it returns `RawHtml`. `hydrate` was declared
+  as an export but is not exported. `motion.fadeIn`, `slideUp` and `popIn` do
+  not exist — the real surface is `Easing`, `animateStaggered` and
+  `transitionPage`.
+- **Coverage went from 12 of 50 exports to all 50.** Symbols whose internals
+  are not yet modelled are declared with permissive types rather than omitted,
+  so importing them no longer errors. These are deliberately loose and should
+  be narrowed over time.
+- Added `tests/unit/types.test.js`: asserts the `types` field resolves, that
+  every shipped `.d.ts` parses via the TypeScript parser, and — the guard that
+  would have caught all of the above — bidirectional parity between the
+  runtime exports of `core/sdk.js` and the declarations in `core/sdk.d.ts`,
+  so neither a missing declaration nor a phantom one can ship again.
 
 ### Fixed — out-of-the-box experience
 
@@ -85,7 +113,7 @@ and import from five paths that do not exist; corrected.
 
 ### Test Results
 
-- 658 tests, 0 failures. Lint 0 errors. Build succeeds.
+- 663 tests, 0 failures. Lint 0 errors. Build succeeds.
 
 ## [5.0.13] - 2026-10-06
 

@@ -4,10 +4,13 @@
   "description": "Bun-native full-stack framework with generative AI, fintech compliance, and real-time performance - built for Tanzanian digital economy",
   "module": "core/sdk.js",
   "main": "core/sdk.js",
-  "types": "core/sdk.js",
+  "types": "./core/sdk.d.ts",
   "type": "module",
   "exports": {
-    ".": "./core/sdk.js",
+    ".": {
+      "types": "./core/sdk.d.ts",
+      "default": "./core/sdk.js"
+    },
     "./browser": "./core/sdk-browser.js",
     "./styles": "./styles/africanity.css",
     "./core/*": "./core/*",

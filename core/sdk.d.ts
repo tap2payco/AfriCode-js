@@ -1,120 +1,257 @@
 /**
- * AfriCode SDK - TypeScript Definitions
- * Main entry point and API surface
+ * AfriCode SDK — TypeScript definitions
+ *
+ * Mirrors the runtime surface of core/sdk.js. Symbols whose shape is not yet
+ * modelled in detail are declared with permissive types rather than omitted,
+ * so importing them from TypeScript does not error. Narrow these over time;
+ * do not tighten a type here without checking the implementation.
  */
 
-import { 
-  createReactiveState, 
-  subscribe, 
-  createSignal, 
-  createEffect 
-} from './state';
+// ---------------------------------------------------------------------------
+// HTML templating
+// ---------------------------------------------------------------------------
 
-// State types
-export interface ReactiveState<T extends Record<string, any>> {
-  [K in keyof T]: T[K];
+/** Frozen wrapper marking a string as pre-escaped markup. */
+export interface RawHtml {
+  readonly value: string;
+  readonly __type: 'RawHtml';
+  toString(): string;
+  valueOf(): string;
 }
 
-export interface Signal<T> {
-  (): T;
+/** Interpolated values are HTML-escaped unless they are already RawHtml. */
+export function html(strings: TemplateStringsArray, ...values: unknown[]): RawHtml;
+
+export interface LayoutOptions {
+  title?: string;
+  meta?: string | RawHtml;
+  /** Set to '' to omit the stylesheet link. */
+  stylesheet?: string;
+  /** Defaults to the bundled dist build. Set to '' to omit the script tag. */
+  script?: string;
+  children?: string | RawHtml;
 }
 
-export interface SignalSetter<T> {
-  (value: T | ((prev: T) => T)): void;
-}
+/** Renders a full HTML document. Returns RawHtml, not an element. */
+export function Layout(options?: LayoutOptions): RawHtml;
 
-export interface Subscriber<T> {
-  (newValue: T, oldValue?: T): void;
-}
+// ---------------------------------------------------------------------------
+// Reactive state
+// ---------------------------------------------------------------------------
 
-export interface Effect {
-  (): void | (() => void);
-}
+export type ReactiveState<T extends Record<string, unknown>> = T;
 
-// State management
-export function createReactiveState<T extends Record<string, any>>(
+export type Signal<T> = () => T;
+export type SignalSetter<T> = (value: T | ((prev: T) => T)) => void;
+export type Subscriber<T> = (newValue: T, oldValue?: T) => void;
+export type Effect = () => void | (() => void);
+
+export function createReactiveState<T extends Record<string, unknown>>(
   initialState: T
 ): ReactiveState<T>;
 
-export function subscribe<T extends Record<string, any>>(
+/** Returns an unsubscribe function. */
+export function subscribe<T extends Record<string, unknown>>(
   state: ReactiveState<T>,
   callback: Subscriber<T>
-): () => void; // Unsubscribe function
+): () => void;
 
 export function createSignal<T>(initialValue: T): [Signal<T>, SignalSetter<T>];
 
-export function createEffect(effect: Effect): () => void; // Cleanup function
+/** Returns a cleanup function. */
+export function createEffect(effect: Effect): () => void;
 
-// Patterns
+// ---------------------------------------------------------------------------
+// Global store
+// ---------------------------------------------------------------------------
+
+export interface GlobalStore {
+  theme: string;
+  language: string;
+  ui: Record<string, unknown>;
+  user: Record<string, unknown>;
+  config: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface StoreActions {
+  setTheme(theme: string): void;
+  setLanguage(lang: string): void;
+  toggleSidebar(): void;
+  setActivePage(page: string): void;
+  [key: string]: (...args: never[]) => unknown;
+}
+
+export const store: GlobalStore;
+export const actions: StoreActions;
+export const runtimeActions: Record<string, (...args: never[]) => unknown>;
+
+// ---------------------------------------------------------------------------
+// Procedural SVG patterns
+// ---------------------------------------------------------------------------
+
 export interface PatternOptions {
   primaryColor?: string;
   secondaryColor?: string;
   accentColor?: string;
   size?: number;
+  [key: string]: unknown;
 }
 
-export const patterns: {
-  generateShuka: (options?: PatternOptions) => string;
-  generateKente: (options?: PatternOptions) => string;
-  generateKanga: (options?: PatternOptions) => string;
-  generateAdinkra: (options?: PatternOptions) => string;
-  generateKubaBorder: (options?: PatternOptions) => string;
-  generateZuluBeads: (options?: PatternOptions) => string;
-  generateMasaiShield: (options?: PatternOptions) => string;
-  generateNdebelePaint: (options?: PatternOptions) => string;
-  [key: string]: (options?: PatternOptions) => string;
+export type PatternGenerator = (options?: PatternOptions) => string;
+
+/** 32 generators; see COMPONENT_SCHEMA.json and core/patterns.js. */
+export const patterns: Record<string, PatternGenerator> & {
+  generateKente: PatternGenerator;
+  generateShuka: PatternGenerator;
+  generateKanga: PatternGenerator;
+  generateKangaBorder: PatternGenerator;
+  generateAdinkra: PatternGenerator;
+  generateAdire: PatternGenerator;
+  generateAnkara: PatternGenerator;
+  generateAsoOke: PatternGenerator;
+  generateAkanKente: PatternGenerator;
+  generateBerber: PatternGenerator;
+  generateBogolan: PatternGenerator;
+  generateBoli: PatternGenerator;
+  generateCircuit: PatternGenerator;
+  generateGeez: PatternGenerator;
+  generateHadzabe: PatternGenerator;
+  generateImigongo: PatternGenerator;
+  generateKitenge: PatternGenerator;
+  generateKuba: PatternGenerator;
+  generateKubaBorder: PatternGenerator;
+  generateMasaiShield: PatternGenerator;
+  generateNdebele: PatternGenerator;
+  generateNdebelePaint: PatternGenerator;
+  generatePolygon: PatternGenerator;
+  generateSwazi: PatternGenerator;
+  generateTibeb: PatternGenerator;
+  generateTuareg: PatternGenerator;
+  generateXhosa: PatternGenerator;
+  generateYorubaAdire: PatternGenerator;
+  generateZulu: PatternGenerator;
+  generateZuluBeads: PatternGenerator;
+  applyPattern: PatternGenerator;
 };
 
-// Motion/Animation
+// ---------------------------------------------------------------------------
+// Motion
+// ---------------------------------------------------------------------------
+
 export const motion: {
-  fadeIn: animation config;
-  slideUp: animation config;
-  popIn: animation config;
-  [key: string]: any;
+  Easing: Record<string, string>;
+  animateStaggered(...args: never[]): unknown;
+  transitionPage(...args: never[]): unknown;
+  [key: string]: unknown;
 };
 
-// HTML template engine
-export function html(
-  strings: TemplateStringsArray,
-  ...values: any[]
-): string;
+// ---------------------------------------------------------------------------
+// Validation
+// ---------------------------------------------------------------------------
 
-// Layout utilities
-export interface LayoutProps {
-  vertical?: boolean;
-  gap?: number;
-  align?: 'start' | 'center' | 'end';
-  justify?: 'start' | 'center' | 'end' | 'between';
+export const schemas: Record<string, unknown>;
+export const rules: Record<string, unknown>;
+export const afri: Record<string, unknown>;
+export function Validation(...args: never[]): unknown;
+export class AfriFieldBuilder {
+  constructor(...args: never[]);
+}
+export function normalizeInput(...args: never[]): unknown;
+export function buildSchema(...args: never[]): unknown;
+
+// ---------------------------------------------------------------------------
+// Framework & runtime
+// ---------------------------------------------------------------------------
+
+/** Registers core components, plus any project components passed in. */
+export function init(projectComponentMap?: Record<string, unknown>): void;
+export function createFramework(...args: never[]): unknown;
+export function getConfig(...args: never[]): unknown;
+export function initBunRuntime(...args: never[]): unknown;
+
+export class BunHTTPServer {
+  constructor(...args: never[]);
+}
+export class BunDatabase {
+  constructor(...args: never[]);
+}
+export class PerformanceMonitor {
+  constructor(...args: never[]);
+}
+export class HotReloadEngine {
+  constructor(...args: never[]);
 }
 
-export class Layout {
-  constructor(props?: LayoutProps);
-  render(): HTMLElement;
+// ---------------------------------------------------------------------------
+// Sessions, requests, middleware
+// ---------------------------------------------------------------------------
+
+export const SESSION_COOKIE_NAME: string;
+export const sessionStore: Record<string, unknown>;
+export const requestAnalytics: Record<string, unknown>;
+
+export function getRequestIdentity(...args: never[]): unknown;
+export function parseCookieHeader(header?: string | null): Record<string, string>;
+export function createSessionId(...args: never[]): string;
+
+export class MiddlewareManager {
+  constructor(...args: never[]);
+}
+export function loggerMiddleware(...args: never[]): unknown;
+export function authMiddleware(...args: never[]): unknown;
+
+// ---------------------------------------------------------------------------
+// A2UI protocol
+// ---------------------------------------------------------------------------
+
+export function initA2UI(...args: never[]): unknown;
+export class A2UIRenderer {
+  constructor(...args: never[]);
+}
+export class A2UIProtocol {
+  constructor(...args: never[]);
 }
 
-// Hydration
-export function hydrate(componentMap: Record<string, any>): void;
+// ---------------------------------------------------------------------------
+// Fintech modules
+//
+// Scaffolding. These model a Bank of Tanzania payment lifecycle but do not
+// contact NIDA, TIPS or the FIU. See the warning block in AGENTS.md.
+// ---------------------------------------------------------------------------
 
-// Store
-export interface GlobalStore {
-  theme: 'light' | 'dark' | string;
-  language: string;
-  [key: string]: any;
+export class NIDAClient {
+  constructor(...args: never[]);
+}
+export class TIPSClient {
+  constructor(...args: never[]);
+}
+export class AMLComplianceEngine {
+  constructor(...args: never[]);
+}
+export class ComplianceMiddleware {
+  constructor(...args: never[]);
 }
 
-export interface StoreActions {
-  setTheme: (theme: string) => void;
-  setLanguage: (lang: string) => void;
-  [key: string]: any;
+// ---------------------------------------------------------------------------
+// Errors
+// ---------------------------------------------------------------------------
+
+export class AfriCodeError extends Error {
+  constructor(message?: string, ...args: never[]);
 }
+export class ValidationError extends AfriCodeError {}
+export class InvalidUrlError extends AfriCodeError {}
+export class SecurityError extends AfriCodeError {}
+export class CsrfError extends AfriCodeError {}
+export class RateLimitError extends AfriCodeError {}
+export class DatabaseError extends AfriCodeError {}
+export class ComponentError extends AfriCodeError {}
 
-export const store: GlobalStore;
-export const actions: StoreActions;
-
-// Framework initialization
-export function init(projectComponents?: Record<string, any>): void;
-
+// ---------------------------------------------------------------------------
 // Default export
+// ---------------------------------------------------------------------------
+
 declare const sdk: {
   createReactiveState: typeof createReactiveState;
   subscribe: typeof subscribe;
@@ -126,8 +263,8 @@ declare const sdk: {
   motion: typeof motion;
   html: typeof html;
   Layout: typeof Layout;
-  hydrate: typeof hydrate;
   init: typeof init;
+  [key: string]: unknown;
 };
 
 export default sdk;
