@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,69 +15,54 @@
   </script>
   <link rel="stylesheet" href="/node_modules/@africode/core/styles/africanity.css" />
   <link rel="stylesheet" href="/styles/main.css" />
-  <script type="module" src="/node_modules/@africode/core/core/sdk-browser.js"></script>
+  <!--
+    Import the bundled build and call init(). The unbundled core/sdk-browser.js
+    reaches a bare 'zod' specifier that no browser resolves, and importing it
+    only exports init() without calling it, so components never register.
+  -->
+  <script type="module">
+    import { init } from 'africode';
+    init();
+  </script>
 </head>
 <body>
   <main class="app-shell">
-    <section class="topbar">
-      <div class="brand">
-        <span class="eyebrow">AfriCode Fintech Starter</span>
-        <h1>Secure wallet operations</h1>
-      </div>
-      <div class="actions">
-        <button class="button" id="theme-toggle" type="button">Toggle theme</button>
-        <button class="button primary" id="auth-demo" type="button">Run auth check</button>
-      </div>
-    </section>
+    <af-navbar logo="AfriCode Fintech" theme="tanzania">
+      <af-theme-toggle></af-theme-toggle>
+      <af-button id="auth-demo" variant="primary" size="sm">Run auth check</af-button>
+    </af-navbar>
+
+    <af-alert id="notice" type="info">Ready to call the scaffolded API routes.</af-alert>
 
     <section class="grid">
       <div>
         <div class="metrics">
-          <article class="metric">
-            <span class="label">Available balance</span>
-            <strong class="value" id="available-balance">Loading</strong>
-            <span class="status good" id="wallet-status">Fetching wallet</span>
-          </article>
-          <article class="metric">
-            <span class="label">Ledger balance</span>
-            <strong class="value" id="ledger-balance">Loading</strong>
-            <span class="status">Sandbox ledger</span>
-          </article>
-          <article class="metric">
-            <span class="label">Daily limit</span>
-            <strong class="value" id="daily-limit">Loading</strong>
-            <span class="status warn">AML guarded</span>
-          </article>
+          <af-ui-stat id="available-balance" label="Available balance" value="Loading"></af-ui-stat>
+          <af-ui-stat id="ledger-balance" label="Ledger balance" value="Loading"></af-ui-stat>
+          <af-ui-stat id="daily-limit" label="Daily limit" value="Loading" delta="AML guarded"></af-ui-stat>
         </div>
 
-        <article class="ledger">
+        <af-card variant="outlined" theme="tanzania">
           <h2>Transaction ledger</h2>
           <div class="ledger-list" id="ledger-list"></div>
-        </article>
+        </af-card>
       </div>
 
       <aside class="form-panel">
-        <section class="panel">
+        <af-card variant="elevated">
           <h2>Transfer simulation</h2>
           <form class="form-grid" id="transfer-form">
-            <label>
-              Recipient
-              <input name="recipient" value="merchant_demo" autocomplete="off" />
-            </label>
-            <label>
-              Amount
-              <input name="amount" type="number" min="1" value="25000" />
-            </label>
-            <button class="button primary" type="submit">Submit transfer</button>
+            <af-input name="recipient" label="Recipient" value="merchant_demo" theme="tanzania"></af-input>
+            <af-input name="amount" type="number" label="Amount (TZS)" value="25000" theme="tanzania"></af-input>
+            <af-button id="transfer-submit" variant="primary">Submit transfer</af-button>
           </form>
-        </section>
+        </af-card>
 
-        <section class="panel">
+        <af-card variant="elevated">
           <h2>Webhook verification</h2>
-          <button class="button" id="webhook-demo" type="button">Simulate payment webhook</button>
-        </section>
-
-        <div class="notice" id="notice">Ready to call the scaffolded API routes.</div>
+          <p>Posts a signed payload to the scaffolded webhook route.</p>
+          <af-button id="webhook-demo" variant="secondary">Simulate payment webhook</af-button>
+        </af-card>
       </aside>
     </section>
   </main>
@@ -86,8 +71,8 @@
     const formatTZS = (value) => 'TZS ' + Number(value || 0).toLocaleString('en-US');
     const notice = document.querySelector('#notice');
 
-    function setNotice(message, type = '') {
-      notice.className = type ? 'notice ' + type : 'notice';
+    function setNotice(message, type) {
+      notice.setAttribute('type', type || 'info');
       notice.textContent = message;
     }
 
@@ -95,48 +80,63 @@
       const response = await fetch('/api/wallet');
       const data = await response.json();
 
-      document.querySelector('#available-balance').textContent = formatTZS(data.wallet.availableBalance);
-      document.querySelector('#ledger-balance').textContent = formatTZS(data.wallet.ledgerBalance);
-      document.querySelector('#daily-limit').textContent = formatTZS(data.wallet.dailyLimit);
-      document.querySelector('#wallet-status').textContent = 'Wallet ready';
+      // af-ui-stat is attribute-driven, so values are published as attributes
+      // rather than written as markup.
+      document
+        .querySelector('#available-balance')
+        .setAttribute('value', formatTZS(data.wallet.availableBalance));
+      document
+        .querySelector('#ledger-balance')
+        .setAttribute('value', formatTZS(data.wallet.ledgerBalance));
+      document.querySelector('#daily-limit').setAttribute('value', formatTZS(data.wallet.dailyLimit));
+
       const ledgerList = document.querySelector('#ledger-list');
-      ledgerList.replaceChildren(...data.transactions.map((tx) => {
-        const row = document.createElement('div');
-        const details = document.createElement('div');
-        const counterparty = document.createElement('strong');
-        const status = document.createElement('div');
-        const amount = document.createElement('span');
+      ledgerList.replaceChildren(
+        ...data.transactions.map((tx) => {
+          const row = document.createElement('div');
+          const details = document.createElement('div');
+          const counterparty = document.createElement('strong');
+          const status = document.createElement('af-badge');
+          const amount = document.createElement('span');
 
-        row.className = 'ledger-row';
-        status.className = 'status';
-        amount.className = 'amount';
-        counterparty.textContent = tx.counterparty;
-        status.textContent = tx.status;
-        amount.textContent = formatTZS(tx.amount);
+          row.className = 'ledger-row';
+          amount.className = 'amount';
+          counterparty.textContent = tx.counterparty;
+          status.setAttribute('size', 'sm');
+          status.setAttribute('variant', tx.status === 'settled' ? 'success' : 'info');
+          status.textContent = tx.status;
+          amount.textContent = formatTZS(tx.amount);
 
-        details.append(counterparty, status);
-        row.append(details, amount);
-        return row;
-      }));
+          details.append(counterparty, status);
+          row.append(details, amount);
+          return row;
+        })
+      );
     }
-
-    document.querySelector('#theme-toggle').addEventListener('click', () => {
-      const root = document.documentElement;
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    });
 
     document.querySelector('#auth-demo').addEventListener('click', async () => {
       const response = await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'demo@africode.dev', password: 'sandbox-pass' })
+        body: JSON.stringify({ email: 'demo@africode.dev', password: 'sandbox-pass' }),
       });
       const data = await response.json();
-      setNotice(data.ok ? 'Authenticated demo user with ' + data.user.kycStatus + ' KYC.' : data.error, data.ok ? 'success' : 'error');
+      setNotice(
+        data.ok ? 'Authenticated demo user with ' + data.user.kycStatus + ' KYC.' : data.error,
+        data.ok ? 'success' : 'error'
+      );
+    });
+
+    // af-button renders its <button> inside a shadow root, so a click there
+    // does not submit the surrounding form. Ask the form to submit itself.
+    document.querySelector('#transfer-submit').addEventListener('click', () => {
+      document.querySelector('#transfer-form').requestSubmit();
     });
 
     document.querySelector('#transfer-form').addEventListener('submit', async (event) => {
       event.preventDefault();
+      // af-input is form-associated, so its value reaches FormData under its
+      // name attribute even though the real input lives in the shadow root.
       const form = new FormData(event.currentTarget);
       const response = await fetch('/api/transfer', {
         method: 'POST',
@@ -144,11 +144,14 @@
         body: JSON.stringify({
           recipient: form.get('recipient'),
           amount: Number(form.get('amount')),
-          currency: 'TZS'
-        })
+          currency: 'TZS',
+        }),
       });
       const data = await response.json();
-      setNotice(data.ok ? 'Transfer ' + data.transfer.id + ' is ' + data.transfer.status + '.' : data.error, data.ok ? 'success' : 'error');
+      setNotice(
+        data.ok ? 'Transfer ' + data.transfer.id + ' is ' + data.transfer.status + '.' : data.error,
+        data.ok ? 'success' : 'error'
+      );
     });
 
     document.querySelector('#webhook-demo').addEventListener('click', async () => {
@@ -156,12 +159,15 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-africode-signature': 'whsec_mock_africode_fintech'
+          'x-africode-signature': 'whsec_mock_africode_fintech',
         },
-        body: JSON.stringify({ type: 'payment.succeeded', transactionId: 'txn_demo' })
+        body: JSON.stringify({ type: 'payment.succeeded', transactionId: 'txn_demo' }),
       });
       const data = await response.json();
-      setNotice(data.ok ? 'Webhook accepted for ' + data.transactionId + '.' : data.error, data.ok ? 'success' : 'error');
+      setNotice(
+        data.ok ? 'Webhook accepted for ' + data.transactionId + '.' : data.error,
+        data.ok ? 'success' : 'error'
+      );
     });
 
     loadWallet().catch(() => setNotice('Wallet API is unavailable.', 'error'));
