@@ -46,5 +46,5 @@ bun run scripts/a2ui-generator.js
 
 ## License note
 
-The public package is distributed under the open source license in `LICENSE`.
-The commercial enterprise terms are maintained separately in `LICENSE_COMMERCIAL` and are not part of the public npm package.
+The package is distributed under the MIT license in `LICENSE`. You may use it in
+proprietary and commercial products with no copyleft obligation.

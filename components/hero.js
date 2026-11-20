@@ -1,9 +1,14 @@
 import { AfriCodeComponent, registerComponent } from './base.js';
+import patterns from '../core/patterns.js';
 
 /**
  * AfriHero Component
  *
  * High-impact hero section with support for patterns and rhythmic layout.
+ *
+ * The `pattern` attribute takes either a cultural pattern name generated
+ * procedurally (kente, kanga, shuka, ndebele, adinkra, ... see
+ * core/patterns.js) or an image URL.
  *
  * @example
  * <af-hero
@@ -26,7 +31,7 @@ export class AfriHero extends AfriCodeComponent {
   render() {
     const title = this.getAttribute('title') || 'AfriCode';
     const subtitle = this.getAttribute('subtitle') || '';
-    const pattern = this.getAttribute('pattern') || '';
+    const pattern = resolvePattern(this.getAttribute('pattern') || '');
 
     this.shadowRoot.innerHTML = `
             <style>
@@ -138,3 +143,38 @@ export class AfriHero extends AfriCodeComponent {
 
 registerComponent('af-hero', AfriHero);
 export default AfriHero;
+
+/**
+ * Resolve the `pattern` attribute to something usable in CSS url().
+ *
+ * A bare cultural name such as "kente" is generated procedurally; the
+ * generators already return a data: URI. Anything else is passed through as an
+ * image URL, which is how the attribute behaved before named patterns were
+ * supported. Previously every value went straight into url(), so the component's
+ * own documented usage (pattern="kente") requested /kente and 404'd.
+ *
+ * @param {string} value
+ * @returns {string} a URL safe to interpolate into url('...'), or ''
+ */
+function resolvePattern(value) {
+  if (!value) {
+    return '';
+  }
+
+  // Named generator: "kente" -> generateKente, "kanga-border" -> generateKangaBorder
+  const camel = value.replace(/[-_\s]+(.)/g, (_, c) => c.toUpperCase());
+  const fnName = 'generate' + camel.charAt(0).toUpperCase() + camel.slice(1);
+  const generator = patterns[fnName];
+
+  if (typeof generator === 'function') {
+    try {
+      return generator({});
+    } catch {
+      return '';
+    }
+  }
+
+  // Treat as an image URL. Reject quotes and backslashes so the value cannot
+  // break out of url('...') and inject further declarations.
+  return /['"\\]/.test(value) ? '' : value;
+}

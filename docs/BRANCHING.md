@@ -20,17 +20,18 @@
 
 - The public release branch for npm distribution and open-source users.
 - This branch should include only public-facing content:
-  - `LICENSE` (open source terms)
+  - `LICENSE` (MIT)
   - `docs/IDE-Guide.md`
   - public CLI and runtime files
-- Exclude internal-only documents and `LICENSE_COMMERCIAL`.
+- Exclude internal-only documents.
 - This branch is the source used for npm publishing.
 
 ## License Respect
 
-- `LICENSE` is the open source license included in public releases.
-- `LICENSE_COMMERCIAL` is reserved for proprietary enterprise deployments and should remain off the public branch.
-- If a release contains both open-source and commercial code, keep the commercial licensing information within `develop` or `main` only.
+- `LICENSE` is MIT and is included in every published package.
+- The project is single-licensed. Do not reintroduce a second licence file or a
+  dual-licence statement: two licence claims in one repository make the terms
+  legally ambiguous, which is what this consolidation removed.
 
 ## Merge Flow
 
@@ -64,7 +65,7 @@
 - [ ] Confirm `public` branch is up to date with stable `develop`
 - [ ] Verify `docs/IDE-Guide.md` is present and accurate
 - [ ] Confirm `package.json` `files` includes `docs/IDE-Guide.md`
-- [ ] Ensure `LICENSE` is present and `LICENSE_COMMERCIAL` is excluded in `public`
+- [ ] Ensure `LICENSE` (MIT) is present in `public`
 - [ ] Run `bun test` on `public`
 - [ ] Tag the release on `public` (for example `v5.0.0-public`)
 - [ ] Publish npm package from `public`

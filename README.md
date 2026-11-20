@@ -368,10 +368,8 @@ We welcome contributions that align with our Pan-African vision:
 
 ## 📄 License
 
-**Dual License:**
-
-- **Open Source**: AGPL v3.0 for community projects
-- **Commercial**: Available for enterprise deployments
+MIT. Use it in anything, including closed-source and commercial products, with
+no obligation to open-source your own code. See [LICENSE](LICENSE).
 
 ## 🌟 Acknowledgments
 
@@ -573,10 +571,9 @@ All core systems have comprehensive test coverage:
 
 ## 📜 Licensing
 
-AfriCode is **Dual Licensed**:
-
-1.  **AGPL v3**: For open-source projects. You must open-source your code if you use AfriCode.
-2.  **Commercial**: For proprietary projects. Contact us for a commercial license to build closed-source apps.
+MIT — the same terms as React, Svelte and Astro. Build proprietary products on
+it, ship closed-source, no licence fee and no copyleft obligation. See
+[LICENSE](LICENSE).
 
 ## 🤝 Contribution
 

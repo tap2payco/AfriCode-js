@@ -263,7 +263,7 @@ Test on mobile:
 
 ## 📄 License
 
-AGPL v3 - See LICENSE file in main repository
+MIT - See LICENSE file in main repository
 
 ## 🎉 Next Steps
 

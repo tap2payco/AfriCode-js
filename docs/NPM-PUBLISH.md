@@ -11,7 +11,7 @@ It is intended for maintainers preparing releases from the `public` branch.
 - `develop` is the active integration branch.
 - `public` is the branch used for open-source npm publishing.
 - `docs/IDE-Guide.md` must be included in the package.
-- `LICENSE` must be present and `LICENSE_COMMERCIAL` must not be published.
+- `LICENSE` (MIT) must be present in the published package.
 
 ## Release Preparation
 

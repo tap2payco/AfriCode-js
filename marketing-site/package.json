@@ -21,7 +21,7 @@
     "vanilla-javascript"
   ],
   "author": "tap2payco (elespio)",
-  "license": "AGPL-3.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/tap2payco/AfriCode-js.git"

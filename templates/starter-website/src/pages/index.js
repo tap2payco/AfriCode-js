@@ -9,111 +9,93 @@ export default function HomePage({ data }) {
     title: data?.title || 'AfriCode Website Starter',
     children: html`
       <main class="site-shell">
-        <nav class="nav" aria-label="Primary">
-          <a class="brand" href="/">AfriCode Site</a>
-          <div class="nav-links">
-            <a href="#features">Features</a>
-            <a href="#proof">Proof</a>
-            <a href="#contact">Contact</a>
-            <button class="button" id="theme-toggle" type="button">Toggle theme</button>
-          </div>
-        </nav>
+        <af-navbar logo="AfriCode Site" theme="tanzania">
+          <a href="#features">Features</a>
+          <a href="#proof">Proof</a>
+          <a href="#contact">Contact</a>
+          <af-theme-toggle></af-theme-toggle>
+        </af-navbar>
 
-        <section class="hero">
-          <div>
-            <span class="eyebrow">Website starter</span>
-            <h1>Launch a fast, structured site with AfriCode.</h1>
-            <p class="hero-copy">
-              A production-minded starter for product pages, service sites, and content launches
-              with clean sections, theme tokens, and a contact-ready call to action.
-            </p>
-            <div class="hero-actions">
-              <a class="button primary" href="#contact">Start a project</a>
-              <a class="button" href="#features">Explore sections</a>
-            </div>
-          </div>
+        <af-hero
+          title="Launch a fast, structured site with AfriCode"
+          subtitle="A production-minded starter for product pages, service sites and content launches: clean sections, theme tokens, and a contact-ready call to action."
+          pattern="kente"
+        >
+          <af-button slot="actions" variant="primary" size="lg">Start a project</af-button>
+          <af-button slot="actions" variant="ghost" size="lg">Explore sections</af-button>
+        </af-hero>
 
-          <aside class="hero-panel" aria-label="Site readiness">
-            <div class="signal">
-              <span class="muted">Pages</span>
-              <strong>4 sections</strong>
-            </div>
-            <div class="signal">
-              <span class="muted">Theme</span>
-              <strong>Light and dark</strong>
-            </div>
-            <div class="signal">
-              <span class="muted">Forms</span>
-              <strong>Contact-ready</strong>
-            </div>
-          </aside>
-        </section>
-
-        <section class="section" id="features">
-          <div class="section-head">
-            <div>
-              <span class="eyebrow">Structure</span>
-              <h2>Everything a small site needs first</h2>
-            </div>
-            <p class="muted">Swap copy, connect forms, and keep moving.</p>
-          </div>
-          <div class="grid">
-            <article class="card">
+        <af-section id="features" title="Everything a small site needs first">
+          <af-feature-grid columns="3">
+            <af-card variant="elevated" theme="tanzania">
               <h3>Clear sections</h3>
-              <p>Hero, feature grid, proof area, and CTA are ready without extra layout work.</p>
-            </article>
-            <article class="card">
+              <p>
+                Hero, feature grid, proof row and call to action are composed from registered
+                components, so there is no layout scaffolding to rewrite.
+              </p>
+            </af-card>
+            <af-card variant="elevated" theme="maasai">
               <h3>Theme tokens</h3>
-              <p>CSS variables make brand changes predictable across light and dark modes.</p>
-            </article>
-            <article class="card">
-              <h3>Component-ready</h3>
-              <p>Import AfriCode components when the project grows beyond static sections.</p>
-            </article>
-          </div>
-        </section>
+              <p>
+                CSS variables make brand changes predictable across light and dark modes, and every
+                component reads the same tokens.
+              </p>
+            </af-card>
+            <af-card variant="elevated" theme="ndebele">
+              <h3>Cultural patterns</h3>
+              <p>
+                Kente, Kanga and Shuka backdrops are generated as SVG at render time, so there are
+                no image assets to ship or optimise.
+              </p>
+            </af-card>
+          </af-feature-grid>
+        </af-section>
 
-        <section class="section" id="proof">
-          <div class="grid">
-            <article class="proof">
-              <h3>98</h3>
-              <p>Performance-minded structure with minimal client JavaScript.</p>
-            </article>
-            <article class="proof">
-              <h3>0</h3>
-              <p>Framework lock-in for the content layer.</p>
-            </article>
-            <article class="proof">
-              <h3>1</h3>
-              <p>Shared theme system for every starter page.</p>
-            </article>
-          </div>
-        </section>
+        <af-section id="proof" title="Measurable foundations">
+          <af-feature-grid columns="3">
+            <af-ui-stat label="AfriCode components on this page" value="14" trend="up"></af-ui-stat>
+            <af-ui-stat label="Image assets shipped" value="0" trend="neutral"></af-ui-stat>
+            <af-ui-stat label="Shared theme system" value="1" trend="neutral"></af-ui-stat>
+          </af-feature-grid>
+        </af-section>
 
-        <section class="cta" id="contact">
-          <div>
-            <span class="eyebrow">Contact</span>
-            <h2>Connect this CTA to your own endpoint.</h2>
-            <p class="muted">
-              The <code>.env.example</code> file includes contact and newsletter placeholders.
-            </p>
-          </div>
+        <af-section id="contact" title="Wire this up to your own endpoint">
+          <af-cta-banner
+            title="Ready to make it yours?"
+            subtitle="Point the form below at your mailing provider and ship."
+            cta-text="Start a project"
+          ></af-cta-banner>
+
           <form class="signup">
-            <input type="email" placeholder="you@example.com" aria-label="Email address" />
-            <button class="button primary" type="submit">Notify me</button>
+            <af-input
+              type="email"
+              name="email"
+              label="Email address"
+              placeholder="you@example.com"
+              theme="tanzania"
+            ></af-input>
+            <af-button variant="primary" size="md">Notify me</af-button>
           </form>
-        </section>
+
+          <p class="muted">
+            The <code>.env.example</code> file includes contact and newsletter placeholders.
+          </p>
+        </af-section>
+
+        <af-footer company="AfriCode" year="2026">
+          <p slot="description">
+            Built with AfriCode, a Bun-native framework with an African design system.
+          </p>
+        </af-footer>
       </main>
 
       <script type="module">
-        document.querySelector('#theme-toggle').addEventListener('click', () => {
-          const root = document.documentElement;
-          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        });
-
         document.querySelector('.signup').addEventListener('submit', (event) => {
           event.preventDefault();
-          event.currentTarget.querySelector('button').textContent = 'Received';
+          const button = event.currentTarget.querySelector('af-button');
+          if (button) {
+            button.textContent = 'Received';
+          }
         });
       </script>
     `,

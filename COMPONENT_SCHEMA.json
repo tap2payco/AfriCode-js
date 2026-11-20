@@ -770,7 +770,7 @@
       "tagName": "af-hero",
       "className": "AfriHero",
       "filePath": "components/hero.js",
-      "description": "AfriHero Component High-impact hero section with support for patterns and rhythmic layout. <af-hero title=\"AfriCode\" subtitle=\"The Rhythmic Web Framework\" pattern=\"kente\"> </af-hero>",
+      "description": "AfriHero Component High-impact hero section with support for patterns and rhythmic layout. The `pattern` attribute takes either a cultural pattern name generated procedurally (kente, kanga, shuka, ndebele, adinkra, ... see core/patterns.js) or an image URL. <af-hero title=\"AfriCode\" subtitle=\"The...",
       "slots": ["default", "actions"],
       "attributes": {
         "title": {
@@ -784,9 +784,7 @@
           "required": false
         },
         "pattern": {
-          "type": "string",
-          "default": "",
-          "required": false
+          "type": "string"
         },
         "overlay": {
           "type": "string"
