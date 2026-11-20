@@ -3,7 +3,7 @@
 > **Autonomous Framework for African Digital Economy**  
 > Bridging AI safety, fintech compliance, and cultural heritage through high-performance web architecture.
 
-![Version: 5.0.14](https://img.shields.io/badge/Version-5.0.14-green.svg)
+![Version: 5.0.15](https://img.shields.io/badge/Version-5.0.15-green.svg)
 ![Status: Beta](https://img.shields.io/badge/Status-Beta-yellow.svg)
 ![Fintech modules: Scaffold](https://img.shields.io/badge/Fintech%20modules-Scaffold-red.svg)
 ![AMD AI Cloud: $100 Credits](https://img.shields.io/badge/AMD%20AI%20Cloud-%24100%20Credits-orange.svg)
@@ -74,7 +74,7 @@ Following the rollout framework, AfriCode v5 implements a phased Pan-African exp
 
 ## 📋 Module status
 
-What is actually implemented, as of 5.0.14. "Scaffold" means the code models
+What is actually implemented, as of 5.0.15. "Scaffold" means the code models
 the flow but does not perform it.
 
 | Module                                           | Status                     | Notes                                                                                                                                          |

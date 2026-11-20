@@ -1,6 +1,6 @@
 # AfriCode Marketing Site
 
-Professional marketing website for AfriCode v5.0.14 - the Bun-native full-stack framework and CLI.
+Professional marketing website for AfriCode v5.0.15 - the Bun-native full-stack framework and CLI.
 
 ## 📁 Structure
 
@@ -65,7 +65,7 @@ python -m http.server 3000
 - Quick start steps
 - Performance metrics
 - Call-to-action buttons
-- Content reflects the current v5.0.14 framework and CLI workflow.
+- Content reflects the current v5.0.15 framework and CLI workflow.
 
 ### 2. Showcase (showcase.html)
 
@@ -275,4 +275,4 @@ MIT - See LICENSE file in main repository
 
 ---
 
-Built with care for the African developer community. Built with AfriCode v5.0.14.
+Built with care for the African developer community. Built with AfriCode v5.0.15.

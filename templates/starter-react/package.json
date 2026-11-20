@@ -9,7 +9,7 @@
     "migrate": "bun run ./bin/africode.js migrate"
   },
   "dependencies": {
-    "@africode/core": "^5.0.14",
+    "@africode/core": "^5.0.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }

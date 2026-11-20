@@ -4,6 +4,58 @@ All notable changes to the **AfriCode Framework** will be documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.15] - 2026-11-20
+
+A documentation-correctness release. No runtime change: the diff over 5.0.14 is
+two table cells, two pipeline orderings and a lockfile.
+
+The reason it is a release rather than a commit is that npm serves the README of
+whatever version is `latest`. 5.0.14's published README carried the claim below,
+and a published tarball cannot be amended — so the only way to stop the registry
+showing it is to supersede it.
+
+### Fixed — a false compliance claim
+
+- **The README claimed `core/lipa-namba-journey.js` was "BoT Compliant".** The
+  Architecture > Core Modules table said `✅ BoT Compliant` while the canonical
+  Module status table, forty lines below, said `❌ Scaffold — step sequencing,
+validation and BoT limit arithmetic only. No NIDA`. The published package
+  therefore contradicted itself about a regulatory claim concerning a national
+  payment system, for code that submits nothing to it.
+- **The same table claimed `core/nida-cig-middleware.js` was `✅ VPN + Crypto`**
+  where Module status says `⚠️ Implemented, unverified — never run against a live
+CIG endpoint`.
+- Both cells now state what the canonical table states. The row dated to 7fa1143
+  and predated the 5.0.14 honesty pass, so it was missed rather than
+  reintroduced — and had been shipping for twelve releases.
+- Module status is now marked canonical in the document, since duplicating
+  status across two tables is what let them drift.
+
+### Fixed — the dist/ guards never ran
+
+- **`bun run build` now precedes `bun test`** in `.husky/pre-push` and
+  `.github/workflows/ci.yml`. `tests/unit/input-form-association.test.js` and
+  `tests/unit/hydration-dynamic.test.js` assert that a fix present in source
+  also reaches the built bundle, and skip when the bundle is absent. `dist/` is
+  gitignored, so with build last those assertions never executed on a fresh
+  clone or CI runner — and the only time they fired was against a stale `dist/`,
+  where they fail for source that is correct. Measured on those two files: 17
+  `expect()` calls with no `dist/`, 20 after a build.
+- Corrects the hook's stated rationale, which claimed "lint is quickest, build
+  is slowest". Build is ~0.1s; the suite is ~5s.
+
+### Fixed — lockfile
+
+- `bun.lock` was left stale by 5e5721c, which added `react` and `react-dom` as
+  optional `peerDependencies` without regenerating it. Any `bun install` dirtied
+  the tree; `--frozen-lockfile` would have failed.
+
+### Still true, and still not claimed
+
+The fintech modules remain scaffolding. TIPS submission, FIU screening and AML
+filing are not implemented; NIDA CIG signing is real Ed25519 but has never run
+against a live endpoint. See Module status.
+
 ## [5.0.14] - 2026-11-19
 
 Fixes a broken out-of-the-box experience, restores a quarter of the component
