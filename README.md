@@ -181,14 +181,17 @@ export default function Home() {
 
 ### Core Modules
 
-| Module                        | Purpose               | Status                  |
-| ----------------------------- | --------------------- | ----------------------- |
-| `src/index.ts`                | Main framework entry  | ✅ Complete             |
-| `core/a2ui-schema-manager.js` | AI component catalog  | ✅ Enhanced             |
-| `core/nida-cig-middleware.js` | Identity verification | ✅ VPN + Crypto         |
-| `core/lipa-namba-journey.js`  | Payment primitives    | ✅ BoT Compliant        |
-| `core/file-router.js`         | File-based routing    | ✅ Dynamic routes       |
-| `core/enhanced-hmr.js`        | Zero-downtime HMR     | ✅ Session preservation |
+> Status mirrors [Module status](#-module-status), which is canonical.
+> Do not change one table without the other.
+
+| Module                        | Purpose               | Status                                                |
+| ----------------------------- | --------------------- | ----------------------------------------------------- |
+| `src/index.ts`                | Main framework entry  | ✅ Complete                                           |
+| `core/a2ui-schema-manager.js` | AI component catalog  | ✅ Enhanced                                           |
+| `core/nida-cig-middleware.js` | Identity verification | ⚠️ Implemented, never run against a live CIG endpoint |
+| `core/lipa-namba-journey.js`  | Payment primitives    | ❌ Scaffold — submits nothing to TIPS, no NIDA call   |
+| `core/file-router.js`         | File-based routing    | ✅ Dynamic routes                                     |
+| `core/enhanced-hmr.js`        | Zero-downtime HMR     | ✅ Session preservation                               |
 
 ### Cloud Infrastructure
 
