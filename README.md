@@ -63,7 +63,7 @@ Following the rollout framework, AfriCode v5 implements a phased Pan-African exp
 
 - **File-Based Routing**: Automatic `/pages` to URL mapping with dynamic routes
 - **Enhanced HMR**: Session preservation during hot reloads
-- **Bun-Native Runtime**: 5ms startup with WebSocket orchestration
+- **Bun-Native Runtime**: ~66 ms cold start with WebSocket orchestration
 
 ### 🎨 Cultural Resonance
 
@@ -340,13 +340,35 @@ const payment = await dev.executeFullJourney(
 - **CcHUB Lagos**: West African powerhouse
 - **GDG Network**: Google Developer Groups across Africa
 
-## 📊 Performance Metrics
+## 📊 Performance
 
-- **Startup Time**: <5ms (Bun-native)
-- **Bundle Size**: <100KB (tree-shaken)
-- **Lighthouse Score**: 95+ (mobile-first)
-- **TIPS Transactions**: 490M+ annually supported
-- **NIDA Verifications**: Real-time with VPN security
+Measured, not aspirational. Reproduce with:
+
+```bash
+bun run bench:startup                      # SDK import cost
+bun run bench:startup -- --app ../my-app   # plus launch-to-first-response
+```
+
+| Metric            | Measured                    | How                                                     |
+| ----------------- | --------------------------- | ------------------------------------------------------- |
+| SDK cold import   | **~25 ms** median           | `import '@africode/core'` in a fresh process            |
+| Server ready      | **~66 ms** median           | `bun run dev` launch → first HTTP 200, scaffolded app   |
+| Client bundle     | **382 kB raw / 93 kB gzip** | `dist/africode.js`, the single entry `Layout()` injects |
+| Components bundle | **363 kB raw / 88 kB gzip** | `dist/components.js`                                    |
+| Tests             | **694 passing**             | `bun test`                                              |
+
+On Bun 1.4.4 / Linux x64, 5 samples each, median reported. Your numbers will
+differ with hardware and app size; the script prints min and max so you can
+see the spread.
+
+A previous version of this README claimed `<5ms` startup. That figure was a
+design target that was never measured and is roughly an order of magnitude
+off. The real number is still fast for a full-stack framework — the point of
+publishing the script is that you no longer have to take our word for it.
+
+Not yet measured, so not claimed: Lighthouse scores, and any throughput
+figure for TIPS or NIDA. The fintech modules are scaffolding and do not
+contact those systems at all — see the Module status table above.
 
 ## 📚 Documentation
 
@@ -371,15 +393,22 @@ We welcome contributions that align with our Pan-African vision:
 MIT. Use it in anything, including closed-source and commercial products, with
 no obligation to open-source your own code. See [LICENSE](LICENSE).
 
-## 🌟 Acknowledgments
+## 🌟 Standards and references
 
-Built for the African developer community with support from:
+AfriCode is an independent project. It is **not** affiliated with, endorsed
+by, or supported by any of the institutions below. They are listed because the
+framework is designed against their published specifications:
 
-- **Bank of Tanzania** (TIPS infrastructure)
-- **National Identification Authority** (NIDA systems)
-- **AMD AI Cloud** ($100 credits for AI development)
-- **Alibaba Cloud** (Model Studio free tier)
-- **African Export-Import Bank** (PAPSS coordination)
+- **Bank of Tanzania** — TIPS instant payment standards
+- **National Identification Authority (NIDA)** — CIG identity verification
+- **Financial Intelligence Unit (FIU)** — AML reporting obligations
+- **African Export-Import Bank** — PAPSS, as a future integration target
+
+To be unambiguous: the fintech modules do not contact TIPS, NIDA, the FIU or
+PAPSS. They model the shape of those flows and throw rather than fake success.
+See the Module status table above.
+
+Developed on **AMD AI Cloud** and **Alibaba Cloud** free tiers.
 
 ---
 
@@ -567,7 +596,7 @@ All core systems have comprehensive test coverage:
 - ✅ **Accessibility** (`a11y.test.js`) - ARIA roles, keyboard navigation, focus management
 - ✅ **Framework Core** (`framework.test.js`) - SDK init, config, component lifecycle
 
-**Total: 389 passing tests** with zero regressions
+**Total: 694 passing tests** with zero regressions
 
 ## 📜 Licensing
 

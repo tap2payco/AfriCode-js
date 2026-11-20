@@ -476,12 +476,19 @@ export default {
 };
 ```
 
-### 🎯 5ms Startup Target
+### 🎯 Startup Cost
+
+Measured with `bun run bench:startup`: SDK cold import ~25 ms, launch to first
+HTTP 200 ~66 ms (Bun 1.4.4, Linux x64, median of 5). Earlier revisions of this
+document set a "5ms startup target" and the README reported it as achieved; it
+had never been measured and was about an order of magnitude out. Do not quote
+a startup figure you have not run the benchmark for.
+
+The design rules that keep it low:
 
 - No lazy imports in critical paths
 - Bun.SQLite ready before route handling
 - All validators pre-compiled at startup
-- Compliance certificates pre-loaded in memory
 
 ---
 

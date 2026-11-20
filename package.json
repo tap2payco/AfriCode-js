@@ -33,7 +33,8 @@
     "benchmark": "bun run scripts/benchmark.js",
     "prepare": "husky",
     "hot": "bun run bin/africode.js dev --hot",
-    "a2ui": "bun run scripts/a2ui-generator.js"
+    "a2ui": "bun run scripts/a2ui-generator.js",
+    "bench:startup": "bun run scripts/benchmark-startup.js"
   },
   "lint-staged": {
     "*.{js,ts}": [
