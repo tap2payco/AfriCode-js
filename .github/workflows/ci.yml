@@ -24,8 +24,12 @@ jobs:
     - name: Lint
       run: bun run lint
       
-    - name: Test
-      run: bun test
-      
+    # Build must run BEFORE test: tests/unit/input-form-association.test.js and
+    # tests/unit/hydration-dynamic.test.js assert that a fix present in source also
+    # reaches dist/, and they skip when the bundle is absent. dist/ is gitignored, so
+    # with build last those assertions never run here at all.
     - name: Build
       run: bun run build
+
+    - name: Test
+      run: bun test
