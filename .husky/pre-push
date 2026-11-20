@@ -7,9 +7,17 @@
 # skip the whole module — survived 54 commits before it was found.
 # Linting the whole repo here closes that gap.
 #
-# Fail fast: lint is quickest, build is slowest.
+# Build must run BEFORE test. tests/unit/input-form-association.test.js and
+# tests/unit/hydration-dynamic.test.js assert that a fix present in source
+# also reaches dist/, and they skip when the bundle is absent. dist/ is
+# gitignored, so with build last those assertions never run on a fresh
+# clone — and the one time they do fire is against a dist/ left over from
+# earlier work, where they report a failure for code that is correct.
+#
+# Lint stays first: it is the cheapest signal. Build is ~0.1s, so putting it
+# second costs nothing.
 set -e
 
 bun run lint
-bun test
 bun run build
+bun test
