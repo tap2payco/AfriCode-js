@@ -17,8 +17,8 @@ We value your time. Follow these steps to get your environment ready instantly.
 
 ```bash
 # Clone the repo
-git clone https://github.com/africode/africode.git
-cd africode
+git clone https://github.com/tap2payco/AfriCode-js.git
+cd AfriCode-js
 
 # Install dependencies (Instantly with Bun)
 bun install
@@ -35,7 +35,7 @@ Open `http://localhost:3000` to see the framework in action.
 
 - **Beginners**: Look for issues labeled `good first issue` 🏷️. These are small, well-defined tasks (e.g., fixing a typo, adding a comment) designed to be your **First Win**.
 - **Designers**: We need help expanding our **Cultural Patterns** library.
-- **Engineers**: Check out the [Roadmap](./task.md) for Phase 2 optimizations.
+- **Engineers**: Check out the [roadmap](README.md#-pan-african-expansion) and the [module status](README.md#-module-status) to see what still needs building, especially the fintech integrations.
 
 ### Pull Request Process
 
@@ -52,7 +52,7 @@ Open `http://localhost:3000` to see the framework in action.
 
 ## Community
 
-Join our discord [link] or check out the [Discussions] tab.
+Ask questions and share ideas in [GitHub Discussions](https://github.com/tap2payco/AfriCode-js/discussions).
 
 ## Code Ownership & Licensing
 

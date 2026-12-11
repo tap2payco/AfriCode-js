@@ -404,7 +404,7 @@ African textiles use mathematical patterns that repeat at different scales—the
 
 For questions about the language framework:
 
-- 📧 Email: contributors@africode.dev
+- 📧 Email: info@creotix.co.tz
 - 🐙 GitHub: Issues & Discussions
 - 💬 Discord: Community channel
 
