@@ -1540,7 +1540,7 @@
       "tagName": "af-team-grid",
       "className": "AfriTeamGrid",
       "filePath": "components/team-grid.js",
-      "description": "AfriCode Team Grid Displays team members in a responsive grid.",
+      "description": "Responsive team grid Displays slotted team profiles. This generic component is not a company roster.",
       "slots": ["default"],
       "attributes": {},
       "events": [],

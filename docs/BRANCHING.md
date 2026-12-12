@@ -1,77 +1,39 @@
-# AfriCode Branching and Release Flow
+# Branching and release flow
 
-## Branch Roles
+This repository is public-facing. Do not treat `main` as a private or
+commercial-only branch.
 
-### `main`
+## Branch roles
 
-- The stable baseline for the framework.
-- This branch is kept protected and is not used for daily feature work.
-- It may contain internal or commercial-only content, including the dual-license artifacts.
-- Do not push development work directly to `main`.
+- **`main`** is the reviewed, stable repository baseline.
+- **`develop`** is the integration branch for work in progress.
+- **`public`** is the release-preparation branch used by the npm publishing
+  guide. It should contain the reviewed package source and public
+  documentation that are intended for the release.
 
-### `develop`
+Feature work should use a topic branch and be reviewed before it is merged to
+the appropriate integration or stable branch. Keep `public` aligned with the
+stable changes selected for a package release; do not use it as a place to
+hide source or documentation from the repository.
 
-- The active integration branch for new features, QA, and testing.
-- All feature branches should be created from `develop`.
-- Once a feature is validated, merge it back into `develop`.
-- This branch can contain both the public docs and internal artifacts needed for development.
+## Safe update rules
 
-### `public`
+- Fetch before updating local branches.
+- Use `git pull --ff-only` to update a branch from its upstream.
+- Merge with an ordinary `git merge` when the branch policy calls for a merge.
+- Do not force-push, rewrite history, or delete branches as part of routine
+  synchronization.
+- If a merge conflicts, stop and resolve the conflict deliberately rather
+  than choosing a side automatically.
 
-- The public release branch for npm distribution and open-source users.
-- This branch should include only public-facing content:
-  - `LICENSE` (MIT)
-  - `docs/IDE-Guide.md`
-  - public CLI and runtime files
-- Exclude internal-only documents.
-- This branch is the source used for npm publishing.
+## Package release
 
-## License Respect
+Publish from `public` only after it contains the reviewed release commit and
+passes the checks in [NPM-PUBLISH.md](NPM-PUBLISH.md). The published package
+must include its MIT license and the documentation referenced by its package
+manifest.
 
-- `LICENSE` is MIT and is included in every published package.
-- The project is single-licensed. Do not reintroduce a second licence file or a
-  dual-licence statement: two licence claims in one repository make the terms
-  legally ambiguous, which is what this consolidation removed.
+## License
 
-## Merge Flow
-
-### Feature development
-
-1. Create feature branches from `develop`: `feature/xyz`
-2. Open a pull request into `develop`
-3. Run tests and review changes
-4. Merge into `develop`
-
-### Public release
-
-1. When `develop` is stable, open a pull request from `develop` to `public`
-2. Ensure `public` only contains allowed public files
-3. Publish from the `public` branch
-
-### Updating `main`
-
-- `main` should remain mostly untouched.
-- For stable core releases or internal updates, create a PR from `develop` into `main` only after review.
-- Do not merge `public` directly into `main` without checking license and secret-doc constraints.
-
-### Hotfixes
-
-1. Fix bug in `develop`
-2. Cherry-pick or merge the fix into `public` if it affects the public package
-3. If needed, also merge into `main`
-
-## Package publishing checklist
-
-- [ ] Confirm `public` branch is up to date with stable `develop`
-- [ ] Verify `docs/IDE-Guide.md` is present and accurate
-- [ ] Confirm `package.json` `files` includes `docs/IDE-Guide.md`
-- [ ] Ensure `LICENSE` (MIT) is present in `public`
-- [ ] Run `bun test` on `public`
-- [ ] Tag the release on `public` (for example `v5.0.0-public`)
-- [ ] Publish npm package from `public`
-
-## Notes
-
-- `public` is the branch that end users and npm consumers should reference.
-- `develop` is the branch for active engineering and cross-license integration.
-- `main` is the guarded core branch and can remain untouched until a major internal release.
+The repository and package use the MIT license in [`LICENSE`](../LICENSE).
+Do not add conflicting license claims without maintainer and legal review.

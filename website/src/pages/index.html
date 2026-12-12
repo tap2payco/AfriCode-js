@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AfriCode - African-Inspired Web Framework</title>
-  <meta name="description" content="Build beautiful, performant web applications with African-inspired design patterns and modern web standards">
+  <title>AfriCode | Bun-native framework by Creotix Technologies</title>
+  <meta name="description" content="Explore AfriCode, a Bun-native framework with file-based routing, API routes, Web Components, and project starters.">
   <link rel="stylesheet" href="/styles/main.css">
   <script type="module" src="/js/main.js"></script>
 </head>
@@ -14,7 +14,10 @@
       <h2 style="color: var(--af-primary); margin: 0; padding: 1rem;">AfriCode</h2>
     </div>
     <nav slot="content">
-      <af-list items='["Home", "Features", "Components", "Patterns", "Docs", "GitHub"]'></af-list>
+      <a href="/">Home</a>
+      <a href="#features">Features</a>
+      <a href="#components">Components</a>
+      <a href="https://github.com/tap2payco/AfriCode-js">GitHub</a>
     </nav>
   </af-nav-drawer>
 
@@ -26,59 +29,43 @@
         <span class="title-line accent">with African Soul</span>
       </h1>
       <p class="hero-subtitle">
-        AfriCode is a modern, performant web framework that brings African design 
-        aesthetics to the modern web. 33+ components, zero dependencies, pure JavaScript.
+        AfriCode is a Bun-native framework for file-based pages, API routes, Web Components, and practical project starters. It is developed and maintained by Creotix Technologies.
       </p>
       <div class="hero-cta">
-        <af-button variant="primary" size="large">Get Started</af-button>
-        <af-button variant="secondary" size="large">View Docs</af-button>
+        <af-button variant="primary" size="lg" onclick="window.open('https://github.com/tap2payco/AfriCode-js#quick-start', '_blank')">Get Started</af-button>
+        <af-button variant="secondary" size="lg" onclick="window.open('https://github.com/tap2payco/AfriCode-js/blob/main/README.md', '_blank')">View Docs</af-button>
       </div>
       
       <div class="hero-stats">
         <div class="stat">
-          <span class="stat-number">33+</span>
-          <span class="stat-label">Components</span>
+          <span class="stat-number">Bun</span>
+          <span class="stat-label">Runtime</span>
         </div>
         <div class="stat">
-          <span class="stat-number">0</span>
-          <span class="stat-label">Dependencies</span>
+          <span class="stat-number">Pages</span>
+          <span class="stat-label">File-based routing</span>
         </div>
         <div class="stat">
-          <span class="stat-number">&lt;50kb</span>
-          <span class="stat-label">Core Size</span>
+          <span class="stat-number">API</span>
+          <span class="stat-label">Route handlers</span>
         </div>
         <div class="stat">
-          <span class="stat-number">A+</span>
-          <span class="stat-label">Accessibility</span>
+          <span class="stat-number">UI</span>
+          <span class="stat-label">Web Components</span>
         </div>
       </div>
     </div>
     
     <div class="hero-visual">
-      <af-card elevation="high">
-        <div slot="header">
-          <h3>Live Component Preview</h3>
-        </div>
-        <div slot="content">
-          <af-tabs>
-            <div slot="tab-1" data-label="Button">
-              <af-button variant="primary">Click Me</af-button>
-            </div>
-            <div slot="tab-2" data-label="Input">
-              <af-input placeholder="Type here..." label="Username"></af-input>
-            </div>
-            <div slot="tab-3" data-label="Card">
-              <af-card variant="outlined">
-                <p slot="content">Beautiful card component</p>
-              </af-card>
-            </div>
-          </af-tabs>
-        </div>
+      <af-card>
+        <h3>Built with standard web technologies</h3>
+        <p>Bun, JavaScript, HTML, CSS, and registered custom elements.</p>
+        <af-button variant="primary" onclick="window.open('https://github.com/tap2payco/AfriCode-js/blob/main/COMPONENT_SCHEMA.json', '_blank')">Browse Components</af-button>
       </af-card>
     </div>
   </header>
 
-  <section class="features">
+  <section class="features" id="features">
     <div class="container">
       <h2 class="section-title">Why Choose AfriCode?</h2>
       <div class="features-grid">
@@ -89,123 +76,38 @@
         </div>
         <div class="feature-card">
           <div class="feature-icon">⚡</div>
-          <h3>Blazing Fast</h3>
-          <p>Zero dependencies, Web Components, and optimized rendering for maximum performance</p>
+          <h3>Bun-native workflow</h3>
+          <p>Use Bun to run the AfriCode development server, build command, and project tools.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🔧</div>
-          <h3>Developer Friendly</h3>
-          <p>TypeScript support, comprehensive docs, and intuitive API that just works</p>
+          <h3>File-based routing</h3>
+          <p>Organize pages and API handlers as files in the configured pages directory.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">♿</div>
-          <h3>Accessible by Default</h3>
-          <p>WCAG 2.1 AA compliant components with keyboard navigation and screen reader support</p>
+          <h3>Reusable components</h3>
+          <p>Build browser interfaces with the package's registered Web Components.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🎯</div>
-          <h3>Type Safe</h3>
-          <p>Full TypeScript definitions for all components and utilities</p>
+          <h3>Project starters</h3>
+          <p>Scaffold a project and review its generated source before adapting it.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🌍</div>
-          <h3>Framework Agnostic</h3>
-          <p>Works with React, Vue, Svelte, or vanilla JavaScript - your choice</p>
+          <h3>Structured UI messages</h3>
+          <p>Use AfriCode's A2UI renderers for declarative UI message workflows.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="showcase">
+  <section class="showcase" id="components">
     <div class="container">
-      <h2 class="section-title">Component Showcase</h2>
-      <p class="section-subtitle">Explore our rich collection of African-inspired components</p>
-      
-      <div class="showcase-tabs">
-        <af-tabs>
-          <div slot="tab-1" data-label="Buttons & Forms">
-            <div class="showcase-grid">
-              <div class="showcase-item">
-                <h4>Button Variants</h4>
-                <af-button variant="primary">Primary</af-button>
-                <af-button variant="secondary">Secondary</af-button>
-                <af-button variant="outline">Outline</af-button>
-                <af-button variant="ghost">Ghost</af-button>
-              </div>
-              <div class="showcase-item">
-                <h4>Form Controls</h4>
-                <af-input label="Full Name" placeholder="Enter your name"></af-input>
-                <af-select label="Country">
-                  <option>Nigeria</option>
-                  <option>Ghana</option>
-                  <option>Kenya</option>
-                  <option>South Africa</option>
-                </af-select>
-                <af-checkbox label="Subscribe to newsletter"></af-checkbox>
-              </div>
-            </div>
-          </div>
-          
-          <div slot="tab-2" data-label="Data Display">
-            <div class="showcase-grid">
-              <div class="showcase-item">
-                <h4>Cards</h4>
-                <af-card variant="filled">
-                  <h3 slot="header">African Art</h3>
-                  <p slot="content">Beautiful traditional artwork</p>
-                </af-card>
-              </div>
-              <div class="showcase-item">
-                <h4>Badges & Chips</h4>
-                <af-badge variant="primary">New</af-badge>
-                <af-badge variant="success">Active</af-badge>
-                <af-chip>Tag</af-chip>
-                <af-chip removable>Removable</af-chip>
-              </div>
-            </div>
-          </div>
-          
-          <div slot="tab-3" data-label="Navigation">
-            <div class="showcase-grid">
-              <div class="showcase-item">
-                <h4>Navigation Drawer</h4>
-                <af-button onclick="document.querySelector('af-nav-drawer').open()">
-                  Open Drawer
-                </af-button>
-              </div>
-              <div class="showcase-item">
-                <h4>Breadcrumbs</h4>
-                <af-breadcrumb>
-                  <af-breadcrumb-item href="/">Home</af-breadcrumb-item>
-                  <af-breadcrumb-item href="/components">Components</af-breadcrumb-item>
-                  <af-breadcrumb-item>Button</af-breadcrumb-item>
-                </af-breadcrumb>
-              </div>
-            </div>
-          </div>
-          
-          <div slot="tab-4" data-label="Patterns">
-            <div class="showcase-patterns">
-              <div class="pattern-item" data-pattern="kente">
-                <h4>Kente</h4>
-                <div class="pattern-preview"></div>
-              </div>
-              <div class="pattern-item" data-pattern="adinkra">
-                <h4>Adinkra</h4>
-                <div class="pattern-preview"></div>
-              </div>
-              <div class="pattern-item" data-pattern="mudcloth">
-                <h4>Mud Cloth</h4>
-                <div class="pattern-preview"></div>
-              </div>
-              <div class="pattern-item" data-pattern="ankara">
-                <h4>Ankara</h4>
-                <div class="pattern-preview"></div>
-              </div>
-            </div>
-          </div>
-        </af-tabs>
-      </div>
+      <h2 class="section-title">Explore the component library</h2>
+      <p class="section-subtitle">The generated component manifest documents the tags and attributes available in this package version.</p>
+      <af-button variant="primary" onclick="window.open('https://github.com/tap2payco/AfriCode-js/blob/main/COMPONENT_SCHEMA.json', '_blank')">View Component Manifest</af-button>
     </div>
   </section>
 
@@ -237,25 +139,19 @@
       <h2 class="section-title">Join the Community</h2>
       <div class="community-links">
         <af-card variant="outlined">
-          <h3 slot="header">GitHub</h3>
-          <p slot="content">Star us on GitHub and contribute to the project</p>
-          <div slot="footer">
-            <af-button variant="outline">Visit GitHub</af-button>
-          </div>
+          <h3>GitHub</h3>
+          <p>Read the source and contribute to the project.</p>
+          <af-button variant="secondary" onclick="window.open('https://github.com/tap2payco/AfriCode-js', '_blank')">Visit GitHub</af-button>
         </af-card>
         <af-card variant="outlined">
-          <h3 slot="header">Discord</h3>
-          <p slot="content">Join our Discord community for help and discussions</p>
-          <div slot="footer">
-            <af-button variant="outline">Join Discord</af-button>
-          </div>
+          <h3>Issues</h3>
+          <p>Report bugs and propose changes through the project repository.</p>
+          <af-button variant="secondary" onclick="window.open('https://github.com/tap2payco/AfriCode-js/issues', '_blank')">Open Issues</af-button>
         </af-card>
         <af-card variant="outlined">
-          <h3 slot="header">Twitter</h3>
-          <p slot="content">Follow us for updates and announcements</p>
-          <div slot="footer">
-            <af-button variant="outline">Follow @AfriCode</af-button>
-          </div>
+          <h3>Project Releases</h3>
+          <p>Follow repository releases for version notes and package changes.</p>
+          <af-button variant="secondary" onclick="window.open('https://github.com/tap2payco/AfriCode-js/releases', '_blank')">View Releases</af-button>
         </af-card>
       </div>
     </div>
@@ -266,38 +162,37 @@
       <div class="footer-grid">
         <div class="footer-section">
           <h4>AfriCode</h4>
-          <p>Building the future of web development with African-inspired design</p>
+          <p>AfriCode is developed and maintained by Creotix Technologies.</p>
         </div>
         <div class="footer-section">
           <h4>Documentation</h4>
           <ul>
-            <li><a href="/docs/getting-started">Getting Started</a></li>
-            <li><a href="/docs/components">Components</a></li>
-            <li><a href="/docs/patterns">Patterns</a></li>
-            <li><a href="/docs/api">API Reference</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js#quick-start">Getting Started</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/blob/main/COMPONENT_SCHEMA.json">Components</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/blob/main/docs/patterns/african-patterns.md">Patterns</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/blob/main/README.md">Project Guide</a></li>
           </ul>
         </div>
         <div class="footer-section">
           <h4>Community</h4>
           <ul>
-            <li><a href="https://github.com/africode">GitHub</a></li>
-            <li><a href="https://discord.gg/africode">Discord</a></li>
-            <li><a href="https://twitter.com/africode">Twitter</a></li>
-            <li><a href="/blog">Blog</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js">GitHub</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/issues">Issues</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/releases">Releases</a></li>
           </ul>
         </div>
         <div class="footer-section">
           <h4>More</h4>
           <ul>
-            <li><a href="/examples">Examples</a></li>
-            <li><a href="/showcase">Showcase</a></li>
-            <li><a href="/roadmap">Roadmap</a></li>
-            <li><a href="/license">License</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/tree/main/examples">Examples</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/tree/main/marketing-site">Marketing Site</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/issues">Issues</a></li>
+            <li><a href="https://github.com/tap2payco/AfriCode-js/blob/main/LICENSE">License</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2026 AfriCode Framework. Built with ❤️ in Africa.</p>
+        <p>&copy; 2026 Creotix Technologies. AfriCode is licensed under MIT.</p>
       </div>
     </div>
   </footer>

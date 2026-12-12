@@ -63,8 +63,15 @@ export async function dev() {
     port: PORT,
     idleTimeout: 30,
     async fetch(req) {
+      if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
+        if (server.upgrade(req)) {
+          return;
+        }
+        return new Response('WebSocket upgrade failed', { status: 426 });
+      }
+
       const url = new URL(req.url);
-      let pathname = url.pathname;
+      const pathname = url.pathname;
 
       // 1. API Route Delegation
       if (pathname.startsWith('/api')) {
@@ -78,13 +85,9 @@ export async function dev() {
         }
       }
 
-      // 2. Root Redirect
-      if (pathname === '/') {
-        pathname = '/index';
-      }
-
-      // 3. JS-First Page Rendering
-      const pageName = pathname.replace(/^\//, '').replace(/\.html$/, '');
+      // 2. JS-First Page Rendering
+      const pageName =
+        pathname === '/' ? 'index' : pathname.replace(/^\//, '').replace(/\.html$/, '');
       const cwd = process.cwd();
       const { existsSync } = await import('node:fs');
       const hasSrc = existsSync(nodePath.join(cwd, 'src/pages'));
@@ -117,7 +120,24 @@ export async function dev() {
         }
       }
 
-      // 4. Fallback to Static HTML
+      // 3. Fallback to Static HTML
+      if (pathname === '/' || pathname === '/index') {
+        const rootIndexCandidates = [
+          './index.html',
+          './src/pages/index.html',
+          './pages/index.html',
+        ];
+        for (const candidate of rootIndexCandidates) {
+          if (await Bun.file(candidate).exists()) {
+            const { renderPage } = await import('../../server/render.js');
+            const response = await renderPage(candidate);
+            let htmlContent = await response.text();
+            htmlContent = injectHMRClient(htmlContent);
+            return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
+          }
+        }
+      }
+
       if (await Bun.file(`./${pagesDir}${pathname}.html`).exists()) {
         const { renderPage } = await import('../../server/render.js');
         const response = await renderPage(`./${pagesDir}${pathname}.html`);
