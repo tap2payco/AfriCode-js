@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Templates - AfriCode Framework</title>
-    <meta name="description" content="Starter templates and layouts for AfriCode projects.">
-    <link rel="stylesheet" href="styles/main.css">
+    <title>AfriCode Templates | Choose a Starter</title>
+    <meta name="description" content="Explore the seven AfriCode CLI starters for websites, dashboards, fintech demos, Tailwind, React, and 3D projects.">
+    <link rel="stylesheet" href="styles/main.css?v=20261212">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="scripts/main.js" defer></script>
 </head>
 <body>
-        <nav class="navbar">
+    <nav class="navbar">
         <div class="container navbar-container">
             <div class="navbar-brand">
                 <h1 class="logo"><a href="index.html">AfriCode</a></h1>
@@ -23,7 +23,8 @@
                 <li><a href="docs.html" class="nav-link">Docs</a></li>
                 <li><a href="components.html" class="nav-link">Components</a></li>
                 <li><a href="blog.html" class="nav-link">Blog</a></li>
-                <li><a href="templates.html" class="nav-link active">Templates</a></li>
+                <li><a href="templates.html" class="nav-link active" aria-current="page">Templates</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
             </ul>
             <div class="navbar-controls">
                 <label class="language-select-label" for="language-select-templates">Language</label>
@@ -33,65 +34,123 @@
                     <option value="yo">Yoruba</option>
                     <option value="am">Amharic</option>
                 </select>
+                <a class="nav-cta" href="docs.html">Read the docs <span aria-hidden="true">→</span></a>
             </div>
         </div>
     </nav>
 
-    <section class="page-header">
-        <div class="container">
-            <h1>Templates</h1>
-            <p>IDE-ready starting points for websites, dashboards, fintech flows, and experiments.</p>
-        </div>
-    </section>
+    <main>
+        <header class="page-header template-page-header">
+            <div class="container template-hero-grid">
+                <div>
+                    <p class="eyebrow">A useful first commit</p>
+                    <h1>Choose a starting point.<br>Make it yours.</h1>
+                    <p>Each starter is a real project scaffold you can inspect and change. Pick the closest fit, then keep building with your own files and tools.</p>
+                </div>
+                <aside class="template-command-panel" aria-label="Default template command">
+                    <span class="template-command-label">Start with the general starter</span>
+                    <code>bunx create-africode my-app</code>
+                    <a href="docs.html">How project setup works <span aria-hidden="true">↗</span></a>
+                </aside>
+            </div>
+        </header>
 
-    <section class="patterns-showcase">
-        <div class="container">
-            <h2 class="section-title">Starter Templates</h2>
-            <p class="section-subtitle">Create from the CLI, open the generated folder, and shape the product in your editor.</p>
-            <div class="patterns-grid">
-                <div class="pattern-card">
-                    <div class="pattern-display kente-pattern-display"></div>
-                    <h3>Website Starter</h3>
-                    <p>Hero, feature grid, proof points, theme tokens, and a contact-ready CTA.</p>
+        <section class="template-catalog" aria-labelledby="template-catalog-title">
+            <div class="container">
+                <div class="template-catalog-heading">
+                    <div>
+                        <p class="eyebrow">Seven starters. One CLI.</p>
+                        <h2 id="template-catalog-title" class="section-title">Find your first shape</h2>
+                    </div>
+                    <p>Choose an optional starter with <code>--template</code>. Without it, the CLI uses the general starter.</p>
                 </div>
-                <div class="pattern-card">
-                    <div class="pattern-display ndebele-pattern-display"></div>
-                    <h3>Dashboard Starter</h3>
-                    <p>Analytics API route, metric cards, chart bars, activity feed, and light/dark tokens.</p>
+
+                <div class="template-grid">
+                    <article class="template-card">
+                        <div class="template-card-top"><span class="template-index">01</span><span class="template-type">General purpose</span></div>
+                        <h3>Starter</h3>
+                        <p>A straightforward AfriCode app scaffold with pages, styles, and a starting point for your own routes.</p>
+                        <div class="template-tags"><span>Pages</span><span>API-ready</span><span>Bun</span></div>
+                        <code class="template-command">bunx create-africode my-app</code>
+                    </article>
+
+                    <article class="template-card">
+                        <div class="template-card-top"><span class="template-index">02</span><span class="template-type">Content &amp; marketing</span></div>
+                        <h3>Website</h3>
+                        <p>A component-led site scaffold with a hero, feature sections, theme tokens, and a sample contact area.</p>
+                        <div class="template-tags"><span>AfriCode components</span><span>Theme tokens</span></div>
+                        <code class="template-command">bunx create-africode my-site --template website</code>
+                    </article>
+
+                    <article class="template-card">
+                        <div class="template-card-top"><span class="template-index">03</span><span class="template-type">Operations &amp; analytics</span></div>
+                        <h3>Dashboard</h3>
+                        <p>A sample operations dashboard with metric cards, an activity list, a chart, and an analytics API route.</p>
+                        <div class="template-tags"><span>Metrics</span><span>Activity</span><span>Sample API</span></div>
+                        <code class="template-command">bunx create-africode my-dashboard --template dashboard</code>
+                    </article>
+
+                    <article class="template-card template-card-fintech">
+                        <div class="template-card-top"><span class="template-index">04</span><span class="template-type">Demonstration scaffold</span></div>
+                        <h3>Fintech</h3>
+                        <p>Example wallet, transfer, authentication, and webhook routes for exploring an application structure.</p>
+                        <div class="template-tags"><span>Sample routes</span><span>Local demo</span></div>
+                        <code class="template-command">bunx create-africode my-demo --template fintech</code>
+                    </article>
+
+                    <article class="template-card">
+                        <div class="template-card-top"><span class="template-index">05</span><span class="template-type">Utility-first styling</span></div>
+                        <h3>Tailwind</h3>
+                        <p>A starter with Tailwind CSS and its own stylesheet build and watch commands alongside AfriCode.</p>
+                        <div class="template-tags"><span>Tailwind CSS 4</span><span>CSS build</span></div>
+                        <code class="template-command">bunx create-africode my-app --template tailwind</code>
+                    </article>
+
+                    <article class="template-card">
+                        <div class="template-card-top"><span class="template-index">06</span><span class="template-type">React projects</span></div>
+                        <h3>React</h3>
+                        <p>A React 19 and React DOM scaffold for teams that want those dependencies in their AfriCode project.</p>
+                        <div class="template-tags"><span>React 19</span><span>React DOM</span></div>
+                        <code class="template-command">bunx create-africode my-app --template react</code>
+                    </article>
+
+                    <article class="template-card">
+                        <div class="template-card-top"><span class="template-index">07</span><span class="template-type">3D &amp; immersive</span></div>
+                        <h3>3D</h3>
+                        <p>A Three.js-enabled scaffold for adding interactive 3D content to an AfriCode app.</p>
+                        <div class="template-tags"><span>Three.js</span><span>3D components</span></div>
+                        <code class="template-command">bunx create-africode my-app --template 3d</code>
+                    </article>
                 </div>
-                <div class="pattern-card">
-                    <div class="pattern-display masai-pattern-display"></div>
-                    <h3>Fintech Starter</h3>
-                    <p>Auth, wallet, transfer, and webhook routes wired to a secure-by-default dashboard.</p>
-                </div>
-                <div class="pattern-card">
-                    <div class="pattern-display kuba-pattern-display"></div>
-                    <h3>3D, Tailwind, and React</h3>
-                    <p>Compatibility starters for teams that need a specific UI or rendering path.</p>
+
+                <aside class="template-note">
+                    <strong>These are starting points, not hosted products.</strong>
+                    <span>Review each generated project and configure integrations, secrets, and deployment for your use case. The fintech starter is a local demo only: NIDA lookup, TIPS submission, FIU screening, and reporting are not implemented, and no funds move.</span>
+                </aside>
+            </div>
+        </section>
+
+        <section class="cta-section template-cta">
+            <div class="container">
+                <p class="eyebrow">Ready when you are</p>
+                <h2 class="section-title">Start small. Keep ownership of the code.</h2>
+                <p>Create a project, inspect the files, and shape the next step around your product.</p>
+                <div class="cta-buttons">
+                    <a href="docs.html" class="btn btn-primary">Read the docs</a>
+                    <a href="contact.html" class="btn btn-secondary">Talk to Creotix</a>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <section class="quick-start">
-        <div class="container">
-            <h2 class="section-title">Template Commands</h2>
-            <div class="steps-grid">
-                <div class="step"><div class="step-number">1</div><h3>Create</h3><code class="code-block">create-africode my-app</code></div>
-                <div class="step"><div class="step-number">2</div><h3>Choose</h3><code class="code-block">website | dashboard | fintech</code></div>
-                <div class="step"><div class="step-number">3</div><h3>Customize</h3><code class="code-block">src/pages + src/styles</code></div>
-                <div class="step"><div class="step-number">4</div><h3>Run</h3><code class="code-block">africode dev</code></div>
-            </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section"><h4>AfriCode</h4><p>Build full-stack African products from your terminal and IDE.</p></div>
-                <div class="footer-section"><h4>Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="docs.html">Docs</a></li><li><a href="blog.html">Blog</a></li></ul></div>
-<div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.15</p></div>
+                <div class="footer-section"><h4>AfriCode</h4><p>A Bun-native full-stack framework with Web Components and practical project starters.</p></div>
+                <div class="footer-section"><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="docs.html">Docs</a></li><li><a href="templates.html">Templates</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+                <div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.15</p></div>
             </div>
+            <div class="footer-bottom"><p>&copy; 2026 Creotix Technologies. Licensed under the MIT License.</p></div>
         </div>
     </footer>
 </body>

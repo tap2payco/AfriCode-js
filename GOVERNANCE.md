@@ -1,29 +1,42 @@
 # Project Governance
 
 ## Overview
-AfriCode is a community-driven project governed by the **Meritocratic Model**. Influence and decision-making authority are earned through active contribution and demonstrated commitment to the project's values.
+
+AfriCode is a framework product developed and maintained by the **Creotix
+Technologies team**, with contributions from the open-source community. This
+document does not describe AfriCode as a separate company or legal entity.
 
 ## Roles
 
 ### 1. Contributors
+
 Anyone who submits code, documentation, designs, or helps community members.
-- **Rights**: Attribution in `CONTRIBUTORS.md`, participation in discussions.
-- **Responsibilities**: Follow Code of Conduct.
+Contributions are reviewed and credited through the relevant repository
+history and pull request. Contributors are expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
-### 2. Maintainers (The Steering Committee)
-Contributors who have shown sustained dedication (3+ months) and high-quality work.
-- **Rights**: Merge access, release authority, vote on roadmap.
-- **Selection**: Nominated by existing maintainers based on merit.
+### 2. Maintainers
 
-### 3. The BDFL (Benevolent Dictator for Life) - *Transitional*
-Currently, the project founder retains veto power to ensure the core "African Pattern" vision remains intact during the early growth phase. This role will phase out as the Meritocracy matures.
+Repository maintainers are designated by Creotix Technologies. They review
+changes, manage releases, and coordinate project direction.
+
+### 3. Project stewardship
+
+Creotix Technologies is responsible for project stewardship and release
+decisions. Community contributors can propose changes and participate in
+discussion; repository permissions determine who can merge and publish.
 
 ## Decision Making
-- **Consensus Seeking**: We aim for consensus on major changes.
-- **RFC Process**: Major architectural changes (like "Islands Architecture" shifts) require a "Request for Comments" issue.
-- **Lazy Consensus**: "Silence is consent." If no objections are raised within 72 hours, the proposal passes.
+
+- **Discussion**: Major architectural changes should be discussed in an issue
+  or pull request before implementation.
+- **Review**: Maintainers make decisions based on the technical proposal,
+  project goals, security, and community feedback.
+- **No implied approval**: Silence is not approval; decisions should be
+  recorded by a maintainer.
 
 ## Values
+
 1.  **Umoja (Unity)**: We build together.
 2.  **Excellence**: We ship high-performance, professional code.
 3.  **Respect**: We value every contributor's time and perspective.

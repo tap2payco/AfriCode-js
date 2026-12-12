@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Documentation - AfriCode Framework</title>
-    <meta name="description" content="Documentation for AfriCode's verified Bun-native runtime, file-based routing, Web Components, smart starters, and A2UI schema flow.">
-    <link rel="stylesheet" href="styles/main.css">
+    <title>AfriCode Documentation | Guides &amp; Quick Start</title>
+    <meta name="description" content="Get started with AfriCode: install the CLI, create a project, and learn about routing, API handlers, components, middleware, and templates.">
+    <link rel="stylesheet" href="styles/main.css?v=20261212">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="scripts/main.js" defer></script>
 </head>
 <body>
-        <nav class="navbar">
+    <nav class="navbar">
         <div class="container navbar-container">
             <div class="navbar-brand">
                 <h1 class="logo"><a href="index.html">AfriCode</a></h1>
@@ -17,10 +20,11 @@
             <ul class="navbar-menu" aria-label="Primary navigation">
                 <li><a href="index.html" class="nav-link">Home</a></li>
                 <li><a href="showcase.html" class="nav-link">Showcase</a></li>
-                <li><a href="docs.html" class="nav-link active">Docs</a></li>
+                <li><a href="docs.html" class="nav-link active" aria-current="page">Docs</a></li>
                 <li><a href="components.html" class="nav-link">Components</a></li>
                 <li><a href="blog.html" class="nav-link">Blog</a></li>
                 <li><a href="templates.html" class="nav-link">Templates</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
             </ul>
             <div class="navbar-controls">
                 <label class="language-select-label" for="language-select-docs">Language</label>
@@ -30,130 +34,177 @@
                     <option value="yo">Yoruba</option>
                     <option value="am">Amharic</option>
                 </select>
+                <a class="nav-cta" href="templates.html">Explore templates <span aria-hidden="true">→</span></a>
             </div>
         </div>
     </nav>
 
-    <section class="page-header">
-        <div class="container">
-            <h1>Documentation</h1>
-            <p>Verified guides for installing AfriCode, using the runtime, composing Web Components, and starting from the current templates.</p>
-        </div>
-    </section>
+    <main>
+        <header class="page-header docs-page-header">
+            <div class="container docs-hero-layout">
+                <div class="docs-hero-copy">
+                    <p class="eyebrow">AfriCode 5.0.15 / Documentation</p>
+                    <h1>Build with a clear path forward.</h1>
+                    <p>Start with a working project, then learn the runtime one piece at a time: pages, API routes, middleware, and browser components.</p>
+                    <div class="docs-hero-actions">
+                        <a href="#install" class="btn btn-primary">Quick start <span aria-hidden="true">↓</span></a>
+                        <a href="templates.html" class="btn btn-secondary">Browse templates</a>
+                    </div>
+                </div>
+                <aside class="docs-install-card" aria-label="Install AfriCode">
+                    <span class="docs-install-label">01 / Install the CLI</span>
+                    <code>bun add --global @africode/core@5.0.15</code>
+                    <span class="docs-install-hint">Then run <code>africode --help</code> to see available commands.</span>
+                </aside>
+            </div>
+        </header>
 
-    <section class="docs-section">
-        <div class="container docs-grid">
-            <aside class="docs-sidebar">
-                <nav class="docs-nav">
-                    <h3>Start</h3>
-                    <ul>
-                        <li><a href="#install">Install</a></li>
-                        <li><a href="#create">Create a Project</a></li>
-                        <li><a href="#structure">Project Structure</a></li>
-                    </ul>
-                    <h3>Runtime</h3>
-                    <ul>
-                        <li><a href="#routing">File Routing</a></li>
-                        <li><a href="#api">API Routes</a></li>
-                        <li><a href="#middleware">Middleware</a></li>
-                    </ul>
-                    <h3>UI</h3>
-                    <ul>
-                        <li><a href="#components">Components</a></li>
-                        <li><a href="#a2ui">A2UI Schema</a></li>
-                        <li><a href="#starters">Starters</a></li>
-                    </ul>
-                </nav>
-            </aside>
+        <section class="docs-section docs-page-section" aria-label="AfriCode guides">
+            <div class="container docs-grid">
+                <aside class="docs-sidebar">
+                    <p class="docs-sidebar-label">On this page</p>
+                    <nav class="docs-nav" aria-label="Documentation sections">
+                        <div class="docs-nav-group">
+                            <h2>Get started</h2>
+                            <ul>
+                                <li><a href="#install">Install</a></li>
+                                <li><a href="#create">Create a project</a></li>
+                                <li><a href="#structure">Project structure</a></li>
+                            </ul>
+                        </div>
+                        <div class="docs-nav-group">
+                            <h2>Build the app</h2>
+                            <ul>
+                                <li><a href="#routing">File routing</a></li>
+                                <li><a href="#api">API routes</a></li>
+                                <li><a href="#middleware">Middleware</a></li>
+                            </ul>
+                        </div>
+                        <div class="docs-nav-group">
+                            <h2>Interface &amp; starters</h2>
+                            <ul>
+                                <li><a href="#components">Web Components</a></li>
+                                <li><a href="#a2ui">A2UI schema</a></li>
+                                <li><a href="#deployment">Deployment direction</a></li>
+                                <li><a href="#starters">Starter templates</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                </aside>
 
-            <main class="docs-content">
-                <section id="install" class="doc-section">
-                    <h2>Install</h2>
-                    <p>Install the public package globally with Bun to make the AfriCode CLI available in every terminal.</p>
-<div class="code-block"><pre>bun add --global @africode/core@5.0.15
-africode --help</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+                <div class="docs-content">
+                    <article id="install" class="doc-section">
+                        <p class="doc-kicker">01 / Get started</p>
+                        <h2>Install AfriCode</h2>
+                        <p>Install the package globally with Bun to use the AfriCode CLI from your terminal.</p>
+                        <div class="code-block"><pre><code>bun add --global @africode/core@5.0.15
+africode --help</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                    </article>
 
-                <section id="create" class="doc-section">
-                    <h2>Create a Project</h2>
-                    <p>The scaffolder offers starter choices for website, dashboard, fintech, 3D, Tailwind, and React projects.</p>
-                    <div class="code-block"><pre>create-africode my-app --template website
+                    <article id="create" class="doc-section">
+                        <p class="doc-kicker">02 / Get started</p>
+                        <h2>Create a project</h2>
+                        <p>Choose a starter that fits, install its dependencies, and run the local development server.</p>
+                        <div class="code-block"><pre><code>create-africode my-app --template website
 cd my-app
 bun install
-africode dev</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+africode dev</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                        <p class="doc-footnote">Omit <code>--template website</code> to use the general starter. See all options on the <a href="templates.html">templates page</a>.</p>
+                    </article>
 
-                <section id="structure" class="doc-section">
-                    <h2>Project Structure</h2>
-                    <p>Generated projects use <code>src/pages</code>, <code>src/styles</code>, <code>src/index.js</code>, <code>africode.config.js</code>, and a local CLI wrapper.</p>
-                    <div class="code-block"><pre>src/
+                    <article id="structure" class="doc-section">
+                        <p class="doc-kicker">03 / Get started</p>
+                        <h2>Know your project structure</h2>
+                        <p>Generated projects keep pages, styles, configuration, and the local CLI wrapper in ordinary files.</p>
+                        <div class="code-block"><pre><code>src/
   pages/
     index.js
     api/
   styles/
     main.css
 africode.config.js
-.env.example</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+.env.example</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                    </article>
 
-                <section id="routing" class="doc-section">
-                    <h2>File-Based Routing</h2>
-                    <p>The runtime supports static HTML pages, JavaScript page handlers, dynamic params, and configured <code>src/pages</code> directories.</p>
-                    <div class="code-block"><pre>src/pages/index.js        -> /
-src/pages/users/[id].js   -> /users/:id
-src/pages/api/status.js   -> /api/status</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+                    <article id="routing" class="doc-section">
+                        <p class="doc-kicker">04 / Build the app</p>
+                        <h2>File-based routing</h2>
+                        <p>Pages and API handlers live in the configured pages directory. Dynamic filename segments become route parameters.</p>
+                        <div class="code-block"><pre><code>src/pages/index.js        → /
+src/pages/users/[id].js   → /users/:id
+src/pages/api/status.js   → /api/status</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                    </article>
 
-                <section id="api" class="doc-section">
-                    <h2>API Routes</h2>
-                    <p>API files export HTTP method functions. Handlers can use request-shaped helpers and AfriCode context.</p>
-                    <div class="code-block"><pre>export async function POST(request) {
+                    <article id="api" class="doc-section">
+                        <p class="doc-kicker">05 / Build the app</p>
+                        <h2>Handle API requests</h2>
+                        <p>API files export HTTP method functions. A handler receives a standard request and can return a standard response.</p>
+                        <div class="code-block"><pre><code>export async function POST(request) {
   const body = await request.json();
   return Response.json({ ok: true, body });
-}</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+}</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                    </article>
 
-                <section id="middleware" class="doc-section">
-                    <h2>Middleware</h2>
-                    <p><code>africode.config.js</code> can register middleware, middlewares, or interceptors. They can allow, add context, or block with a <code>Response</code>.</p>
-                    <div class="code-block"><pre>export default {
+                    <article id="middleware" class="doc-section">
+                        <p class="doc-kicker">06 / Build the app</p>
+                        <h2>Add middleware</h2>
+                        <p>Register middleware in <code>africode.config.js</code> to add request context or return a response before the route runs.</p>
+                        <div class="code-block"><pre><code>export default {
   directories: { pages: 'src/pages' },
   middleware: [
-    (ctx) => ({ context: { requestId: crypto.randomUUID() } })
+    (ctx) => ({
+      context: { requestId: crypto.randomUUID() }
+    })
   ]
-};</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+};</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                    </article>
 
-                <section id="components" class="doc-section">
-                    <h2>Web Components</h2>
-                    <p>AfriCode components are Custom Elements with Shadow DOM-safe styling. Smart components include <code>af-auth-form</code>, <code>af-kyc-upload</code>, <code>af-wallet-balance</code>, and <code>af-transaction-ledger</code>.</p>
-                    <div class="code-block"><pre>import '@africode/core/components';
+                    <article id="components" class="doc-section">
+                        <p class="doc-kicker">07 / Interface</p>
+                        <h2>Compose with Web Components</h2>
+                        <p>AfriCode components are Custom Elements. Initialize the browser loader, then use tags supported by the installed package.</p>
+                        <div class="code-block"><pre><code>import { init } from '@africode/core/browser';
+init();</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                        <div class="component-example"><code>&lt;af-wallet-balance endpoint="/api/wallet"&gt;&lt;/af-wallet-balance&gt;</code></div>
+                        <p class="doc-footnote">Check <a href="components.html">Components</a> and <code>COMPONENT_SCHEMA.json</code> for the available tags and attributes.</p>
+                    </article>
 
-&lt;af-wallet-balance endpoint="/api/wallet"&gt;&lt;/af-wallet-balance&gt;</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+                    <article id="a2ui" class="doc-section">
+                        <p class="doc-kicker">08 / Interface</p>
+                        <h2>Use the component manifest with A2UI</h2>
+                        <p>The generated schema documents component tags and attributes for tooling. It does not enforce an allowlist or sanitize every rendering path; validate generated output and keep untrusted content out of HTML fields.</p>
+                        <div class="code-block"><pre><code>bun run scripts/generate-component-schema.js</code></pre><button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>
+                    </article>
 
-                <section id="a2ui" class="doc-section">
-                    <h2>A2UI Schema</h2>
-                    <p><code>COMPONENT_SCHEMA.json</code> is generated from registered components so AI-generated UI can be checked against known safe tags.</p>
-                    <div class="code-block"><pre>bun run scripts/generate-component-schema.js</pre><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-                </section>
+                    <article id="deployment" class="doc-section">
+                        <p class="doc-kicker">09 / Deploy</p>
+                        <h2>Portable cloud direction</h2>
+                        <p>AfriCode applications use Bun and should be deployed to environments that support the selected app's Bun server process and persistent data needs. AMD AI Cloud and Alibaba Cloud are target environments to evaluate, not bundled integrations, managed infrastructure, or platform certifications.</p>
+                        <p class="doc-footnote">Validate Bun availability, networking, persistent storage, secrets, backups, and monitoring on the chosen service. See the <a href="https://github.com/tap2payco/AfriCode-js/blob/main/docs/DEPLOYMENT.md">repository deployment guide</a> for current limits.</p>
+                    </article>
 
-                <section id="starters" class="doc-section">
-                    <h2>Starter Templates</h2>
-                    <p>The verified starter path now includes API-wired fintech and dashboard starters plus a polished website starter with theme tokens.</p>
-                    <div class="cta-buttons"><a class="btn btn-primary" href="templates.html">View Templates</a><a class="btn btn-secondary" href="components.html">View Components</a></div>
-                </section>
-            </main>
-        </div>
-    </section>
+                    <article id="starters" class="doc-section docs-starter-callout">
+                        <p class="doc-kicker">10 / Choose a starting point</p>
+                        <h2>Find the right starter</h2>
+                        <p>Website, dashboard, Tailwind, React, and 3D starters provide different project scaffolds. The fintech starter is a local demonstration only: NIDA lookup, TIPS submission, FIU screening, and reporting are not implemented, and no funds move.</p>
+                        <div class="cta-buttons">
+                            <a class="btn btn-primary" href="templates.html">View all templates</a>
+                            <a class="btn btn-secondary" href="components.html">Explore components</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-section"><h4>AfriCode</h4><p>A Bun-native full-stack framework with Web Components and starter templates.</p></div>
-                <div class="footer-section"><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="components.html">Components</a></li><li><a href="templates.html">Templates</a></li></ul></div>
-<div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.15</p></div>
+                <div class="footer-section"><h4>AfriCode</h4><p>A Bun-native full-stack framework with Web Components and practical project starters.</p></div>
+                <div class="footer-section"><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="showcase.html">Showcase</a></li><li><a href="components.html">Components</a></li><li><a href="templates.html">Templates</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+                <div class="footer-section"><h4>Package</h4><p>@africode/core v5.0.15</p></div>
             </div>
+            <div class="footer-bottom"><p>&copy; 2026 Creotix Technologies. Licensed under the MIT License.</p></div>
         </div>
     </footer>
 </body>

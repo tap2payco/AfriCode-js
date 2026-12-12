@@ -1,287 +1,60 @@
-# Middleware System
+# Middleware
 
-The AfriCode Middleware System provides a flexible pipeline for request processing, authentication, logging, and other cross-cutting concerns. The system follows a functional approach with composable middleware functions that can modify request/response cycles.
-
-## Overview
-
-The middleware system consists of:
-
-- **MiddlewareManager**: Central orchestrator for the middleware pipeline
-- **Built-in Middlewares**: Pre-built middlewares for common use cases
-- **Pipeline Execution**: Sequential execution with early termination capability
-- **Error Handling**: Robust error handling and logging
-- **Context Mutation**: Ability to modify request/response context
-
-## Middleware Manager
-
-The `MiddlewareManager` class manages the execution of middleware functions in a pipeline:
+AfriCode exports a `MiddlewareManager` and two small middleware factories:
+`loggerMiddleware()` and `authMiddleware(options)`. They are functions for the
+manager, not methods on an `app`/`createApp` API.
 
 ```javascript
-import { MiddlewareManager } from '@africode/core';
+import { MiddlewareManager, authMiddleware, loggerMiddleware } from '@africode/core';
 
 const manager = new MiddlewareManager();
-
-// Add middleware functions
-manager.use(myMiddlewareFunction);
-
-// Execute the pipeline
-await manager.run(context);
-```
-
-### Methods
-
-#### `use(fn, name)`
-Adds a middleware function to the pipeline.
-
-- `fn`: The middleware function to add (required)
-- `name`: Optional name for debugging purposes
-
-Returns the MiddlewareManager instance for chaining.
-
-```javascript
-manager.use(myMiddleware, 'my-custom-middleware');
-```
-
-#### `run(context)`
-Executes the middleware pipeline with the given context.
-
-- `context`: The request/response context object
-
-Returns a Promise that resolves to either a Response object (early termination) or null.
-
-```javascript
-const result = await manager.run(context);
-if (result instanceof Response) {
-  // Middleware terminated early with a response
-  return result;
-}
-```
-
-#### `count()`
-Returns the number of middlewares in the pipeline.
-
-#### `clear()`
-Removes all middlewares from the pipeline.
-
-Returns the MiddlewareManager instance for chaining.
-
-## Writing Middleware Functions
-
-Middleware functions follow a specific pattern and can return different types of results:
-
-```javascript
-async function myMiddleware(context) {
-  // Perform operations before the main handler
-  
-  // Option 1: Continue processing (return empty object)
-  return {};
-  
-  // Option 2: Short-circuit with a response
-  return {
-    response: new Response('Unauthorized', { status: 401 })
-  };
-  
-  // Option 3: Modify the context
-  return {
-    context: { ...context, customData: 'value' }
-  };
-  
-  // Option 4: Return a direct Response object
-  return new Response('Direct response');
-}
-```
-
-### Context Object
-
-The context object typically contains:
-
-- `req`: The incoming request object
-- `pathname`: The request path
-- `res`: The response object (if available)
-- Additional properties added by other middlewares
-
-## Built-in Middlewares
-
-### Logger Middleware
-
-Logs all incoming requests for debugging and monitoring:
-
-```javascript
-import { loggerMiddleware } from '@africode/core';
-
-app.use(loggerMiddleware());
-// Logs: [AfriCode] GET /api/users
-```
-
-### Authentication Middleware
-
-Provides opt-in authentication for protected routes:
-
-```javascript
-import { authMiddleware } from '@africode/core';
-
-const auth = authMiddleware({
-  protectedPaths: ['/admin', '/api/private'], // Paths requiring authentication
-  authorize: async (ctx) => {
-    // Implement your authorization logic
-    return ctx.session?.user?.isAdmin || false;
-  },
-  unauthorizedResponse: (ctx) => new Response('Access Denied', { status: 403 })
-});
-
-app.use(auth);
-```
-
-## Advanced Middleware Patterns
-
-### Conditional Middleware
-
-Apply middleware based on request conditions:
-
-```javascript
-function conditionalMiddleware(condition, middleware) {
-  return async (ctx) => {
-    if (condition(ctx)) {
-      return await middleware(ctx);
-    }
-    return {};
-  };
-}
-
-// Apply rate limiting only to POST requests
-const postOnlyRateLimit = conditionalMiddleware(
-  ctx => ctx.req.method === 'POST',
-  rateLimitMiddleware()
+manager.use(loggerMiddleware(), 'request-logger').use(
+  authMiddleware({
+    protectedPaths: ['/admin'],
+    authorize: async (context) => Boolean(context.session?.user),
+  }),
+  'admin-auth'
 );
 
-app.use(postOnlyRateLimit);
-```
-
-### Error Handling Middleware
-
-Handle errors in the middleware chain:
-
-```javascript
-function errorHandlerMiddleware() {
-  return async (ctx) => {
-    try {
-      // Continue with the rest of the pipeline
-      return {};
-    } catch (error) {
-      console.error('Middleware error:', error);
-      
-      return {
-        response: new Response(
-          JSON.stringify({ error: 'Internal Server Error' }), 
-          { status: 500, headers: { 'Content-Type': 'application/json' } }
-        )
-      };
-    }
-  };
-}
-```
-
-## Error Handling
-
-The refactored middleware system includes comprehensive error handling:
-
-- **Runtime Errors**: Caught and converted to AfriCodeError instances
-- **Debugging Information**: Middleware names and execution times logged
-- **Structured Errors**: Consistent error format with codes and context
-- **Error Propagation**: Proper error bubbling through the application
-
-## Performance Considerations
-
-- **Execution Time**: Each middleware execution time is measured and logged
-- **Concurrent Protection**: Prevention of concurrent pipeline execution
-- **Memory Efficiency**: Minimal overhead for middleware storage and execution
-- **Async Operations**: Full support for asynchronous middleware functions
-
-## Security Features
-
-- **Input Validation**: Middleware functions are validated before registration
-- **Execution Isolation**: Each middleware runs in isolation with proper error boundaries
-- **Context Integrity**: Protected context modification to prevent tampering
-- **Logging Security**: Secure logging that doesn't expose sensitive information
-
-## Integration Examples
-
-### Complete Application Setup
-
-```javascript
-import { createApp, MiddlewareManager, loggerMiddleware, authMiddleware } from '@africode/core';
-
-const app = createApp();
-const middlewareManager = new MiddlewareManager();
-
-// Add middleware in order of execution
-middlewareManager
-  .use(loggerMiddleware(), 'request-logger')
-  .use(authMiddleware({
-    protectedPaths: ['/admin'],
-    authorize: (ctx) => ctx.session?.user?.isLoggedIn
-  }), 'authentication')
-  .use(rateLimitMiddleware(), 'rate-limiter');
-
-// Integrate with your application
-app.use(async (ctx) => {
-  const result = await middlewareManager.run(ctx);
-  if (result instanceof Response) {
-    return result;
-  }
-  
-  // Continue with normal request handling
-  return new Response('Success');
-});
-
-export default app;
-```
-
-### Testing Middlewares
-
-Middlewares are designed to be easily testable:
-
-```javascript
-import { describe, it, expect } from 'bun:test';
-
-describe('My Middleware', () => {
-  it('should handle valid requests', async () => {
-    const context = {
-      req: { method: 'GET' },
-      pathname: '/test'
-    };
-    
-    const result = await myMiddleware(context);
-    
-    expect(result).toEqual({});
-  });
-  
-  it('should block invalid requests', async () => {
-    const context = {
-      req: { method: 'GET' },
-      pathname: '/admin'
-    };
-    
-    const result = await myMiddleware(context);
-    
-    expect(result).toHaveProperty('response');
-    expect(result.response.status).toBe(401);
-  });
+const response = await manager.run({
+  req: request,
+  pathname: new URL(request.url).pathname,
+  session,
 });
 ```
 
-## Best Practices
+## Middleware contract
 
-1. **Keep Middlewares Focused**: Each middleware should have a single responsibility
-2. **Order Matters**: Place authentication before authorization, logging early in the chain
-3. **Error Handling**: Always handle potential errors in async operations
-4. **Performance**: Avoid heavy computations in middleware; cache where possible
-5. **Security**: Validate inputs and sanitize outputs from middlewares
-6. **Monitoring**: Use the built-in timing features to monitor performance
+Each registered function receives the mutable context and may return:
 
-## Troubleshooting
+- `undefined` or an empty object to continue;
+- `{ context: { ...values } }` to merge values into the context;
+- `{ response: response }` to stop the pipeline; or
+- a `Response` directly to stop the pipeline.
 
-- **Middleware Not Executing**: Verify the middleware is added to the manager before execution
-- **Context Not Modified**: Check that the middleware returns the context in the proper format
-- **Early Termination**: Ensure Response objects are returned correctly for early termination
-- **Concurrent Issues**: The system prevents concurrent execution of the same manager instance
+`run(context)` resolves to the short-circuit `Response`, or `null` if the
+pipeline completes. Middleware is executed in registration order. Exceptions
+are logged and rethrown as `AfriCodeError`; they are not converted into a
+success response.
+
+The manager rejects overlapping `run()` calls on the same instance with
+`MIDDLEWARE_ALREADY_RUNNING`. Take this into account if sharing an instance
+between concurrent requests.
+
+## Built-in factories
+
+`loggerMiddleware()` writes the request method and `pathname` through the
+framework logger.
+
+`authMiddleware(options)` is an opt-in path guard. Options:
+
+- `protectedPaths`: path prefixes that require authorization (default `[]`);
+- `authorize(context)`: async or sync callback (default denies);
+- `unauthorizedResponse(context)`: response factory (default HTTP 401).
+
+It does not create sessions, validate passwords, or provide a complete
+authentication system. Configure and test authorization for your own routes.
+
+The runtime may also accept middleware through project configuration. Confirm
+the exact configuration shape in `core/bun-runtime.js` and the selected
+starter before relying on it.

@@ -5,10 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Documentation | AfriCode</title>
+    <meta name="description" content="Install AfriCode, create a Bun-native project, and learn the framework's current capabilities and limitations.">
     <link rel="stylesheet" href="/styles/africanity.css">
     <link rel="stylesheet" href="/styles/typography.css">
     <style>
-        <style>.site-nav {
+        .site-nav {
             position: fixed;
             top: 0;
             left: 0;
@@ -164,67 +165,57 @@
     <div class="page-container">
         <header class="page-header">
             <h1 class="afri-text">Documentation</h1>
-            <p>Get started with AfriCode in minutes.</p>
+            <p>Build with the Bun-native AfriCode framework, developed and maintained by Creotix Technologies.</p>
         </header>
 
         <section class="doc-section">
-            <h2>Installation</h2>
-            <p>AfriCode is built with Bun for ultra-fast development. Start by cloning the repository:</p>
+            <h2>Create a Project</h2>
+            <p>Install Bun 1.3.12 or newer, then scaffold an application with the AfriCode CLI:</p>
             <div class="code-block">
-                <code>git clone https://github.com/africode/framework.git<br>cd framework<br>bun install</code>
+                <code>bun add --global @africode/core@5.0.15<br>create-africode my-app<br>cd my-app<br>bun install<br>africode dev</code>
             </div>
-            <p>Then start the development server:</p>
-            <div class="code-block">
-                <code>bun run dev</code>
-            </div>
+            <p>The development server prints its local URL when it starts. To choose a starter, pass its name with <code>--template</code>, for example <code>create-africode my-site --template website</code>.</p>
             <div class="highlight-box">
-                <p>The server runs at <strong>http://localhost:3000</strong></p>
+                <p>AfriCode is developed and maintained by <strong>Creotix Technologies</strong>. See the <a href="https://github.com/tap2payco/AfriCode-js/blob/main/README.md">repository README</a> for the current package guide.</p>
             </div>
         </section>
 
         <section class="doc-section">
-            <h2>Project Structure</h2>
+            <h2>What You Get</h2>
+            <p>AfriCode combines Bun development and build commands, file-based pages and API routes, registered Web Components, server utilities, procedural SVG patterns, and structured A2UI renderers.</p>
+            <p>The generated project is regular application source code. Review and adapt it before deployment; starters do not configure hosting, credentials, or external services.</p>
+        </section>
+
+        <section class="doc-section">
+            <h2>Routing</h2>
+            <p>Files in the configured pages directory map to routes. A typical project can define a homepage, a dynamic page, and an API handler:</p>
             <div class="code-block">
-                <code>
-/core<br>
-&nbsp;&nbsp;├── motion.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Rhythmic animation engine<br>
-&nbsp;&nbsp;├── patterns.js&nbsp;&nbsp;&nbsp;&nbsp;# Procedural SVG patterns<br>
-&nbsp;&nbsp;└── state.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Reactive state management<br>
-/styles<br>
-&nbsp;&nbsp;├── africanity.css&nbsp;# Design tokens & theme<br>
-&nbsp;&nbsp;└── typography.css&nbsp;# Custom type system<br>
-/components<br>
-&nbsp;&nbsp;└── *.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Web Components<br>
-/pages<br>
-&nbsp;&nbsp;└── *.html&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Demo pages
-        </code>
+                <code>src/pages/index.js &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ /<br>src/pages/users/[id].js → /users/:id<br>src/pages/api/status.js → /api/status</code>
+            </div>
+            <p>An API route exports a function named for its HTTP method:</p>
+            <div class="code-block">
+                <code>export async function GET() {<br>&nbsp;&nbsp;return Response.json({ ok: true });<br>}</code>
             </div>
         </section>
 
         <section class="doc-section">
-            <h2>Core Concepts</h2>
-            <p><strong>1. Fibonacci Spacing</strong> - All margins and paddings use Fibonacci values (1, 2, 3, 5, 8, 13,
-                21...):</p>
+            <h2>Web Components</h2>
+            <p>Initialize the browser component loader before using registered custom elements:</p>
             <div class="code-block">
-                <code>padding: var(--space-21);<br>margin-bottom: var(--space-34);</code>
+                <code>import { init } from '@africode/core/browser';<br><br>init();</code>
             </div>
-
-            <p><strong>2. Rhythmic Easing</strong> - Custom cubic-bezier curves for "strain and release" motion:</p>
-            <div class="code-block">
-                <code>transition: all 0.3s var(--ease-drum);</code>
-            </div>
-
-            <p><strong>3. Pattern Fills</strong> - Use procedural patterns as backgrounds:</p>
-            <div class="code-block">
-                <code>import { generateKente } from './core/patterns.js';<br><br>element.style.backgroundImage = `url("${generateKente()}")`;</code>
-            </div>
+            <p>Use <a href="https://github.com/tap2payco/AfriCode-js/blob/main/COMPONENT_SCHEMA.json">COMPONENT_SCHEMA.json</a> to check the available tags, attributes, and events for this package version.</p>
         </section>
 
         <section class="doc-section">
-            <h2>Quick Start</h2>
-            <div class="code-block">
-                <code>&lt;link rel="stylesheet" href="/styles/africanity.css"&gt;<br>&lt;link rel="stylesheet" href="/styles/typography.css"&gt;<br><br>&lt;script type="module"&gt;<br>&nbsp;&nbsp;import { animateStaggered } from './core/motion.js';<br>&nbsp;&nbsp;animateStaggered('.card', { delay: 100 });<br>&lt;/script&gt;</code>
-            </div>
+            <h2>Deployment Direction</h2>
+            <p>AfriCode applications use Bun and should be deployed to environments that support the application's runtime and data requirements. AMD AI Cloud and Alibaba Cloud are target environments to evaluate, not bundled integrations, provisioned infrastructure, or platform certifications.</p>
+        </section>
+
+        <section class="doc-section">
+            <h2>Fintech Limitations</h2>
+            <p>The fintech and compliance modules are scaffolding. They do not perform live NIDA lookups, TIPS submissions, AML screening, FIU reporting, or settlement. Do not use the payment examples to move money or claim regulatory compliance.</p>
+            <p>Read the <a href="https://github.com/tap2payco/AfriCode-js/blob/main/docs/compliance/african-compliance.md">fintech module documentation</a> before using these examples.</p>
         </section>
     </div>
 </body>

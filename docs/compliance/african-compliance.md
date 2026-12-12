@@ -1,218 +1,59 @@
-# African Financial Compliance
+# Fintech and compliance module status
 
-The AfriCode framework includes comprehensive compliance features tailored specifically for African financial markets, including integration with local identity systems, payment platforms, and regulatory requirements.
+> **This package does not provide production payment, identity-verification, or
+> regulatory-reporting integrations.** Do not use the scaffolded fintech
+> modules to move money or represent that a person or transaction has been
+> screened.
 
-## Overview
+This page describes the current code in `@africode/core` 5.0.15. The presence
+of a client class or configuration option does not mean that it is connected
+to a live service.
 
-African financial markets have unique regulatory requirements that differ from Western systems. The AfriCode compliance engine addresses:
+## What is implemented
 
-- National ID verification systems (NIDA, etc.)
-- Mobile money platform integration (M-Pesa, Airtel Money, etc.)
-- Regional payment systems (TIPS, etc.)
-- Anti-money laundering (AML) requirements
-- Financial Intelligence Unit (FIU) reporting
-- Cross-border transaction compliance
-- Politically Exposed Persons (PEP) screening
+### NIDA CIG signing
 
-## NIDA Integration
+`NIDACIGMiddleware` signs requests with Ed25519 and verifies response
+signatures. It requires configured Ed25519 keys and rejects missing signing
+material or invalid response signatures.
 
-The National Identification Authority integration allows for:
+This implementation has **not** been verified against a live NIDA CIG
+endpoint. It is not a complete identity-verification integration, and the
+payment journey does not currently use it.
 
-- NIN (National Identification Number) verification
-- Demographic data validation
-- Biometric verification support
-- Document authenticity checks
+### Local AML risk scoring
 
-### Example Usage
-```javascript
-import { NIDAClient } from '@africode/core';
+`AMLComplianceEngine` evaluates transactions using local rules and risk
+scoring. Its FIU report-filing path is not implemented. When a suspicious
+transaction reaches that path, the default behavior is to throw rather than
+pretend that a report was filed.
 
-const nida = new NIDAClient({
-  baseUrl: 'https://api.nida.go.tz',
-  apiKey: process.env.NIDA_API_KEY
-});
+## What is not implemented
 
-const verification = await nida.verifyNIN('12345678901234567890');
-```
+- NIDA identity lookups or a live CIG integration
+- TIPS payment submission, settlement, or reconciliation
+- FIU list screening or report filing
+- Durable payment state, job queues, or compliance audit storage
+- Live verification of regulatory limits against an authoritative data source
 
-## TIPS Integration
+`LipaNambaJourney` models a payment journey and performs local validation and
+limit calculations. It does not contact NIDA, TIPS, or the FIU and stores
+journey state in memory.
 
-The Tanzania Instant Payment System integration provides:
+## Development-only mocks
 
-- Real-time P2P payments
-- Merchant payment processing (P2B)
-- Request-to-pay functionality
-- Transaction reversals
-- Status checking
+`mockCompliance: true` and `mockReporting: true` enable development paths that
+fabricate success. Mock payment identifiers use the `MOCK_TIPS_` prefix. These
+options do not perform a check, submit a payment, or file a report. Never
+enable them in production or describe their output as real compliance.
 
-### Example Usage
-```javascript
-import { TIPSClient } from '@africode/core';
+## Before building a regulated product
 
-const tips = new TIPSClient({
-  baseUrl: 'https://api.tips.go.tz',
-  apiKey: process.env.TIPS_API_KEY,
-  clientId: process.env.TIPS_CLIENT_ID
-});
+Use the framework for non-financial application features if it fits your
+project, but implement and independently review the required integrations,
+durable state, operational controls, and regulatory processes before handling
+real transactions or identity data. Consult qualified compliance and security
+professionals for the relevant jurisdiction.
 
-const payment = await tips.processP2P({
-  fromAccount: 'ACC001',
-  toAccount: 'ACC002',
-  amount: 50000, // 50,000 TZS
-  description: 'Test payment'
-});
-```
-
-## AML/FIU Compliance Engine
-
-The Anti-Money Laundering and Financial Intelligence Unit engine includes:
-
-- Risk scoring algorithms
-- Transaction monitoring
-- Suspicious activity detection
-- Automated SAR (Suspicious Activity Report) generation
-- Sanctions screening
-
-### Enhanced African Risk Scoring
-
-The updated engine includes African-specific risk factors:
-
-- Cross-border transaction monitoring
-- Cryptocurrency transaction tracking
-- Mobile money transaction analysis
-- High-frequency transaction detection
-- Geographic anomaly detection
-- Politically Exposed Person (PEP) screening
-- Sector-specific risk assessment
-
-### Example Usage
-```javascript
-import { AMLComplianceEngine } from '@africode/core';
-
-const amlEngine = new AMLComplianceEngine({
-  fiuEndpoint: 'https://api.fiu.go.tz',
-  reportingWindow: 24 // hours
-});
-
-const evaluation = await amlEngine.evaluateTransaction(transaction, customer);
-```
-
-## African Payment Compliance
-
-The new AfricanPaymentCompliance class provides:
-
-- Mobile money transaction validation
-- Multi-country support
-- Currency-specific thresholds
-- Provider-specific integration
-- Cross-border compliance
-
-### Supported Countries
-- Tanzania (TZS)
-- Kenya (KES) 
-- Uganda (UGX)
-- Rwanda (RWF)
-- South Africa (ZAR)
-
-### Supported Providers
-- M-Pesa
-- Tigo Pesa
-- Airtel Money
-- MTN Mobile Money
-
-### Example Usage
-```javascript
-import { AfricanPaymentCompliance } from '@africode/core';
-
-const africomp = new AfricanPaymentCompliance({
-  countries: ['TZ', 'KE', 'UG'],
-  providers: ['Mpesa', 'TigoPesa', 'AirtelMoney'],
-  thresholds: {
-    TZS: 1000000, // 1M TZS
-    KES: 50000,   // 50K KES
-    UGX: 2000000  // 2M UGX
-  }
-});
-
-const validation = await africomp.validateMobileMoneyTransaction(
-  transaction, 
-  sender, 
-  receiver
-);
-```
-
-## Compliance Middleware
-
-Framework-level compliance middleware includes:
-
-- KYC (Know Your Customer) verification
-- Transaction monitoring
-- Automatic compliance checking
-
-### KYC Middleware
-```javascript
-const compliance = new ComplianceMiddleware({
-  nida: { /* NIDA config */ },
-  aml: { /* AML config */ }
-});
-
-app.use(compliance.kycMiddleware());
-```
-
-### Transaction Monitoring Middleware
-```javascript
-app.use(compliance.transactionMiddleware());
-```
-
-## Regulatory Reporting
-
-The system automates:
-
-- Suspicious Activity Reports (SARs)
-- Cross-border transaction reports
-- High-value transaction reports
-- Periodic compliance reports
-
-## Mobile Money Compliance
-
-Specialized features for mobile money platforms:
-
-- Transaction frequency monitoring
-- Amount threshold compliance
-- Provider-specific rules
-- Daily transaction limits
-- Structuring detection
-
-## Cross-Border Compliance
-
-Features for international transactions:
-
-- Enhanced due diligence requirements
-- Purpose of transfer declarations
-- Source of funds verification
-- Multiple jurisdiction screening
-
-## Implementation Best Practices
-
-1. **Always validate identity** before processing high-value transactions
-2. **Monitor transaction velocity** for unusual patterns
-3. **Implement geographic controls** for cross-border transactions
-4. **Maintain audit trails** for all compliance checks
-5. **Automate reporting** to regulatory bodies
-6. **Regularly update sanctions lists** and risk profiles
-
-## Error Handling
-
-The compliance system includes comprehensive error handling:
-
-- Graceful degradation when external services are unavailable
-- Local caching of verification results
-- Fallback procedures for critical operations
-- Detailed logging for audit purposes
-
-## Performance Considerations
-
-- Asynchronous compliance checks to avoid blocking transactions
-- Caching of verified identities
-- Batch processing for reporting requirements
-- Efficient risk scoring algorithms
+See the root [README](../../README.md) for the module status and
+[AGENTS.md](../../AGENTS.md) for rules governing fintech examples.

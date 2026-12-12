@@ -1,16 +1,17 @@
 # Contributing to AfriCode
 
-Welcome! We love that you want to help build the **Rhythmic Web Framework**. 🌍
+The Creotix Technologies team welcomes contributions to AfriCode, its open
+source framework project.
 
 > "Umoja ni nguvu." (Unity is strength.)
 
-## 🚀 Speed to First Win (Get Started in < 5 mins)
+## Getting started
 
-We value your time. Follow these steps to get your environment ready instantly.
+Use Bun 1.3.12 or newer and Git.
 
 ### 1. Prerequisites
 
-- **Bun** (v1.0 or higher) - [Install Bun](https://bun.sh)
+- **Bun** (v1.3.12 or newer) - [Install Bun](https://bun.sh)
 - **Git**
 
 ### 2. Setup
@@ -23,26 +24,28 @@ cd AfriCode-js
 # Install dependencies (Instantly with Bun)
 bun install
 
-# Start the Dev Playground
-bun run bin/africode.js dev
+# Run the checks used by the package
+bun test
+bun run build
 ```
 
-Open `http://localhost:3000` to see the framework in action.
+To try a generated application, follow the current [README quick start](README.md#quick-start)
+and use the scripts in that application's `package.json`.
 
 ## 🤝 How to Contribute
 
 ### Finding Something to Do
 
-- **Beginners**: Look for issues labeled `good first issue` 🏷️. These are small, well-defined tasks (e.g., fixing a typo, adding a comment) designed to be your **First Win**.
+- **Beginners**: Look for issues labeled `good first issue`. Read the issue and confirm it is still open before starting.
 - **Designers**: We need help expanding our **Cultural Patterns** library.
-- **Engineers**: Check out the [roadmap](README.md#-pan-african-expansion) and the [module status](README.md#-module-status) to see what still needs building, especially the fintech integrations.
+- **Engineers**: Check the current README, open issues, and source/tests for active work. Fintech integrations are not implemented; see the [compliance status](docs/compliance/african-compliance.md).
 
 ### Pull Request Process
 
-1.  Fork the repo and create your branch from `main`.
-2.  If you've added code, add a test case if possible.
-3.  Ensure the test suite passes.
-4.  Submit! We aim to review all PRs within 48 hours.
+1. Fork the repository and create a topic branch, following the [branching guide](docs/BRANCHING.md).
+2. Keep changes focused and add or update tests for behavior changes.
+3. Run `bun test` and `bun run build`.
+4. Open a pull request describing the change and verification performed.
 
 ## 📐 Architecture Guide
 

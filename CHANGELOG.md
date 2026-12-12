@@ -4,6 +4,21 @@ All notable changes to the **AfriCode Framework** will be documented in this fil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The development CLI now handles HMR WebSocket upgrades through its Bun
+  server and serves root/index HTML files for static starter layouts.
+- Added focused coverage for the development server's static root behavior.
+
+### Documentation
+
+- Replaced outdated setup and API examples with current package behavior.
+- Clarified that fintech modules are scaffolding and that selected A2UI content
+  fields require trusted input.
+- Updated marketing-site, sample, and release guidance.
+
 ## [5.0.15] - 2026-11-20
 
 A documentation-correctness release. No runtime change: the diff over 5.0.14 is
@@ -247,9 +262,11 @@ and import from five paths that do not exist; corrected.
 
 ## [3.0.0] - 2026-04-22
 
-### 🎉 Major Milestone: Production-Ready Release
+### Historical v3.0.0 notes
 
-This release marks the transition from the v2.5.0 beta phase to a fully production-ready, enterprise-grade architecture. AfriCode is now a comprehensive full-stack ecosystem.
+This historical entry records claims made for v3.0.0; it is not a production
+readiness guarantee or a statement of current v5.0.15 capabilities. Consult the
+current README and source before relying on any behavior described below.
 
 ### Added
 

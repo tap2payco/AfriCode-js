@@ -1,78 +1,57 @@
-# 🔌 Building AfriCode Plugins
+# Plugin registry
 
-The AfriCode plugin architecture is **small, stable, and extensible**. Rather than allowing deep chaotic overrides, plugins are highly restricted event-driven engines governed by a strict lifecycle. 
+The package contains an experimental `AfriPluginRegistry` in
+`core/plugins/index.js`. It is not exported from the package root and the Bun
+runtime does not automatically invoke its hooks. Import the registry directly
+and explicitly call `emit()` where your application needs it:
 
-## The Plugin Rules
-1. **Manifests are Mandatory**: Every plugin must supply a valid `name`, `version`, and `compatibleWith` parameter. 
-2. **Hook Validation**: You may only bind to the specific 9 hooks allowed by the core framework.
-3. **Fail Safes**: Plugins that throw untrapped errors are securely isolated and will not be allowed to chain-crash the primary framework runtime.
-4. **Deterministic Execution**: Plugins execute in the exact order they are registered by the developer in the central application configuration.
-
-## Authorized Hooks 
-
-AfriCode securely proxies state contexts across the boundary to these 9 strict endpoints:
-
-| Hook Name | Expected Input Payload | Primary Use Case |
-| :--- | :--- | :--- |
-| `onConfigLoad` | `({ config })` | Validating environmental variables tracking plugin behavior or applying defaults. |
-| `onComponentRegister` | `({ componentName, componentClass })` | Wrapping base components into higher-order analytics tracing structures strictly before registry tracking. |
-| `onRouteRegister` | `({ addRoute, router })` | Registering API admin panels or documentation swagger domains. |
-| `onStateInit` | `({ store })` | Syncing our core internal state-tree (`core/state.js`) into persistent locations like LocalStorage over the browser. |
-| `onServerStart` | `({ port })` | Binding asynchronous WebSocket listeners adjacent to the primary API stream. |
-| `onRequest` | `({ req, res, meta })` | In-flight route security. Extracting authorization tokens, validating against databases, or injecting structured metadata downstream. |
-| `onResponse` | `({ req, res, meta })` | Telemetry mapping, attaching final `Set-Cookie` tokens, or calculating total trip request time latency. |
-| `onError` | `({ error, source })` | Pushing crashes up to observability tools (Sentry, Datadog) securely via sidecars. |
-| `onCliCommandRegister` | `({ registerCommand })` | Attaching auxiliary terminal workflows (e.g. `africode stripe:sync`). Overwriting existing standard commands (`dev`, `start`, `test`) is heavily restricted and securely blocked. |
-
----
-
-## Tutorial: Building a "Logger" Plugin
-
-We are going to construct a simple plugin that hooks into incoming traffic and intercepts all framework crashes.
-
-### 1. Create the Plugin Structure
-Create a new file: `my-logger.js`.
 ```javascript
-export const LoggerManifest = {
-    name: 'africode-logger-plugin',
+import { AfriPluginRegistry } from '@africode/core/core/plugins/index.js';
+
+const plugins = new AfriPluginRegistry({ mode: 'strict' });
+plugins.register(
+  {
+    name: 'request-observer',
     version: '1.0.0',
-    compatibleWith: '^2.5.0' // Semantic targeting for the host framework!
-};
-
-export const LoggerHooks = {
-    // Intercept when the router registers traffic
+    compatibleWith: '^5.0.0',
+  },
+  {
     onRequest: async ({ req, meta }) => {
-        const start = performance.now();
-        console.log(`[Logger] Received ${req.method} request targeting -> ${req.url}`);
-        
-        // Pass the start point down the stable context boundary
-        meta.requestTimeStart = start; 
+      meta.startedAt = Date.now();
+      console.log(req.method, req.url);
     },
-    
-    // Tap the trailing edge 
-    onResponse: async ({ req, meta }) => {
-        const latency = performance.now() - meta.requestTimeStart;
-        console.log(`[Logger] Resolved ${req.method} in ${latency.toFixed(2)}ms`);
-    },
-    
-    // Subscribe to isolated crashes
-    onError: async ({ error, source }) => {
-        console.error(`[CRITICAL] External Logging Service captured fault from ${source}:`, error);
-    }
-};
+  }
+);
+
+await plugins.emit('onRequest', {
+  req: request,
+  meta: {},
+});
 ```
 
-### 2. Attaching the Plugin to the Framework
-In your main application root (`server.js`), pipe the plugin deeply into the static hook registry before the HTTP listeners activate.
-```javascript
-import { africode } from 'africode';
-import { LoggerManifest, LoggerHooks } from './my-logger.js';
+## Hooks
 
-// Activate the plugin safely!
-africode.plugins.register(LoggerManifest, LoggerHooks);
+The registry currently recognizes `onConfigLoad`, `onComponentRegister`,
+`onRouteRegister`, `onStateInit`, `onServerStart`, `onRequest`, `onResponse`,
+`onError`, and `onCliCommandRegister`. The registry passes a hook-specific
+context; inspect `_buildStableContext()` in `core/plugins/index.js` for its
+current shape.
 
-africode.start();
-```
+Plugins run in registration order. `mode: 'strict'` propagates hook errors;
+the default `safe` mode logs them and attempts to emit `onError`. A 200 ms
+timeout is implemented with `Promise.race()` and does not cancel a timed-out
+handler.
 
-> [!IMPORTANT]
-> If `LoggerHooks` attempts to execute code causing a crash, AfriCode intercepts it automatically to ensure `africode.start()` successfully binds to the port routing.
+## Limitations
+
+- Hooks run in the same JavaScript process. This registry is not a sandbox or
+  security boundary.
+- Registering a plugin does not automatically attach it to the server, router,
+  component loader, or CLI.
+- Compatibility checking is a basic major-version warning, not full semantic
+  version validation.
+- The registry's fixed compatibility version may not match the installed
+  package version. Verify behavior against source before relying on it.
+
+Do not use the example as a substitute for application-level authorization,
+validation, or isolation.

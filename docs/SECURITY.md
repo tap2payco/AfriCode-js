@@ -1,48 +1,47 @@
-# 🛡️ AfriCode Security Posture
+# Security guide
 
-The AfriCode Framework is built with a zero-trust default. We bake standardized security topologies into the core of the framework rather than shifting the burden to plugin authors. This document details how AfriCode natively maps to critical **OWASP Top 10** specifications out-of-the-box.
+AfriCode includes security-related utilities, but no framework can make an
+application secure without correct configuration and review. Do not assume
+every protection below is enabled for every route by default.
 
----
+## Relevant framework features
 
-## 1. Cross-Site Request Forgery (CSRF) Protection
-By default, any `POST`, `PUT`, `DELETE` operations executed via AfriCode routing are protected by our baseline `CsrfError` architecture.
+- The `html` tagged template escapes interpolated values. Keep untrusted values
+  out of raw HTML and review any direct use of `innerHTML`.
+- The server authentication utilities use sessions and Bun's password-hashing
+  support. Configure session cookies and HTTPS appropriately for deployment.
+- CSRF and rate-limit utilities are available in the server code; check their
+  APIs and explicitly wire them into the application where required.
+- Middleware can validate requests or stop a request before the route handler.
+- SQL helpers accept bound parameters. Use them instead of concatenating
+  untrusted data into SQL.
 
-- **Mechanism**: The server stamps a secure, HttpOnly, SameSite strict session token in the client cookie and demands an exact symmetrical match inside the `X-CSRF-Token` header.
-- **Handling**: If mismatched, the `core/errors.js` engine immediately throws a `CsrfError`, executing a 403 Forbidden intercept before your route logic ever fires.
+These features do not replace threat modeling, dependency review, access
+control, secure deployment, or testing.
 
-## 2. Cross-Site Scripting (XSS) Hardening
-Because AfriCode provides the `html` literal generator in `core/html.js` for executing template logic outside the React-DOM ecosystem, XSS vulnerabilities are highly targeted.
+## Application responsibilities
 
-- **Mechanism**: The built-in framework pipeline (`escapeHtml()`) safely serializes injected string values interpolating into templates.
-- **Developer Action**: *Always* rely on the `html\`` template literal when passing variables to strings targeting the client DOM. Raw string concatenation circumvents this XSS isolation.
+1. Validate and authorize every input and operation on the server.
+2. Keep credentials and signing keys in a secret manager or environment
+   configuration; never put them in source control or browser code.
+3. Use HTTPS in production and configure trusted proxy headers carefully.
+4. Apply rate limits appropriate to the endpoint and deployment topology.
+5. Restrict CORS to known origins when cross-origin access is needed.
+6. Avoid logging credentials, tokens, payment data, or sensitive identifiers.
+7. Keep databases, backups, and generated artifacts out of public web roots.
+8. Test error paths and access-control boundaries, not only successful flows.
 
-## 3. Strict Input & Injection Validation
-AfriCode leans strictly on schema-based validation. You cannot simply accept blind JSON payloads.
+## Fintech limitations
 
-- **Mechanism**: Use `zod` schemas bound to route interceptors to map payload types cleanly.
-- **URL Handling**: As demonstrated in `core/db.js`, URL paths (`avatar_url`, `demo_url`) are deeply scrubbed. A blank string inside a URL payload throws an immediate `InvalidUrlError`, cutting off downstream ORM ingestion bugs or blind injections.
-- **Failsafe**: Schema breaches utilize the `ValidationError` system to bounce a clean 422 Unprocessable Entity array back to consumers without crashing external DB drivers.
+The fintech and compliance modules are scaffolding. They do not connect to
+NIDA, TIPS, or the FIU, and must not be used to process real payments, verify
+identity, or claim AML/FIU reporting. `mockCompliance` and `mockReporting`
+fabricate success for local development only. See
+[Fintech module status](compliance/african-compliance.md).
 
-## 4. Rate Limiting & DoS Defense
-The core utilizes programmatic traffic throttling mapped to our structured `RateLimitError`.
+## Reporting a vulnerability
 
-- **Mechanism**: External connection flows violating standard bandwidth budgets hit the `SecurityError` inheritance tree and spit back `429 Too Many Requests` complete with intelligent `retryAfter` directives mapped into the JSON return headers.
-
-## 5. Security Extensibility
-If you are writing a plugin utilizing the `core/plugins/index.js` APIs, bind any dynamic security logic explicitly against the `onRequest` hook.
-```javascript
-africode.plugins.register({
-   name: 'africode-advanced-firewall',
-   version: '1.0.0',
-   compatibleWith: '^2.5.0'
-}, {
-   onRequest: async ({ req }) => {
-       // Deep packet IP inspection runs BEFORE route triggering!
-       await assertIPScore(req); 
-   }
-});
-```
-
-> [!WARNING]
-> **Production Requirement**
-> Always enforce SSL (`HTTPS`) on the reverse-proxy layer (e.g., Nginx, Caddy) when running AfriCode. The internal CSRF architecture specifically requires `Secure` flags on the production cookies!
+Do not post exploitable details or credentials in a public issue. Follow the
+repository's private vulnerability-reporting option if it is enabled, or
+contact the maintainers privately through the repository's published contact
+channels.

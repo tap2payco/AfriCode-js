@@ -21,6 +21,17 @@ body {
   padding-block-start: 80px;
 }
 
+.demo-notice {
+  width: min(90%, var(--njia-max));
+  margin: 0 auto;
+  padding: 12px 16px;
+  border: 1px solid var(--afri-gold, #fcd116);
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: var(--text-primary, #e8eef7);
+  line-height: 1.5;
+}
+
 /* ---------- stats row ---------- */
 
 .stats {

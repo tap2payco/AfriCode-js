@@ -1,119 +1,44 @@
-# AfriNavDrawer Component
+# `af-nav-drawer`
 
-A responsive navigation drawer component that works on both mobile and desktop devices. Part of the AfriCode Web Component library.
-
-## Features
-
-- Responsive navigation drawer (left or right position)
-- Smooth slide animations
-- Overlay support
-- Accessibility features (keyboard navigation, ARIA labels)
-- Customizable width
-- Slot-based content system
-- Programmatic API for opening/closing
-
-## Basic Usage
+`af-nav-drawer` is a registered Web Component in `components/nav-drawer.js`.
+It renders a fixed side drawer with optional overlay and a title/content slot.
 
 ```html
-<af-nav-drawer id="mobile-menu" position="left" width="300px">
-  <span slot="title">Main Menu</span>
-  <div slot="content">
-    <a href="/" class="nav-item active">Home</a>
-    <a href="/about" class="nav-item">About</a>
-    <a href="/services" class="nav-item">Services</a>
-    <a href="/contact" class="nav-item">Contact</a>
-  </div>
+<af-nav-drawer id="menu" position="left" width="18rem" overlay>
+  <span slot="title">Main menu</span>
+  <nav slot="content">
+    <a class="nav-item" href="/">Home</a>
+    <a class="nav-item" href="/about">About</a>
+  </nav>
 </af-nav-drawer>
 
-<button onclick="document.getElementById('mobile-menu').open()">Open Menu</button>
+<button id="open-menu" type="button">Open menu</button>
+<script type="module">
+  const drawer = document.querySelector('#menu');
+  document.querySelector('#open-menu').addEventListener('click', () => drawer.open());
+</script>
 ```
 
-## Attributes
+## Attributes and slots
 
-| Attribute | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `position` | String | `left` | Position of the drawer: `left` or `right` |
-| `width` | String | `280px` | Width of the drawer (CSS units: px, %, rem, etc.) |
-| `overlay` | Boolean | `false` | Whether to show an overlay when drawer is open |
+- `open`: opens the drawer; remove the attribute to close it.
+- `position`: `left` or `right` (defaults to `left`).
+- `width`: CSS width value (defaults to `280px`).
+- `overlay`: adds a clickable backdrop when present.
+- `title` slot: drawer heading; `content` slot: drawer content.
 
-## Slots
+## Methods and events
 
-| Slot Name | Description |
-|-----------|-------------|
-| `title` | Content for the drawer header title |
-| `content` | Content for the main drawer area |
+- `open()`, `close()`, and `toggle()` control the drawer.
+- `getItems()` returns descendant elements matching `.nav-item` within the
+  slotted content.
+- `setActiveItem(selector)` removes `.active` from those items and applies it
+  to the first element in the host matching the selector.
+- `af-navdrawer-open` and `af-navdrawer-close` are emitted with
+  `event.detail.drawer` set to the component.
+- Pressing Escape closes an open drawer.
 
-## Events
-
-| Event | Detail | Description |
-|-------|--------|-------------|
-| `af-navdrawer-open` | `{ drawer: element }` | Fired when the drawer opens |
-| `af-navdrawer-close` | `{ drawer: element }` | Fired when the drawer closes |
-
-## Methods
-
-| Method | Parameters | Description |
-|--------|------------|-------------|
-| `open()` | None | Opens the navigation drawer |
-| `close()` | None | Closes the navigation drawer |
-| `toggle()` | None | Toggles the open/close state |
-| `getItems()` | None | Returns all navigation items |
-| `setActiveItem(selector)` | `selector` (String) | Sets an item as active based on CSS selector |
-
-## CSS Parts
-
-| Part | Description |
-|------|-------------|
-| `drawer` | The main drawer container |
-| `overlay` | The backdrop overlay (when `overlay` attribute is present) |
-| `header` | The header section |
-| `title` | The title element |
-| `close-button` | The close button |
-| `content` | The content area |
-
-## Styling
-
-The component exposes CSS variables for customization:
-
-```css
-af-nav-drawer {
-  --af-bg: #ffffff; /* Background color */
-  --af-text: #1f2937; /* Text color */
-  --af-hover-bg: #f3f4f6; /* Hover background */
-  --af-primary: #10b981; /* Active item color */
-  --af-border-color: #e5e7eb; /* Border color */
-  --af-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1); /* Shadow */
-}
-```
-
-## Example: Right-positioned Drawer with Overlay
-
-```html
-<af-nav-drawer id="right-menu" position="right" width="280px" overlay>
-  <span slot="title">Quick Menu</span>
-  <div slot="content">
-    <a href="/dashboard" class="nav-item">Dashboard</a>
-    <a href="/analytics" class="nav-item">Analytics</a>
-    <a href="/settings" class="nav-item">Settings</a>
-  </div>
-</af-nav-drawer>
-
-<button onclick="document.getElementById('right-menu').open()">Open Quick Menu</button>
-```
-
-## Accessibility
-
-- Keyboard navigation support (Tab to focus, Enter/Space to activate)
-- Escape key closes the drawer
-- Proper ARIA attributes for screen readers
-- Focus management when drawer opens/closes
-- Semantic HTML structure
-
-## Integration with AfriCode Framework
-
-The `af-nav-drawer` integrates seamlessly with other AfriCode components and follows the framework's design principles:
-
-- Uses the same styling system as other components
-- Follows the shadow DOM encapsulation pattern
-- Integrates with the islands hydration system
-- Compatible with A2UI protocol for AI-driven interfaces
+The component exposes `drawer`, `overlay`, `header`, `title`, `close-button`,
+and `content` CSS parts. It does not currently implement focus trapping or
+focus restoration; add and test those behaviors if the application requires
+them for its accessibility target.

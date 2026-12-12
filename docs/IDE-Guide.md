@@ -1,50 +1,38 @@
-# AfriCode IDE Guide
+# AfriCode IDE guide
 
-## Purpose
+AfriCode projects can be edited in VS Code or another JavaScript editor.
+Install Bun and use the scripts declared in the selected project's
+`package.json`; starter projects may expose different commands.
 
-This document is the public-facing guide for IDE and editor workflows when using AfriCode.
-It is included in the npm package so users downloading or installing `@africode/core` can access it directly from the package contents.
+## VS Code setup
 
-## What it contains
+- Open the project root as the workspace.
+- Install the Bun extension or configure the editor to use the project's Bun
+  runtime.
+- Use the repository's ESLint configuration if linting is configured.
+- For AI assistance, follow the repository's [AGENTS.md](../AGENTS.md) and
+  confirm APIs against the installed package source and component manifest.
 
-- Quick start for VS Code, WebStorm, and other modern IDEs
-- Recommended extensions and settings for AfriCode development
-- `bun` commands for development, build, and test
-- How to work with file-based routing and Web Components
-- Notes on the dual-license setup and public distribution
+## Common Bun commands
 
-## Public Availability
+From the repository or generated project root, as applicable:
 
-This file is intentionally published with the package so IDE users can open it immediately after install.
-It does not include the private `afrucode v0` secret guide.
-
-## Recommended IDE setup
-
-- Use **VS Code** or **any editor with TypeScript support**
-- Enable `typescript.tsdk` if using a custom `typescript` version
-- Install recommended extensions:
-  - ESLint
-  - Prettier
-  - Bun Language Mode
-  - GitHub Copilot or compatible AI assistant
-
-## Key commands
-
-```bash
+```sh
 bun install
-bun run dev
-bun run build
 bun test
-bun run scripts/a2ui-generator.js
+bun run build
 ```
 
-## Branch workflow summary for public users
+For framework CLI commands, use the installed CLI's help output. Do not assume
+every starter defines `dev`, `start`, `migrate`, or A2UI-generation scripts.
 
-- `main`: Protected stable baseline and internal secret branch
-- `develop`: Active integration branch for testing and new features
-- `public`: Public release branch for npm and distributable content
+## Current documentation
 
-## License note
+- [README](../README.md): install, starters, routes, and components
+- [Framework guide](../AFRICODE_FRAMEWORK_GUIDE.md): concise orientation
+- [Component manifest](../COMPONENT_SCHEMA.json): registered component tags
+- [Compliance status](compliance/african-compliance.md): fintech limitations
 
-The package is distributed under the MIT license in `LICENSE`. You may use it in
-proprietary and commercial products with no copyleft obligation.
+The package uses the MIT license in [`LICENSE`](../LICENSE). This guide makes
+no claim about IDE-specific performance or compatibility beyond the tools
+documented by the project.

@@ -3,8 +3,24 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 const marketingDir = path.resolve(process.cwd(), 'marketing-site');
-const pages = ['index.html', 'showcase.html', 'docs.html', 'components.html', 'blog.html', 'templates.html'];
-const topLevelLinks = ['index.html', 'showcase.html', 'docs.html', 'components.html', 'blog.html', 'templates.html'];
+const pages = [
+  'index.html',
+  'showcase.html',
+  'docs.html',
+  'components.html',
+  'blog.html',
+  'templates.html',
+  'contact.html',
+];
+const topLevelLinks = [
+  'index.html',
+  'showcase.html',
+  'docs.html',
+  'components.html',
+  'blog.html',
+  'templates.html',
+  'contact.html',
+];
 
 function readPage(page) {
   return fs.readFileSync(path.join(marketingDir, page), 'utf8');
@@ -52,12 +68,15 @@ describe('Marketing Site Navigation', () => {
       'docs.html': 'Docs',
       'components.html': 'Components',
       'blog.html': 'Blog',
-      'templates.html': 'Templates'
+      'templates.html': 'Templates',
+      'contact.html': 'Contact',
     };
 
     for (const page of pages) {
       const nav = getNavbar(readPage(page));
-      const activeMatches = [...nav.matchAll(/class="nav-link active">([^<]+)<\/a>/g)].map(match => match[1]);
+      const activeMatches = [
+        ...nav.matchAll(/<a\b[^>]*class="nav-link active"[^>]*>([^<]+)<\/a>/g),
+      ].map((match) => match[1]);
 
       expect(activeMatches).toEqual([expectedActive[page]]);
     }

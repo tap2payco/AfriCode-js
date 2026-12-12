@@ -1,62 +1,37 @@
-# African Cultural SVG Patterns
+# Procedural SVG patterns
 
-The AfriCode framework includes a comprehensive procedural SVG pattern engine that generates authentic African textile and cultural patterns. These patterns are procedurally generated on-the-fly, providing lightweight and culturally relevant design elements for African-centered applications.
-
-## Overview
-
-The pattern engine generates SVG patterns inspired by traditional African textiles, artwork, and cultural motifs from across the continent:
-
-- **East Africa**: Maasai Shuka, Kanga, Kitenge, Hadzabe cave art
-- **West Africa**: Ghana Kente, Adinkra symbols, Nigeria Aso-Oke, Ankara prints
-- **Central Africa**: Bogolanfini (Mud Cloth), Kuba Shoowa, Imigongo
-- **Southern Africa**: Ndebele geometric murals, Zulu beadwork, Xhosa patterns
-- **Horn of Africa**: Ethiopian Tibeb patterns
-
-## Available Patterns
-
-### East African Patterns
-
-#### Maasai Shuka
-Traditional red checkered blanket pattern from Kenya and Tanzania.
+The `patterns` export provides functions in `core/patterns.js` that generate
+decorative SVG data URLs inspired by textile and visual motifs. These
+generators are visual utilities, not authoritative cultural references or
+representations endorsed by the communities whose traditions inspired them.
 
 ```javascript
-import { generateShuka } from '@africode/core';
+import { patterns } from '@africode/core';
 
-const shukaPattern = generateShuka({
-  primaryColor: '#FF0000',
-  secondaryColor: '#000000',
-  backgroundColor: '#8B0000',
-  size: 40
+const shukaUrl = patterns.generateShuka({
+  primaryColor: '#c8102e',
+  secondaryColor: '#111111',
+  backgroundColor: '#8b0000',
+  size: 40,
 });
+
+document.querySelector('.hero').style.backgroundImage = `url("${shukaUrl}")`;
 ```
 
-#### Hadzabe Cave Art
-Inspired by ancient Tanzanian hunter-gatherer cave paintings with earth tones.
+The functions return a `data:image/svg+xml,...` URL. Examples of available
+generators include `generateShuka`, `generateHadzabe`, `generateKanga`,
+`generateKangaBorder`, `generateKente`, `generateAdinkra`,
+`generateNdebelePaint`, `generateZuluBeads`, `generateKuba`,
+`generateImigongo`, `generateTibeb`, `generateBogolan`, `generateAsoOke`,
+`generateAnkara`, `generateBerber`, `generateAdire`, `generateTuareg`,
+`generateGeez`, `generateBoli`, `generateCircuit`, and `generateYorubaAdire`.
+The source is the complete export list.
 
-```javascript
-import { generateHadzabe } from '@africode/core';
+## Input safety
 
-const hadzabePattern = generateHadzabe({
-  earthColor: '#8B4513',
-  ochreColor: '#CD853F',
-  size: 50
-});
-```
+Color values are interpolated into SVG markup by the generators. Pass only
+trusted, validated color values; do not pass arbitrary user-supplied strings.
+If accepting configurable colors, validate them against a strict format such
+as `#RRGGBB` before calling a generator.
 
-#### Kanga Border
-Traditional Tanzanian/Kenyan textile border patterns.
-
-```javascript
-import { generateKangaBorder } from '@africode/core';
-
-const kangaPattern = generateKangaBorder({
-  primaryColor: '#1EB53A',
-  accentColor: '#FCD116',
-  size: 30
-});
-```
-
-### West African Patterns
-
-#### Ghana Kente
-Royal cloth patterns of
+Patterns are generated locally; the functions do not fetch external assets.

@@ -1,50 +1,47 @@
-# A2UI Widgets Overview
+# A2UI overview
 
-The A2UI (Agent-to-User Interface) system enables AI agents to generate interactive UI components declaratively without executing arbitrary code. This provides a secure bridge between AI responses and user interfaces.
+AfriCode's A2UI implementation is in `core/a2ui.js`. It exports
+`A2UIRenderer`, `A2UIProtocol`, and `initA2UI`, as well as a set of message
+types. Consult the source and tests for the exact rendering behavior of the
+installed package version.
 
-## Core Concept
+`A2UI_TYPES` and the renderer switch include:
 
-A2UI allows AI agents to return structured data describing UI components rather than raw HTML or JavaScript. The framework then renders these components safely, preventing XSS attacks and maintaining consistency.
+`component`, `form`, `list`, `card`, `modal`, `toast`, `progress`, `chart`,
+`datatable`, `tabs`, `accordion`, `stepper`, and `dashboard-widget`.
 
-## Available Widget Types
+The renderer's `render(message)` method rejects a top-level `html` payload.
+Messages use structured component objects; this does not mean all rendering
+paths sanitize every property or content string. A builder case can also emit
+a custom-element tag that is absent from the current component registry.
+Validate the produced tags against `COMPONENT_SCHEMA.json` and the
+`componentMap` before relying on them.
 
-### Basic Components
-- `component` - Generic component wrapper
-- `form` - Interactive forms with validation
-- `list` - Collection of items
-- `card` - Content containers with titles
-- `modal` - Overlay dialogs
-- `toast` - Temporary notification messages
-- `progress` - Progress indicators
+## Security boundary
 
-### Advanced Components (New)
-- `chart` - Data visualization charts
-- `datatable` - Interactive data tables
-- `tabs` - Tabbed interfaces
-- `accordion` - Collapsible sections
-- `stepper` - Multi-step processes
-- `dashboard-widget` - Dashboard components
+Treat AI-generated and user-controlled data as untrusted. In particular,
+`A2UIRenderer.createElement()` assigns `content` strings to `innerHTML` for
+some widget types, including tabs, accordions, and dashboard widgets. Do not
+pass untrusted content through those fields. Use plain text or build DOM nodes
+with safe text APIs in application code.
 
-## Security Model
+The generic component type also accepts a tag name. Validate tags against
+`COMPONENT_SCHEMA.json` or an application-owned allowlist before rendering.
+The A2UI renderer is not a sandbox and does not replace input validation,
+authorization, or an HTML sanitizer where rich text is required.
 
-A2UI enforces strict security measures:
-- No arbitrary code execution
-- Sanitized input validation
-- Whitelist-based component creation
-- XSS prevention mechanisms
+## Minimal structured example
 
-## Usage Pattern
-
-AI agents return structured objects describing the desired UI:
+The `createElement()` API accepts a component type and props:
 
 ```javascript
-{
+const renderer = new A2UIRenderer(document.querySelector('#output'));
+const card = renderer.createElement({
   type: 'card',
-  props: {
-    title: 'Welcome',
-    content: 'This is a sample card'
-  }
-}
+  props: { title: 'Welcome', content: 'Plain text only' },
+});
+document.querySelector('#output').appendChild(card);
 ```
 
-The A2UI renderer converts this to appropriate AfriCode components safely.
+Use the built-in structured widget types where practical. Do not send event
+handler functions or executable code as AI-generated properties.
