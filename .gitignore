@@ -55,3 +55,10 @@ bin/*.js.[0-9]*
 
 # generated A2UI catalog (bun run a2ui)
 catalog.json
+
+# Logs and generated reports (never ship these)
+*.log
+build_log.txt
+test_output.txt
+test_results.txt
+eslint-report.json
