@@ -6,8 +6,6 @@
 ![Version: 5.0.15](https://img.shields.io/badge/Version-5.0.15-green.svg)
 ![Status: Beta](https://img.shields.io/badge/Status-Beta-yellow.svg)
 ![Fintech modules: Scaffold](https://img.shields.io/badge/Fintech%20modules-Scaffold-red.svg)
-![AMD AI Cloud: $100 Credits](https://img.shields.io/badge/AMD%20AI%20Cloud-%24100%20Credits-orange.svg)
-![Alibaba Cloud: Free Tier](https://img.shields.io/badge/Alibaba%20Cloud-Free%20Tier-blue.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ## Overview
@@ -199,7 +197,7 @@ export default function Home() {
 
 - **MI300X GPUs**: 192GB HBM3 for LLM inference
 - **$100 Credits**: 200 hours on RunPod community cloud
-- **AfriCode-Coder Model**: Fine-tuned for Tanzanian fintech law
+- **AfriCode-Coder Model** _(planned, not yet built)_: a model to be fine-tuned on Tanzanian fintech regulation
 
 #### Alibaba Cloud (Asset Layer)
 
@@ -327,21 +325,24 @@ const payment = await dev.executeFullJourney(
 - **Kente Patterns**: Ghanaian cultural motifs
 - **Enterprise Adoption**: Large corporate clients
 
-## 🤝 Community & Incentives
+## 🤝 Community
 
-### AfriCode Pioneer Bounty Program
+AfriCode is built in the open, by and for African developers. You don't need to
+be an expert to help. Ways to get involved:
 
-- **Bug Fixes**: $50-200 for confirmed issues
-- **Features**: $300-1500 for new capabilities
-- **Performance**: $100-500 for optimizations
-- **Cultural Assets**: $50-300 for pattern designs
+- **Code**: pick an issue labelled `good first issue`
+- **Design**: add to the cultural patterns library
+- **Docs and translation**: Kiswahili and other African languages are welcome
+- **Testing**: try AfriCode on real phones and slow networks, and report what breaks
 
-### Developer Hubs
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Questions and ideas go in
+[GitHub Discussions](https://github.com/tap2payco/AfriCode-js/discussions).
 
-- **Silicon Dar**: Dar es Salaam tech district
-- **iHub Nairobi**: East African innovation
-- **CcHUB Lagos**: West African powerhouse
-- **GDG Network**: Google Developer Groups across Africa
+### Hubs and meetups
+
+We'd love to see AfriCode sessions at tech hubs and developer groups across the
+continent, from Dar es Salaam to Nairobi, Lagos and beyond. If you run a hub or a
+meetup and want to host one, start a Discussion.
 
 ## 📊 Performance
 
@@ -375,11 +376,15 @@ contact those systems at all — see the Module status table above.
 
 ## 📚 Documentation
 
-- [Framework Guide](docs/FRAMEWORK.md)
-- [Component Catalog](catalog.json)
-- [API Reference](docs/API.md)
-- [Fintech Integration](docs/FINTECH.md)
-- [Cultural Patterns](docs/PATTERNS.md)
+- [Framework Guide](AFRICODE_FRAMEWORK_GUIDE.md)
+- [Architecture](ARCHITECTURE.md)
+- [Component Catalog](COMPONENT_SCHEMA.json)
+- [Database](docs/DATABASE.md)
+- [Security](docs/SECURITY.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Plugins](docs/PLUGINS.md)
+- [Cultural Patterns](docs/patterns/)
+- [Compliance notes](docs/compliance/)
 
 ## 🤝 Contributing
 
@@ -390,6 +395,8 @@ We welcome contributions that align with our Pan-African vision:
 3. Add tests for new functionality
 4. Ensure AI-safety compliance
 5. Submit a pull request
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and details.
 
 ## 📄 License
 

@@ -602,4 +602,4 @@ bun test tests/e2e/    # 10% critical journeys
 
 **Last Reviewed**: October 26, 2026  
 **Next Review**: January 26, 2027 (quarterly)  
-**Contact**: framework@africode.dev
+**Contact**: info@creotix.co.tz
