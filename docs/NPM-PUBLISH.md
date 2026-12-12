@@ -1,63 +1,59 @@
-# AfriCode npm Publish Guide
+# npm publish guide
 
-## Purpose
+Publish `@africode/core` from the `public` release branch, as described in
+[BRANCHING.md](BRANCHING.md). Do not publish unreviewed work or publish
+directly from an arbitrary feature branch.
 
-This file documents the public npm publish workflow for AfriCode.
-It is intended for maintainers preparing releases from the `public` branch.
+## Prepare the release
 
-## Preconditions
+1. Merge the reviewed release changes into `public`.
+2. Check out `public`, update it without rewriting history, and verify that the
+   worktree is clean:
 
-- `main` remains the protected stable branch.
-- `develop` is the active integration branch.
-- `public` is the branch used for open-source npm publishing.
-- `docs/IDE-Guide.md` must be included in the package.
-- `LICENSE` (MIT) must be present in the published package.
+   ```sh
+   git switch public
+   git pull --ff-only origin public
+   git status --short
+   ```
 
-## Release Preparation
+3. Confirm the package version and inspect the release diff.
+4. Run the package checks:
 
-1. Ensure all desired changes are merged into `develop`.
-2. Run `git checkout develop` and confirm the branch is clean.
-3. Update version in `package.json` if needed.
-4. Verify `docs/IDE-Guide.md` is present and accurate.
-5. Verify `package.json` `files` includes `docs/IDE-Guide.md`.
-6. Run package verification:
-   ```bash
+   ```sh
+   bun install --frozen-lockfile
+   bun test
+   bun run build
    npm pack --dry-run
    ```
-7. Ensure tests pass for public code paths:
-   ```bash
-   bun test
-   ```
-8. Create or update the `public` branch from `develop`:
-   ```bash
-   git checkout public
-   git merge --ff-only develop
-   ```
 
-## Publish Steps
+5. Inspect the dry-run package contents. Confirm `LICENSE`, `README.md`, and
+   the paths allowed by `package.json` are included, and that private files,
+   databases, and generated artifacts are excluded.
+6. Confirm npm authentication with `npm whoami`.
 
-1. Bump package version if releasing a new version.
-2. Commit the version change to `public`.
-3. Push `public` to origin:
-   ```bash
-   git push origin public
-   ```
-4. Publish to npm:
-   ```bash
-   npm publish --access public
-   ```
+## Publish
 
-## Post-Publish
+Only if a new version is intended and the worktree is clean, update the version
+using the repository's release convention (for example, `npm version patch`).
+Review the version commit and tag before pushing. Then publish the scoped
+package:
 
-- Tag the release in git:
-  ```bash
-  git tag -a v5.0.0 -m "Release AfriCode v5.0.0"
-  git push origin v5.0.0
-  ```
-- Update `develop` if any hotfixes were applied directly on `public`.
+```sh
+npm publish --access public
+git push origin public --follow-tags
+```
 
-## Notes
+Never force-push or rewrite the release branch. If a publish or push fails,
+stop and inspect the exact state before retrying; do not assume the registry
+or remote is unchanged.
 
-- Do not publish from `develop` or `main` directly.
-- Keep `public` limited to open-source files and public-facing docs.
-- Internal or commercial content stays in `develop` or `main` only.
+## After publishing
+
+- Verify the version and package contents on npm.
+- Confirm the release tag points to the intended commit.
+- Record any release notes and update the next version's work accordingly.
+- If a hotfix is made on `public`, merge it back to the maintained branches
+  through the normal review process.
+
+Publishing a package does not change GitHub repository visibility. See
+[BRANCHING.md](BRANCHING.md) for branch roles.

@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AfriCode - Bun-Native Full-Stack Framework</title>
-    <meta name="description" content="AfriCode is a Bun-native full-stack framework with file-based routing, Web Components, API routes, smart starters, and safe A2UI component contracts.">
-    <link rel="stylesheet" href="styles/main.css">
+    <meta name="description" content="AfriCode is a Bun-native full-stack framework with file-based routing, Web Components, API routes, and practical project starters, developed by Creotix Technologies.">
+    <link rel="stylesheet" href="styles/main.css?v=20261212">
     <script src="scripts/main.js" defer></script>
 </head>
 <body>
         <nav class="navbar">
         <div class="container navbar-container">
             <div class="navbar-brand">
-                <h1 class="logo"><a href="index.html">AfriCode</a></h1>
+                <h1 class="logo"><a href="index.html"><span class="logo-mark" aria-hidden="true">A</span><span>AfriCode</span></a></h1>
             </div>
             <ul class="navbar-menu" aria-label="Primary navigation">
                 <li><a href="index.html" class="nav-link active">Home</a></li>
@@ -21,6 +21,7 @@
                 <li><a href="components.html" class="nav-link">Components</a></li>
                 <li><a href="blog.html" class="nav-link">Blog</a></li>
                 <li><a href="templates.html" class="nav-link">Templates</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
             </ul>
             <div class="navbar-controls">
                 <label class="language-select-label" for="language-select-home">Language</label>
@@ -30,107 +31,105 @@
                     <option value="yo">Yoruba</option>
                     <option value="am">Amharic</option>
                 </select>
+                <a class="nav-cta" href="docs.html">Get started <span aria-hidden="true">→</span></a>
             </div>
         </div>
     </nav>
 
     <section class="hero">
-        <div class="container hero-container">
-            <div class="hero-text">
-                <p class="hero-subtitle">Your full-stack IDE workflow, powered by Bun.</p>
-                <h1 class="hero-title">Open your editor. Run the CLI. Ship the whole stack.</h1>
-                <p class="hero-description">AfriCode connects the terminal, your IDE, file-based pages, API routes, and Web Components into one focused workflow for building real products.</p>
+            <div class="container">
+                <div class="hero-copy">
+                    <p class="hero-subtitle"><span aria-hidden="true"></span>The Bun-native full-stack framework</p>
+                    <h1 class="hero-title"><span>From idea to interface.</span><em>One native workflow.</em></h1>
+                    <p class="hero-description">Build pages, API routes, browser components, and structured UI messages with a focused Bun-native stack developed by Creotix Technologies.</p>
                 <div class="hero-buttons">
-                    <a href="#cta" class="btn btn-primary">Start with Bun</a>
+                    <a href="#cta" class="btn btn-primary">Start building <span aria-hidden="true">→</span></a>
                     <a href="showcase.html" class="btn btn-secondary">View showcase</a>
                 </div>
-                <div class="hero-stats">
-                    <div class="stat">
-                        <strong>Full-stack</strong>
-                        <span>Pages and API routes from one runtime</span>
-                    </div>
-                    <div class="stat">
-                        <strong>4 smart</strong>
-                        <span>Endpoint-driven fintech components</span>
-                    </div>
-                    <div class="stat">
-                        <strong>6 starters</strong>
-                        <span>Website, dashboard, fintech, 3D, Tailwind, React</span>
-                    </div>
-                    <div class="stat">
-                        <strong>A2UI</strong>
-                        <span>Schema-checked component generation</span>
-                    </div>
                 </div>
-            </div>
 
-            <div class="hero-visual" aria-label="AfriCode architecture snapshot">
-                <div class="hero-panel-stack">
-                    <div class="architecture-card strong">
-                        <span>Runtime</span>
-                        <strong>Bun.serve + file routing</strong>
-                    </div>
-                    <div class="architecture-card">
-                        <span>Frontend</span>
-                        <strong>Web Components + CSS variables</strong>
-                    </div>
-                    <div class="architecture-card">
-                        <span>Backend</span>
-                        <strong>API routes + middleware</strong>
-                    </div>
-                    <div class="architecture-card">
-                        <span>AI safety</span>
-                        <strong>Component schema + A2UI</strong>
+                <div class="hero-stage" aria-label="AfriCode development workflow">
+                    <div class="stage-grid" aria-hidden="true"></div>
+                    <div class="stage-window">
+                        <div class="stage-toolbar">
+                            <div class="stage-dots"><span></span><span></span><span></span></div>
+                            <span>my-product — AfriCode</span>
+                            <span class="stage-status"><i></i> Bun server live</span>
+                        </div>
+                        <div class="stage-body">
+                            <aside class="stage-tree" aria-label="Project files">
+                                <span class="tree-title">MY-PRODUCT</span>
+                                <code>▾ src</code>
+                                <code>  ▾ pages</code>
+                                <code class="tree-active">    index.js</code>
+                                <code>    api/</code>
+                                <code>  components/</code>
+                                <code>  styles/</code>
+                            </aside>
+                            <div class="stage-editor">
+                                <div class="editor-tab">pages/index.js</div>
+                                <pre><code><span class="code-keyword">import</span> { html } <span class="code-keyword">from</span> <span class="code-string">'@africode/core'</span>;
+
+<span class="code-keyword">export default function</span> Page() {
+  <span class="code-keyword">return</span> html<span class="code-punctuation">`</span>
+        <span class="code-tag">&lt;af-card&gt;</span>
+          <span class="code-tag">&lt;h1&gt;</span>Welcome, Africa<span class="code-tag">&lt;/h1&gt;</span>
+          <span class="code-tag">&lt;af-button&gt;</span>Launch<span class="code-tag">&lt;/af-button&gt;</span>
+        <span class="code-tag">&lt;/af-card&gt;</span>
+  <span class="code-punctuation">`</span>;
+}</code></pre>
+                            </div>
                     </div>
                 </div>
+                    <div class="stage-terminal">
+                        <span class="terminal-prompt">$</span>
+                        <code>africode dev</code>
+                        <span class="terminal-success">✓ ready on :3000</span>
+                    </div>
             </div>
         </div>
     </section>
 
     <section class="developer-workflow">
         <div class="container">
-            <p class="eyebrow">The AfriCode workflow</p>
-            <h2 class="section-title">From terminal to IDE in one minute</h2>
-            <p class="section-subtitle">Create a project with the AfriCode CLI, open the folder in your editor, and keep building with a live Bun runtime.</p>
-            <div class="workflow-grid">
-                <div class="workflow-terminal">
-                    <div class="window-bar"><span></span><span></span><span></span><strong>Terminal</strong></div>
-                    <pre><code><span class="terminal-muted"># Install the global Bun-first CLI</span>
-<span class="terminal-prompt">$</span> bun add --global @africode/core@5.0.15
-<span class="terminal-muted"># Create your app</span>
-<span class="terminal-prompt">$</span> create-africode my-app --template website
-<span class="terminal-prompt">$</span> cd my-app
-<span class="terminal-prompt">$</span> bun install
-<span class="terminal-prompt">$</span> africode dev
-
-<span class="terminal-success">✓ AfriCode dev server ready</span>
-<span class="terminal-muted">  http://localhost:3000</span></code></pre>
-<button class="btn btn-primary workflow-copy" onclick="copyCommand('bun add --global @africode/core@5.0.15')">Copy CLI install</button>
+            <div class="workflow-header">
+                <div>
+                    <p class="eyebrow">A shorter path to shipping</p>
+                    <h2 class="section-title">Start in the terminal.<br>Keep building in your editor.</h2>
                 </div>
-                <div class="workflow-ide" aria-label="AfriCode project open in an IDE">
-                    <div class="window-bar"><span></span><span></span><span></span><strong>my-app — IDE</strong></div>
-                    <div class="ide-body">
-                        <div class="ide-tree"><span>MY-APP</span><code>▾ src</code><code>  ▾ pages</code><code>    index.js</code><code>    api/</code><code>  components/</code><code>  styles/</code><code>africode.config.js</code></div>
-                        <div class="ide-editor"><div class="editor-tab">pages/index.js</div><pre><code><span class="code-keyword">import</span> { html } <span class="code-keyword">from</span> <span class="code-string">'@africode/core'</span>;
-
-<span class="code-keyword">export default function</span> Page() {
-  <span class="code-keyword">return</span> html<span class="code-punctuation">`</span>
-    <span class="code-tag">&lt;main&gt;</span>
-      <span class="code-tag">&lt;h1&gt;</span>Build with AfriCode<span class="code-tag">&lt;/h1&gt;</span>
-      <span class="code-tag">&lt;af-button&gt;</span>Launch<span class="code-tag">&lt;/af-button&gt;</span>
-    <span class="code-tag">&lt;/main&gt;</span>
-  <span class="code-punctuation">`</span>;
-}</code></pre></div>
-                    </div>
-                </div>
+                <p>One CLI creates a working project. AfriCode keeps your pages, APIs, components, and styles together as the product grows.</p>
             </div>
+            <div class="workflow-steps">
+                <article>
+                    <div class="workflow-step-top"><span>01</span><span class="step-kicker">Get the tool</span></div>
+                    <h3>Install AfriCode</h3>
+                    <code>bun add --global @africode/core</code>
+                    <p>Add the CLI to your Bun workflow.</p>
+                </article>
+                <article>
+                    <div class="workflow-step-top"><span>02</span><span class="step-kicker">Choose a starting point</span></div>
+                    <h3>Create your app</h3>
+                    <code>create-africode my-app</code>
+                    <p>Start with a clean project or a template.</p>
+                </article>
+                <article>
+                    <div class="workflow-step-top"><span>03</span><span class="step-kicker">Build and preview</span></div>
+                    <h3>Run your project</h3>
+                    <code>cd my-app && africode dev</code>
+                    <p>Open the app and iterate with the dev server.</p>
+                </article>
+            </div>
+            <p class="workflow-note"><span aria-hidden="true">↳</span> Your code stays yours: pages, styles, APIs, and components are ordinary project files.</p>
         </div>
     </section>
 
     <section class="philosophy">
         <div class="container">
-            <h2 class="section-title">A focused framework for practical product teams</h2>
-            <p class="philosophy-subtitle">AfriCode is strongest when you want a lightweight runtime, native browser components, server endpoints, and starter templates that show real behavior instead of static mockups.</p>
+            <p class="eyebrow">Built around the product, not the toolchain</p>
+            <div class="philosophy-grid">
+                <h2 class="section-title">A focused framework for practical teams</h2>
+                <p>AfriCode gives small teams fewer moving parts: native browser components, file-based pages and APIs, starter templates, and one Bun runtime that stays close to the code you ship.</p>
+            </div>
         </div>
     </section>
 
@@ -142,41 +141,83 @@
                 <div class="feature-card"><div class="feature-icon">Routes</div><h3>File-Based Routing</h3><p>Configured `src/pages` and root `pages` projects support HTML, JS pages, dynamic params, and API routes.</p></div>
                 <div class="feature-card"><div class="feature-icon">API</div><h3>Bun API Runtime</h3><p>Route handlers can use request-shaped helpers while still receiving AfriCode context, config, params, session, and actions.</p></div>
                 <div class="feature-card"><div class="feature-icon">Flow</div><h3>Middleware Hooks</h3><p>Project config can register middleware or interceptors that allow, mutate context, or block with a Response.</p></div>
-                <div class="feature-card"><div class="feature-icon">UI</div><h3>Smart Components</h3><p>Auth, KYC upload, wallet balance, and transaction ledger components are endpoint-driven and schema-visible.</p></div>
-                <div class="feature-card"><div class="feature-icon">Start</div><h3>Production-Minded Starters</h3><p>Fintech, dashboard, and website starters now include real API wiring, theme tokens, and safer rendering patterns.</p></div>
-                <div class="feature-card"><div class="feature-icon">Safe</div><h3>A2UI Component Contract</h3><p>AI-generated UI can be checked against the component registry and generated `COMPONENT_SCHEMA.json`.</p></div>
+                <div class="feature-card"><div class="feature-icon">UI</div><h3>Reusable Components</h3><p>Auth, file upload, wallet, and transaction UI components are documented in the generated component manifest. Connect them only to services you have implemented and reviewed.</p></div>
+                <div class="feature-card"><div class="feature-icon">Start</div><h3>Practical Starters</h3><p>Website and dashboard starters provide project scaffolds. The fintech starter uses demo routes only; it does not connect to payment or compliance providers.</p></div>
+                <div class="feature-card"><div class="feature-icon">Safe</div><h3>A2UI Component Manifest</h3><p>The generated component schema gives tools a reference for available tags. Applications must still validate generated output and treat dynamic content as untrusted.</p></div>
             </div>
         </div>
     </section>
 
     <section id="proof" class="performance">
         <div class="container">
-            <h2 class="section-title">Current Proof Points</h2>
-            <p class="section-subtitle">Recent verification from the framework hardening pass.</p>
+            <h2 class="section-title">What the test suite covers</h2>
+            <p class="section-subtitle">Run the repository checks for the current result; test counts change as the project evolves.</p>
             <div class="performance-grid">
-                <div class="perf-card"><h3>Runtime Gate</h3><p>`router/html/runtime-foundation` passes 70 tests covering routing, HTML safety, config, middleware, and starter APIs.</p></div>
-                <div class="perf-card"><h3>Starter Gate</h3><p>The starter suite passes 99 checks across core, Tailwind, React, fintech, website, and dashboard templates.</p></div>
-                <div class="perf-card"><h3>Component Gate</h3><p>Smart component, UI kit, and A2UI tests pass 21 checks and the generated schema includes the smart tags.</p></div>
+                <div class="perf-card"><h3>Runtime</h3><p>Tests cover file routes, API handlers, middleware, static assets, and rendering behavior.</p></div>
+                <div class="perf-card"><h3>Starters</h3><p>Tests exercise project scaffolding and the files generated for supported starter options.</p></div>
+                <div class="perf-card"><h3>Components</h3><p>Component and schema tests help keep documented tags aligned with the package registry.</p></div>
             </div>
         </div>
     </section>
 
     <section class="patterns-showcase">
         <div class="container">
-            <h2 class="section-title">Cultural Pattern System</h2>
-            <p class="section-subtitle">Procedural pattern utilities remain part of the visual identity layer without forcing every app into one look.</p>
-            <div class="patterns-grid">
-                <div class="pattern-card"><div class="pattern-display kuba-pattern-display" id="pattern-kuba"></div><h3>Kuba Cloth</h3><p>Geometric rhythm inspired by Central African textile systems.</p></div>
-                <div class="pattern-card"><div class="pattern-display ndebele-pattern-display" id="pattern-ndebele"></div><h3>Ndebele Paint</h3><p>Bold architectural color blocks translated into reusable digital surfaces.</p></div>
-                <div class="pattern-card"><div class="pattern-display kente-pattern-display" id="pattern-kente"></div><h3>Kente Cloth</h3><p>Layered woven movement for brand moments and visual accents.</p></div>
+            <div class="patterns-header">
+                <div>
+                    <p class="eyebrow">Visual identity, built in</p>
+                    <h2 class="section-title">Cultural pattern system</h2>
+                </div>
+                <p>Use locally generated decorative patterns inspired by African visual traditions. They are visual starting points, not authoritative cultural references.</p>
             </div>
+            <div class="patterns-grid">
+                <article class="pattern-card pattern-featured">
+                    <div class="pattern-display kuba-pattern-display" id="pattern-kuba" role="img" aria-label="Procedural Kuba-inspired geometric pattern"></div>
+                    <div class="pattern-copy">
+                        <div class="pattern-meta"><span>01 / TEXTILE</span><span>Geometric</span></div>
+                        <h3>Kuba Cloth</h3>
+                        <p>Interlocking geometry and rhythm inspired by Central African textile systems.</p>
+                    </div>
+                </article>
+                <article class="pattern-card pattern-supporting">
+                    <div class="pattern-display ndebele-pattern-display" id="pattern-ndebele" role="img" aria-label="Procedural Ndebele-inspired color pattern"></div>
+                    <div class="pattern-copy">
+                        <div class="pattern-meta"><span>02 / ARCHITECTURE</span></div>
+                        <h3>Ndebele Paint</h3>
+                        <p>Bold color blocks translated into reusable digital surfaces.</p>
+                    </div>
+                </article>
+                <article class="pattern-card pattern-supporting">
+                    <div class="pattern-display kente-pattern-display" id="pattern-kente" role="img" aria-label="Procedural Kente-inspired woven pattern"></div>
+                    <div class="pattern-copy">
+                        <div class="pattern-meta"><span>03 / WEAVING</span></div>
+                        <h3>Kente Cloth</h3>
+                        <p>Layered woven movement for brand moments and visual accents.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="tech-stack" id="direction">
+        <div class="container">
+            <div class="tech-header">
+                <p class="eyebrow">The direction</p>
+                <h2 class="section-title">Build for local agency. Stay cloud-portable.</h2>
+                <p>AfriCode's strategic aim is to help African product teams build inspectable web software with familiar browser standards, an approachable Bun workflow, and room to choose their own infrastructure.</p>
+            </div>
+            <div class="tech-map">
+                <article><span>01</span><strong>Developer ownership</strong><p>Keep generated pages, APIs, styles, and components as project source you can review and change.</p></article>
+                <article><span>02</span><strong>Practical foundations</strong><p>Focus on the everyday path from a starter to a tested application, without claiming unfinished integrations.</p></article>
+                <article><span>03</span><strong>Cloud direction</strong><p>AMD AI Cloud and Alibaba Cloud are target environments to evaluate, not bundled or certified AfriCode integrations.</p></article>
+            </div>
+            <p class="workflow-note">Cloud deployments still require validating Bun support, persistent storage, networking, secrets, monitoring, and backups for the selected service.</p>
         </div>
     </section>
 
     <section id="cta" class="quick-start">
         <div class="container">
             <h2 class="section-title">Start With a Template</h2>
-            <p class="section-subtitle">Use the CLI, pick the closest starter, and keep the generated project aligned with `@africode/core`.</p>
+            <p class="section-subtitle">Use the CLI, pick the closest starter, and keep the generated project aligned with <code>@africode/core</code>.</p>
             <div class="steps-grid">
 <div class="step"><div class="step-number">1</div><h3>Install CLI</h3><code class="code-block">bun add --global @africode/core@5.0.15</code></div>
                 <div class="step"><div class="step-number">2</div><h3>Create</h3><code class="code-block">create-africode my-app</code></div>
@@ -193,14 +234,16 @@
 
     <section class="tech-stack">
         <div class="container">
-            <h2 class="section-title">Technology Stack</h2>
-            <div class="tech-grid">
-                <div class="tech-item"><strong>Runtime:</strong> Bun-native server and build path</div>
-                <div class="tech-item"><strong>UI:</strong> Custom Elements, Shadow DOM, slots, CSS variables</div>
-                <div class="tech-item"><strong>Routing:</strong> File-based pages and API endpoints</div>
-                <div class="tech-item"><strong>State:</strong> Lightweight reactive store primitives</div>
-                <div class="tech-item"><strong>Safety:</strong> Middleware, validation, session-aware runtime context</div>
-                <div class="tech-item"><strong>AI:</strong> A2UI plus generated component schema</div>
+            <div class="tech-header">
+                <p class="eyebrow">The native stack</p>
+                <h2 class="section-title">One runtime. Clear responsibilities.</h2>
+            </div>
+            <div class="tech-map">
+                <article><span>01</span><strong>Runtime</strong><p>Bun-native server and build path</p></article>
+                <article><span>02</span><strong>Routing</strong><p>File-based pages and API endpoints</p></article>
+                <article><span>03</span><strong>UI</strong><p>Custom Elements, Shadow DOM, slots, CSS variables</p></article>
+                <article><span>04</span><strong>Safety</strong><p>Middleware, validation, and session-aware context</p></article>
+                <article><span>05</span><strong>AI</strong><p>A2UI plus the generated component schema</p></article>
             </div>
         </div>
     </section>
@@ -209,10 +252,10 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section"><h4>AfriCode</h4><p>A Bun-native full-stack framework with Web Components and starter templates.</p></div>
-                <div class="footer-section"><h4>Explore</h4><ul><li><a href="showcase.html">Showcase</a></li><li><a href="docs.html">Documentation</a></li><li><a href="components.html">Components</a></li><li><a href="blog.html">Blog</a></li><li><a href="templates.html">Templates</a></li></ul></div>
-                <div class="footer-section"><h4>Status</h4><p>Framework hardening in progress. Public claims track verified features.</p></div>
+                <div class="footer-section"><h4>Explore</h4><ul><li><a href="showcase.html">Showcase</a></li><li><a href="docs.html">Documentation</a></li><li><a href="components.html">Components</a></li><li><a href="blog.html">Blog</a></li><li><a href="templates.html">Templates</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+                <div class="footer-section"><h4>Stewardship</h4><p>AfriCode is developed and maintained by the Creotix Technologies team.</p></div>
             </div>
-            <div class="footer-bottom"><p>&copy; 2026 tap2payco. Licensed under the MIT License.</p></div>
+            <div class="footer-bottom"><p>&copy; 2026 Creotix Technologies. Licensed under the MIT License.</p></div>
         </div>
     </footer>
 </body>

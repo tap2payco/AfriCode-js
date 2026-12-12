@@ -125,6 +125,12 @@ export default function LandingPage({ data }) {
         <af-theme-toggle></af-theme-toggle>
       </af-navbar>
 
+      <aside class="demo-notice" role="note">
+        Fictional demo: Njia is not a real provider. Metrics, testimonials, pricing, and listed rail
+        coverage/statuses are illustrative; no payment rails are connected and no payments are
+        processed.
+      </aside>
+
       <af-hero
         title="Payments that find their way."
         subtitle="One integration for mobile money, bank transfer and cards across East Africa. Built in Mwanza, for the rails people actually use."
@@ -278,7 +284,7 @@ export default function LandingPage({ data }) {
       </af-footer>
 
       <p class="built-with">
-        Built with <strong>AfriCode</strong> — 14 af-* components, patterns generated at render
+        Built with <strong>AfriCode</strong> — 15 af-* components, patterns generated at render
         time, server-rendered on Bun. No image assets, no build step.
       </p>
     `,

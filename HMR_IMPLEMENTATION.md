@@ -1,5 +1,10 @@
 # 🔥 HMR Implementation - Complete Summary
 
+> **Historical snapshot (April 24, 2026).** Test counts, timing statements, and
+> implementation notes below describe that point in time and are not current
+> performance claims. See the current implementation and tests under `core/`
+> and `tests/`.
+
 **Status**: ✅ IMPLEMENTED & TESTED  
 **Date**: April 24, 2026  
 **Tests**: 11/11 passing (100%)  
@@ -10,6 +15,7 @@
 ## 🎯 What Was Implemented
 
 ### 1. **HMR Server** (`core/hmr.js`)
+
 ```javascript
 // Features:
 - WebSocket server for real-time file change notifications
@@ -21,6 +27,7 @@
 ```
 
 **Key Methods:**
+
 - `start()` - Initialize WebSocket server
 - `watchDirectory(dir)` - Recursively watch for changes
 - `handleFileChange(filename, fullPath)` - Process file changes
@@ -28,6 +35,7 @@
 - `stop()` - Cleanup resources
 
 ### 2. **HMR Client** (`core/hmr-client.js`)
+
 ```javascript
 // Features:
 - Automatic WebSocket connection to dev server
@@ -42,12 +50,14 @@
 ```
 
 **Key Behaviors:**
+
 - Connects on page load
 - Logs status to console with color codes
 - Handles disconnection gracefully
 - Auto-reconnect on server outage
 
 ### 3. **Dev Server Integration** (`core/cli/commands/dev.js`)
+
 ```javascript
 // Changes:
 - Integrated HMR WebSocket handler
@@ -58,6 +68,7 @@
 ```
 
 **Updated Responses:**
+
 ```
 Pages (JS-based):        → HMR client injected
 Static HTML files:       → HMR client injected
@@ -69,25 +80,26 @@ API routes:              → No injection (unchanged)
 
 ## ✅ Test Coverage (11 HMR Tests)
 
-| Test | Status | Purpose |
-|------|--------|---------|
-| Create HMR server instance | ✅ | Verify initialization |
-| Manage client connections | ✅ | Add/remove clients |
-| Broadcast messages | ✅ | Multi-client messaging |
-| Identify page module changes | ✅ | Path parsing for pages/ |
-| Identify component module changes | ✅ | Path parsing for components/ |
-| Identify style changes | ✅ | CSS reload trigger |
-| Debounce rapid file changes | ✅ | 100ms debounce window |
-| Ignore test files | ✅ | .test.js filtering |
-| Ignore node_modules | ✅ | Dependency filtering |
-| Handle missing clients | ✅ | Error isolation |
-| Stop and cleanup resources | ✅ | Resource management |
+| Test                              | Status | Purpose                      |
+| --------------------------------- | ------ | ---------------------------- |
+| Create HMR server instance        | ✅     | Verify initialization        |
+| Manage client connections         | ✅     | Add/remove clients           |
+| Broadcast messages                | ✅     | Multi-client messaging       |
+| Identify page module changes      | ✅     | Path parsing for pages/      |
+| Identify component module changes | ✅     | Path parsing for components/ |
+| Identify style changes            | ✅     | CSS reload trigger           |
+| Debounce rapid file changes       | ✅     | 100ms debounce window        |
+| Ignore test files                 | ✅     | .test.js filtering           |
+| Ignore node_modules               | ✅     | Dependency filtering         |
+| Handle missing clients            | ✅     | Error isolation              |
+| Stop and cleanup resources        | ✅     | Resource management          |
 
 ---
 
 ## 🚀 How to Use HMR
 
 ### **Development Server (Automatic)**
+
 ```bash
 cd my-africode-project
 bun run dev
@@ -98,6 +110,7 @@ bun run dev
 ### **What Happens When You Edit Files**
 
 1. **Edit a page** (`pages/home.js`):
+
    ```
    [HMR] File changed: pages/home.js
    [HMR] Broadcasted update to 1 client(s)
@@ -105,6 +118,7 @@ bun run dev
    ```
 
 2. **Edit a component** (`components/af-button.js`):
+
    ```
    [HMR] File changed: components/af-button.js
    [HMR] Broadcasted update to 1 client(s)
@@ -112,6 +126,7 @@ bun run dev
    ```
 
 3. **Edit styles** (`styles/main.css`):
+
    ```
    [HMR] File changed: styles/main.css
    [HMR] Broadcasted update to 1 client(s)
@@ -130,15 +145,16 @@ bun run dev
 
 ## 📊 Performance Impact
 
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| Initial page load | Same | Same | No impact |
-| Bundled JS size | N/A | +1.2KB | HMR client script |
-| Memory overhead | N/A | ~5MB | File watchers + connections |
-| Change detection | Manual | <200ms | Debounced 100ms + broadcast |
-| Connection overhead | N/A | 1 WebSocket | Per client |
+| Metric              | Before | After       | Change                      |
+| ------------------- | ------ | ----------- | --------------------------- |
+| Initial page load   | Same   | Same        | No impact                   |
+| Bundled JS size     | N/A    | +1.2KB      | HMR client script           |
+| Memory overhead     | N/A    | ~5MB        | File watchers + connections |
+| Change detection    | Manual | <200ms      | Debounced 100ms + broadcast |
+| Connection overhead | N/A    | 1 WebSocket | Per client                  |
 
 **Real-World Performance**:
+
 - File change → Browser reload: **100-300ms** (typical)
 - Style change only → Visual update: **50-100ms** (fast!)
 - Server restart → Auto-reconnect: **1-5 seconds** (with backoff)
@@ -148,12 +164,14 @@ bun run dev
 ## 🔧 Technical Details
 
 ### **File Change Detection**
+
 ```
-Watch Root → Recursive Monitor → Debounce 100ms → Normalize Path → 
+Watch Root → Recursive Monitor → Debounce 100ms → Normalize Path →
 Detect Type → Filter Ignored → Broadcast → All Clients Reload
 ```
 
 ### **Path Normalization** (Windows/Unix compatible)
+
 ```javascript
 // Before: C:\project\pages\home.js or /project/pages/home.js
 // After:  pages/home.js (normalized)
@@ -162,6 +180,7 @@ Detect Type → Filter Ignored → Broadcast → All Clients Reload
 ```
 
 ### **Debouncing Strategy**
+
 ```javascript
 // Multiple rapid changes (common during edits):
 Change 1: 0ms    → Scheduled for 100ms
@@ -171,6 +190,7 @@ Result: 175ms    → Single broadcast (not 3)
 ```
 
 ### **Ignored Patterns**
+
 ```javascript
 node_modules/     // Dependencies
 .git/             // Version control
@@ -188,17 +208,19 @@ test-results/     // Test results
 ## 🎨 Browser Console Output
 
 ### **Connection Status**
+
 ```
 %c[HMR] Connected
 color: green; font-weight: bold;
 
-%c[HMR] Disconnected  
+%c[HMR] Disconnected
 color: orange; font-weight: bold;
 
 %c[HMR] Reconnecting in 1500ms... (attempt 1)
 ```
 
 ### **Update Notifications**
+
 ```
 %c[HMR] Performing full page reload...
 color: #FF5722; font-weight: bold;
@@ -215,22 +237,26 @@ color: green;
 ## 🐛 Error Handling
 
 ### **Connection Failures**
+
 - ✅ Max reconnect attempts: 10
 - ✅ Initial delay: 1000ms
 - ✅ Backoff multiplier: 1.5x
 - ✅ Max delay: ~22 seconds
 
 ### **Client Disconnection**
+
 - ✅ Graceful removal from active clients
 - ✅ No error propagation to other clients
 - ✅ Server continues operating normally
 
 ### **File Watch Errors**
+
 - ✅ Logged but non-blocking
 - ✅ Other watches continue working
 - ✅ Server remains responsive
 
 ### **Broadcast Errors**
+
 - ✅ Failed sends don't affect other clients
 - ✅ Disconnected clients auto-cleaned on next attempt
 - ✅ No memory leaks from closed connections
@@ -289,18 +315,21 @@ color: green;
 ## ✨ What This Unlocks
 
 ### **Before HMR**
+
 ```
 Edit code → Manual Ctrl+R refresh → Wait for full page load → Test → Repeat
 Time per iteration: 3-5 seconds (lots of friction)
 ```
 
 ### **After HMR**
+
 ```
 Edit code → Auto reload → Instant feedback → Test → Repeat
 Time per iteration: 0.5-1 second (instant feedback!)
 ```
 
 **Developer Experience Impact:**
+
 - ✅ 5-10x faster development iteration
 - ✅ Preserve scroll position on style changes
 - ✅ No more manual refresh fatigue
@@ -354,6 +383,7 @@ Potential improvements (not critical):
 ## 🎓 Summary
 
 **HMR is now a first-class feature in AfriCode**:
+
 - Massive DX improvement (5-10x faster iteration)
 - Production-ready code with comprehensive tests
 - Smart about what to reload (full page vs styles)
@@ -361,6 +391,7 @@ Potential improvements (not critical):
 - Zero configuration needed (works out of the box)
 
 **Next steps** (after HMR):
+
 1. Authentication System (backend endpoints)
 2. Middleware Pipeline
 3. Advanced ORM (query builder, relationships)
@@ -369,10 +400,9 @@ Potential improvements (not critical):
 
 ## 📚 Related Files
 
-| File | Purpose | Status |
-|------|---------|--------|
-| [core/hmr.js](core/hmr.js) | HMR server implementation | ✅ |
-| [core/hmr-client.js](core/hmr-client.js) | Browser client script | ✅ |
-| [core/cli/commands/dev.js](core/cli/commands/dev.js) | Dev server integration | ✅ |
-| [tests/unit/hmr.test.js](tests/unit/hmr.test.js) | Test suite (11 tests) | ✅ |
-
+| File                                                 | Purpose                   | Status |
+| ---------------------------------------------------- | ------------------------- | ------ |
+| [core/hmr.js](core/hmr.js)                           | HMR server implementation | ✅     |
+| [core/hmr-client.js](core/hmr-client.js)             | Browser client script     | ✅     |
+| [core/cli/commands/dev.js](core/cli/commands/dev.js) | Dev server integration    | ✅     |
+| [tests/unit/hmr.test.js](tests/unit/hmr.test.js)     | Test suite (11 tests)     | ✅     |

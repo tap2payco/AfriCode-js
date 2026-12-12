@@ -1,5 +1,11 @@
 # AfriCode Industrial-Grade Execution Guide
 
+> **Historical execution log.** The dated phases and checked tasks below record
+> a previous implementation effort; they are not a current roadmap or a
+> certification that the framework is production-ready. Use the root
+> [README](README.md), [CHANGELOG](CHANGELOG.md), and current source/tests for
+> present behavior.
+
 Last updated: July 7, 2026
 Framework target: `@africode/core` v5.x
 Operating mode: finish one verified task before starting the next

@@ -24,54 +24,17 @@ export default function ContactPage() {
           <div
             style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;"
           >
-            <!-- Contact Form -->
-            <af-card title="Send a Message" style="border: 1px solid var(--border-color);">
-              <af-form
-                action="/api/contact"
-                style="display: flex; flex-direction: column; gap: 20px;"
+            <af-card style="border: 1px solid var(--border-color);">
+              <h2>Contact Creotix Technologies</h2>
+              <p style="color: var(--text-muted); line-height: 1.6;">
+                For product questions, partnerships, or framework support, contact the team by
+                email.
+              </p>
+              <af-button
+                variant="primary"
+                onclick="window.location.href='mailto:info@creotix.co.tz'"
+                >Email Creotix Technologies</af-button
               >
-                <div>
-                  <label
-                    style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted);"
-                    >Name</label
-                  >
-                  <af-input placeholder="Your Name" style="width: 100%;"></af-input>
-                </div>
-                <div>
-                  <label
-                    style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted);"
-                    >Email</label
-                  >
-                  <af-input
-                    type="email"
-                    placeholder="name@company.com"
-                    style="width: 100%;"
-                  ></af-input>
-                </div>
-                <div>
-                  <label
-                    style="display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted);"
-                    >Message</label
-                  >
-                  <textarea
-                    placeholder="How can we help?"
-                    style="
-                                        background: var(--bg-base); 
-                                        border: 1px solid var(--border-color); 
-                                        border-radius: var(--radius-md); 
-                                        padding: 12px; 
-                                        color: var(--text-main); 
-                                        font-family: var(--font-sans); 
-                                        min-height: 150px; 
-                                        width: 100%; box-sizing: border-box; resize: vertical;
-                                        outline: none;
-                                    "
-                  ></textarea>
-                </div>
-                <af-button type="submit" variant="primary" style="width: 100%;"
-                  >Send Message</af-button
-                >
-              </af-form>
             </af-card>
 
             <!-- Info Column -->
@@ -81,9 +44,8 @@ export default function ContactPage() {
                   Office
                 </h3>
                 <p style="color: var(--text-muted); line-height: 1.6; margin: 0;">
-                  <strong>AfriCode HQ</strong><br />
-                  Kilimani, Nairobi<br />
-                  Kenya
+                  <strong>Creotix Technologies</strong><br />
+                  The team behind AfriCode
                 </p>
               </div>
 
@@ -103,11 +65,16 @@ export default function ContactPage() {
               >
                 <h3 style="margin-top: 0; color: var(--brand-green);">Community Support</h3>
                 <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
-                  Need technical help? The quickest way is often via our Discord server.
+                  For technical issues, include a reproducible example in the AfriCode GitHub issue
+                  tracker.
                 </p>
-                <af-button variant="outline" size="sm" onclick="window.location.href='/community'"
-                  >Go to Community</af-button
+                <af-button
+                  variant="secondary"
+                  size="sm"
+                  onclick="window.open('https://github.com/tap2payco/AfriCode-js/issues', '_blank')"
                 >
+                  Open GitHub Issues
+                </af-button>
               </div>
             </div>
           </div>
