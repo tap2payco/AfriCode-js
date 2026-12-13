@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AfriCode Templates | Choose a Starter</title>
     <meta name="description" content="Explore the seven AfriCode CLI starters for websites, dashboards, fintech demos, Tailwind, React, and 3D projects.">
-    <link rel="stylesheet" href="styles/main.css?v=20261212">
+    <link rel="stylesheet" href="styles/main.css?v=20261213">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="scripts/main.js" defer></script>
+    <script src="scripts/main.js?v=20261213" defer></script>
 </head>
 <body>
     <nav class="navbar">
@@ -17,6 +17,10 @@
             <div class="navbar-brand">
                 <h1 class="logo"><a href="index.html">AfriCode</a></h1>
             </div>
+            <button class="navbar-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div class="navbar-panel" id="primary-navigation">
             <ul class="navbar-menu" aria-label="Primary navigation">
                 <li><a href="index.html" class="nav-link">Home</a></li>
                 <li><a href="showcase.html" class="nav-link">Showcase</a></li>
@@ -35,6 +39,7 @@
                     <option value="am">Amharic</option>
                 </select>
                 <a class="nav-cta" href="docs.html">Read the docs <span aria-hidden="true">→</span></a>
+            </div>
             </div>
         </div>
     </nav>

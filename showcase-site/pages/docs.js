@@ -138,8 +138,8 @@ africode dev</pre
           <af-section id="deployment" title="Deployment Direction">
             <p>
               AfriCode applications require an environment that supports their Bun runtime and data
-              needs. AMD AI Cloud and Alibaba Cloud are target environments to evaluate, not bundled
-              integrations, managed infrastructure, or platform certifications.
+              needs. AfriCode does not provide hosting integrations, managed infrastructure, or
+              platform certifications.
             </p>
           </af-section>
         </main>
