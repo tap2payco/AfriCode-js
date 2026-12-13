@@ -1635,7 +1635,7 @@ pre {
   margin-bottom: 8px;
 }
 
-.doc-section code {
+.doc-section code:not(pre code) {
   background: #f8f4eb;
   color: var(--green);
   padding: 2px 6px;
@@ -1948,6 +1948,14 @@ pre {
 @media (max-width: 560px) {
   .container {
     width: min(calc(100% - 28px), var(--content-width));
+  }
+
+  .hero {
+    padding-top: 18px;
+  }
+
+  .hero-copy {
+    padding-top: 8px;
   }
 
   .navbar-menu {
