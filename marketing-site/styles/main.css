@@ -211,6 +211,7 @@ pre {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  gap: 10px;
 }
 
 .nav-cta {
@@ -247,10 +248,10 @@ pre {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text-muted);
-  min-height: 38px;
+  min-height: 42px;
   min-width: 128px;
-  padding: 7px 34px 7px 11px;
-  border-radius: var(--radius-sm);
+  padding: 7px 34px 7px 14px;
+  border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -259,8 +260,8 @@ pre {
     linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
     linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
   background-position:
-    calc(100% - 16px) 16px,
-    calc(100% - 11px) 16px;
+    calc(100% - 18px) 18px,
+    calc(100% - 13px) 18px;
   background-size:
     5px 5px,
     5px 5px;
@@ -745,10 +746,11 @@ pre {
 .developer-workflow .section-subtitle {
   color: #b7c3d4;
 }
+/* Eyebrows sit flush with the heading they label. Centred headers opt in below. */
 .eyebrow {
-  margin: 0 auto 10px;
+  margin: 0 0 10px;
   color: var(--accent-strong);
-  text-align: center;
+  text-align: left;
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -1004,9 +1006,19 @@ pre {
   min-height: 220px;
 }
 
-.feature-card:nth-child(1),
-.feature-card:nth-child(6) {
-  grid-column: span 6;
+/* Three cards per row; a short last row stretches so the grid never leaves a gap.
+   Pages carry 4, 6 or 8 cards, so the leftover row is handled by count. */
+@media (min-width: 821px) {
+  .feature-card:nth-child(3n + 1):last-child {
+    grid-column: span 12;
+  }
+
+  .feature-card:nth-child(3n + 1):nth-last-child(2),
+  .feature-card:nth-child(3n + 1):nth-last-child(2) + .feature-card,
+  .feature-card:first-child:nth-last-child(4),
+  .feature-card:first-child:nth-last-child(4) ~ .feature-card {
+    grid-column: span 6;
+  }
 }
 
 .feature-card:nth-child(1) {
@@ -1399,6 +1411,7 @@ pre {
 
 .tech-header .eyebrow {
   margin-bottom: 10px;
+  text-align: center;
 }
 
 .tech-header--principles {
@@ -1406,7 +1419,13 @@ pre {
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
   align-items: end;
   column-gap: clamp(24px, 5vw, 72px);
-  max-width: 1040px;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.tech-header--principles .eyebrow {
+  text-align: left;
 }
 
 .tech-header--principles .eyebrow {
@@ -2323,6 +2342,7 @@ pre {
 
 .template-cta .eyebrow {
   color: #b8d5cb;
+  text-align: center;
 }
 
 .template-cta .cta-buttons {
