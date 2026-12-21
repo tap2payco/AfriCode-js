@@ -23,9 +23,9 @@
 
 **Last Updated**: October 6, 2026  
 **Framework Version**: 5.0.15  
-**Deployment Direction**: Bun Runtime (v1.3.12+) with AMD AI Cloud and Alibaba
-Cloud as target environments to evaluate, not certified integrations or
-provisioned infrastructure.
+**Deployment Direction**: Bun Runtime (v1.3.12+) on infrastructure that
+supports each application's runtime and data requirements. AfriCode does not
+provide hosting integrations or certify specific deployment platforms.
 
 ---
 

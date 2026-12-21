@@ -26,15 +26,12 @@ The framework does not provide universal Docker, Vercel Functions, Netlify
 Functions, or Railway deployment adapters. Platform-specific configuration
 must be tested against the application and the platform's current runtime.
 
-## Cloud direction
+## Hosting considerations
 
-AfriCode's infrastructure direction is portability across Bun-compatible
-hosts. AMD AI Cloud and Alibaba Cloud are target environments for evaluation;
-this repository does not provision cloud resources, bundle provider
-integrations, or certify compatibility with every product or region. Before
-production, validate Bun installation, process lifecycle, networking,
-persistent volumes, secret injection, observability, and backup/restore on the
-specific service.
+AfriCode does not provision hosting resources, provide platform-specific
+integrations, or certify deployment platforms. Before production, validate Bun
+installation, process lifecycle, networking, persistent volumes, secret
+injection, observability, and backup/restore on the selected service.
 
 ## Static marketing site
 

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AfriCode - Bun-Native Full-Stack Framework</title>
     <meta name="description" content="AfriCode is a Bun-native full-stack framework with file-based routing, Web Components, API routes, and practical project starters, developed by Creotix Technologies.">
-    <link rel="stylesheet" href="styles/main.css?v=20261212">
-    <script src="scripts/main.js" defer></script>
+    <link rel="stylesheet" href="styles/main.css?v=20261213-3">
+    <script src="scripts/main.js?v=20261213" defer></script>
 </head>
 <body>
         <nav class="navbar">
@@ -14,6 +14,10 @@
             <div class="navbar-brand">
                 <h1 class="logo"><a href="index.html"><span class="logo-mark" aria-hidden="true">A</span><span>AfriCode</span></a></h1>
             </div>
+            <button class="navbar-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div class="navbar-panel" id="primary-navigation">
             <ul class="navbar-menu" aria-label="Primary navigation">
                 <li><a href="index.html" class="nav-link active">Home</a></li>
                 <li><a href="showcase.html" class="nav-link">Showcase</a></li>
@@ -32,6 +36,7 @@
                     <option value="am">Amharic</option>
                 </select>
                 <a class="nav-cta" href="docs.html">Get started <span aria-hidden="true">→</span></a>
+            </div>
             </div>
         </div>
     </nav>
@@ -198,19 +203,18 @@
         </div>
     </section>
 
-    <section class="tech-stack" id="direction">
+    <section class="tech-stack" id="framework-principles">
         <div class="container">
-            <div class="tech-header">
-                <p class="eyebrow">The direction</p>
-                <h2 class="section-title">Build for local agency. Stay cloud-portable.</h2>
-                <p>AfriCode's strategic aim is to help African product teams build inspectable web software with familiar browser standards, an approachable Bun workflow, and room to choose their own infrastructure.</p>
+            <div class="tech-header tech-header--principles">
+                <p class="eyebrow">Framework principles</p>
+                <h2 class="section-title">Built for practical product teams.</h2>
+                <p>AfriCode brings routing, API handlers, middleware, and browser components into a focused Bun-native workflow, while keeping application code inspectable and editable.</p>
             </div>
-            <div class="tech-map">
-                <article><span>01</span><strong>Developer ownership</strong><p>Keep generated pages, APIs, styles, and components as project source you can review and change.</p></article>
-                <article><span>02</span><strong>Practical foundations</strong><p>Focus on the everyday path from a starter to a tested application, without claiming unfinished integrations.</p></article>
-                <article><span>03</span><strong>Cloud direction</strong><p>AMD AI Cloud and Alibaba Cloud are target environments to evaluate, not bundled or certified AfriCode integrations.</p></article>
+            <div class="tech-map tech-map--principles">
+                <article><span>01</span><strong>Own the source</strong><p>Pages, APIs, styles, and components stay in ordinary project files your team can inspect and change.</p></article>
+                <article><span>02</span><strong>One native workflow</strong><p>Use a Bun-native runtime with file-based routing and API handlers as your application grows.</p></article>
+                <article><span>03</span><strong>Composable interfaces</strong><p>Build with Web Components and check shipped tags and attributes in the generated component schema.</p></article>
             </div>
-            <p class="workflow-note">Cloud deployments still require validating Bun support, persistent storage, networking, secrets, monitoring, and backups for the selected service.</p>
         </div>
     </section>
 
