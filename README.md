@@ -69,14 +69,13 @@ The generated project is regular source code. Review and adapt it like any
 other application; the starters do not configure your production hosting,
 credentials, or external services.
 
-## Strategic direction and cloud
+## Deployment considerations
 
-The long-term direction is portable Bun-based applications that can be
-deployed on infrastructure selected by each team. AMD AI Cloud and Alibaba
-Cloud are target environments to evaluate, not bundled integrations,
-provisioned infrastructure, or platform certifications. Validate Bun runtime
+AfriCode applications can be deployed to environments that support the
+application's Bun runtime and data requirements. AfriCode does not provide
+hosting integrations or certify specific deployment platforms. Validate Bun
 availability, persistent storage, networking, secrets, monitoring, and
-backups for the specific service before production use.
+backups for the selected service before production use.
 
 ## Project structure
 

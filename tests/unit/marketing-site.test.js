@@ -32,6 +32,17 @@ function getNavbar(html) {
 }
 
 describe('Marketing Site Navigation', () => {
+  test('all marketing pages have an accessible mobile navigation toggle', () => {
+    for (const page of pages) {
+      const nav = getNavbar(readPage(page));
+
+      expect(nav).toContain('class="navbar-toggle"');
+      expect(nav).toContain('aria-controls="primary-navigation"');
+      expect(nav).toContain('aria-expanded="false"');
+      expect(nav).toContain('class="navbar-panel" id="primary-navigation"');
+    }
+  });
+
   test('all marketing pages use a language select dropdown', () => {
     for (const page of pages) {
       const html = readPage(page);
@@ -91,13 +102,23 @@ describe('Marketing Site Navigation', () => {
     expect(script).not.toContain("document.querySelectorAll('.lang-btn')");
   });
 
+  test('mobile navigation closes on link selection and Escape', () => {
+    const script = fs.readFileSync(path.join(marketingDir, 'scripts/main.js'), 'utf8');
+
+    expect(script).toContain("panel.classList.toggle('is-open', isOpen)");
+    expect(script).toContain("event.key === 'Escape'");
+    expect(script).toContain("window.matchMedia('(min-width: 1025px)')");
+  });
+
   test('marketing pages load shared JavaScript exactly once', () => {
     for (const page of pages) {
       const html = readPage(page);
-      const scriptIncludes = [...html.matchAll(/<script src="scripts\/main\.js"/g)];
+      const scriptIncludes = [
+        ...html.matchAll(/<script src="scripts\/main\.js(?:\?[^"]*)?" defer><\/script>/g),
+      ];
 
       expect(scriptIncludes.length).toBe(1);
-      expect(html).toContain('<script src="scripts/main.js" defer></script>');
+      expect(html).toContain('<script src="scripts/main.js?v=20261213" defer></script>');
     }
   });
 

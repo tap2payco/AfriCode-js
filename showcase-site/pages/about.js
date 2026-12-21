@@ -34,10 +34,10 @@ export default function AboutPage() {
               <p>AfriCode is developed and maintained by the Creotix Technologies team.</p>
             </af-card>
             <af-card>
-              <h3 style="color: var(--afri-red);">Cloud Direction</h3>
+              <h3 style="color: var(--afri-red);">Framework Foundations</h3>
               <p>
-                AMD AI Cloud and Alibaba Cloud are target environments to evaluate, not bundled
-                integrations or certified deployments.
+                AfriCode brings Bun runtime, file-based routing, API handlers, and browser
+                components into one project workflow.
               </p>
             </af-card>
           </af-grid>
