@@ -11,7 +11,6 @@ import { AfriCodeError } from './errors.js';
 export class MiddlewareManager {
   constructor() {
     this.middlewares = [];
-    this.isRunning = false;
   }
 
   /**
@@ -31,24 +30,29 @@ export class MiddlewareManager {
       try {
         frameworkLog('debug', `[Middleware] Running ${name || 'anonymous'} middleware`);
         const result = await fn(context);
-        
+
         const duration = Date.now() - startTime;
         frameworkLog('debug', `[Middleware] ${name || 'anonymous'} completed in ${duration}ms`);
-        
+
         return result;
       } catch (error) {
         frameworkLog('error', `[Middleware] Error in ${name || 'anonymous'}: ${error.message}`);
-        throw new AfriCodeError(`Middleware error in ${name || 'anonymous'}: ${error.message}`, 'MIDDLEWARE_EXECUTION_ERROR', { cause: error }, 500);
+        throw new AfriCodeError(
+          `Middleware error in ${name || 'anonymous'}: ${error.message}`,
+          'MIDDLEWARE_EXECUTION_ERROR',
+          { cause: error },
+          500
+        );
       }
     };
-    
+
     // Store metadata in a WeakMap to avoid modifying the function object
     this.middlewareMeta = this.middlewareMeta || new WeakMap();
     this.middlewareMeta.set(wrappedFn, {
       original: fn,
-      name: name || fn.name || 'anonymous'
+      name: name || fn.name || 'anonymous',
     });
-    
+
     this.middlewares.push(wrappedFn);
     return this;
   }
@@ -59,37 +63,29 @@ export class MiddlewareManager {
    * @returns {Promise<Response|null>}
    */
   async run(context) {
-    if (this.isRunning) {
-      throw new AfriCodeError('Middleware pipeline is already running', 'MIDDLEWARE_ALREADY_RUNNING', {}, 500);
-    }
-    
-    this.isRunning = true;
-    
-    try {
-      for (const mw of this.middlewares) {
-        const result = await mw(context);
+    // One manager serves every request, so run() keeps no per-call state on
+    // the instance: concurrent requests each walk the pipeline independently.
+    for (const mw of this.middlewares) {
+      const result = await mw(context);
 
-        if (result instanceof Response) {
-          return result;
-        }
-
-        // middleware can short-circuit request
-        if (result?.response) {
-          return result.response;
-        }
-
-        // allow mutation of context
-        if (result?.context) {
-          Object.assign(context, result.context);
-        }
+      if (result instanceof Response) {
+        return result;
       }
 
-      return null;
-    } finally {
-      this.isRunning = false;
+      // middleware can short-circuit request
+      if (result?.response) {
+        return result.response;
+      }
+
+      // allow mutation of context
+      if (result?.context) {
+        Object.assign(context, result.context);
+      }
     }
+
+    return null;
   }
-  
+
   /**
    * Get middleware count
    * @returns {number}
@@ -97,7 +93,7 @@ export class MiddlewareManager {
   count() {
     return this.middlewares.length;
   }
-  
+
   /**
    * Clear all middlewares
    */
@@ -125,7 +121,7 @@ export function authMiddleware(options = {}) {
     const {
       protectedPaths = [],
       authorize = () => false,
-      unauthorizedResponse = () => new Response('Unauthorized', { status: 401 })
+      unauthorizedResponse = () => new Response('Unauthorized', { status: 401 }),
     } = options;
 
     const isProtected = protectedPaths.some((path) => ctx.pathname.startsWith(path));
@@ -135,7 +131,7 @@ export function authMiddleware(options = {}) {
 
       if (!isAllowed) {
         return {
-          response: unauthorizedResponse(ctx)
+          response: unauthorizedResponse(ctx),
         };
       }
     }

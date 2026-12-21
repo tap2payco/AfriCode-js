@@ -6,8 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Security
+
+- `africode dev` no longer serves `.env` files, dotfiles, SQLite databases, keys,
+  `migrations/`, API handler source or config files from the project root. It
+  now binds to `127.0.0.1` by default; set `HOST=0.0.0.0` to expose it on a
+  trusted network. The `/public` route in `BunHTTPServer` applies the same
+  guard, and no longer matches paths like `/publicfoo`.
+- `cors({ origin: '*' })` now sends a literal `*` instead of echoing the
+  caller's origin, and `origin: '*'` with `credentials: true` throws at setup.
+  Listed origins get `Vary: Origin`.
+- The rate limiter no longer trusts `X-Forwarded-For` / `X-Real-IP` unless
+  `trustProxy: true`. Pass the Bun server as `limiter(request, server)` to key
+  on the socket address.
+
 ### Fixed
 
+- Every visitor shared one runtime session: the cookie was written as
+  `afri_session` but read as `session_id`, which is also the login cookie. The
+  runtime now issues a random id per visitor under `afri_session`
+  (`SESSION_COOKIE_NAME`), only honours ids it issued, and adds `Secure` over
+  HTTPS.
+- Concurrent requests returned 500 when any middleware was async: the pipeline
+  allowed one run at a time per server.
+- The in-memory session store now expires idle sessions (24 h) and caps the
+  number held (10,000), evicting the least recently seen.
+- `parseCookieHeader` kept only the text before a second `=` in a cookie value.
 - The development CLI now handles HMR WebSocket upgrades through its Bun
   server and serves root/index HTML files for static starter layouts.
 - Added focused coverage for the development server's static root behavior.
