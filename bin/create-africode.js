@@ -1,12 +1,13 @@
 #!/usr/bin/env bun
 /**
  * create-africode
- * 
+ *
  * Scaffolds a new AfriCode project by copying the live framework files.
  * usage: bunx create-africode my-app
- * 
+ *
  * @module bin/create-africode
  */
+import '../core/cli/require-bun.js';
 
 import { mkdir, writeFile, cp, readFile } from 'fs/promises';
 import { existsSync } from 'fs';
@@ -24,7 +25,7 @@ const colors = {
   red: '\x1b[31m',
   reset: '\x1b[0m',
   bold: '\x1b[1m',
-  dim: '\x1b[2m'
+  dim: '\x1b[2m',
 };
 
 async function resolveTemplateName(args) {
@@ -39,12 +40,16 @@ async function resolveTemplateName(args) {
 
   const options = [
     { value: 'starter', label: 'starter', description: 'General-purpose starter' },
-    { value: 'starter-fintech', label: 'fintech', description: 'Payments, wallets, and compliance' },
+    {
+      value: 'starter-fintech',
+      label: 'fintech',
+      description: 'Payments, wallets, and compliance',
+    },
     { value: 'starter-website', label: 'website', description: 'Marketing and content sites' },
     { value: 'starter-dashboard', label: 'dashboard', description: 'Admin panels and analytics' },
     { value: 'starter-tailwind', label: 'tailwind', description: 'Tailwind-enabled starter' },
     { value: 'starter-react', label: 'react', description: 'React-style starter' },
-    { value: 'starter-3d', label: '3d', description: '3D and immersive starter' }
+    { value: 'starter-3d', label: '3d', description: '3D and immersive starter' },
   ];
 
   console.log('\nChoose a starter template:');
@@ -94,25 +99,26 @@ ${colors.gold}╔═════════════════════
     // Map short aliases to full template directory names
     const aliasMap = {
       '3d': 'starter-3d',
-      'tailwind': 'starter-tailwind',
-      'react': 'starter-react',
-      'fintech': 'starter-fintech',
-      'website': 'starter-website',
-      'dashboard': 'starter-dashboard'
+      tailwind: 'starter-tailwind',
+      react: 'starter-react',
+      fintech: 'starter-fintech',
+      website: 'starter-website',
+      dashboard: 'starter-dashboard',
     };
     const actualTemplate = aliasMap[templateName] || templateName || 'starter';
 
     const templateDir = path.join(FRAMEWORK_ROOT, 'templates', actualTemplate);
 
     if (!existsSync(templateDir)) {
-      throw new Error(`Template "${actualTemplate}" not found. Available: starter, tailwind, react, fintech, website, dashboard, 3d`);
+      throw new Error(
+        `Template "${actualTemplate}" not found. Available: starter, tailwind, react, fintech, website, dashboard, 3d`
+      );
     }
 
     console.log(`${colors.blue}ℹ Using template: ${actualTemplate}${colors.reset}`);
 
     // Recursive copy of the template
     await cp(templateDir, projectDir, { recursive: true });
-
 
     // 3. Package.json is already copied from template
     // We just need to update the name
@@ -206,7 +212,6 @@ export default function App() {
     console.log(`  ${colors.dim}bun install${colors.reset}`);
     console.log(`  ${colors.dim}bun run ./bin/africode.js dev${colors.reset}`);
     console.log(`\n${colors.gold}Happy coding with the rhythm of the continent!${colors.reset}\n`);
-
   } catch (err) {
     console.error(`${colors.red}✗ Failed to create project:${colors.reset}`, err);
     process.exit(1);

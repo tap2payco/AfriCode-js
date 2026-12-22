@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import os from 'node:os';
 import { describe, expect, test } from 'bun:test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -241,19 +243,37 @@ describe('Website Starter Proof', () => {
 });
 
 describe('CLI Template Support', () => {
-  test('create-africode.js should support tailwind and react templates', () => {
+  // Each alias must scaffold its own starter. Checked by running the
+  // scaffolder, not by searching its source for a particular spelling.
+  const aliases = {
+    tailwind: 'tailwind.config.cjs',
+    react: 'src/pages/index.js',
+    fintech: 'src/pages/api/transfer.js',
+    website: 'src/pages/index.html',
+    dashboard: 'src/pages/api/analytics.js',
+    '3d': 'components/af-model-viewer.js',
+  };
+
+  test('create-africode scaffolds the starter each alias names', () => {
     const cliPath = path.resolve(process.cwd(), 'bin/create-africode.js');
-    const cliSrc = fs.readFileSync(cliPath, 'utf8');
-    expect(cliSrc).toContain('starter-tailwind');
-    expect(cliSrc).toContain('starter-react');
-    expect(cliSrc).toContain('starter-fintech');
-    expect(cliSrc).toContain('starter-website');
-    expect(cliSrc).toContain('starter-dashboard');
-    expect(cliSrc).toContain("'tailwind': 'starter-tailwind'");
-    expect(cliSrc).toContain("'react': 'starter-react'");
-    expect(cliSrc).toContain("'fintech': 'starter-fintech'");
-    expect(cliSrc).toContain("'website': 'starter-website'");
-    expect(cliSrc).toContain("'dashboard': 'starter-dashboard'");
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'africode-aliases-'));
+    try {
+      for (const [alias, marker] of Object.entries(aliases)) {
+        const result = spawnSync(process.execPath, [cliPath, `app-${alias}`, '--template', alias], {
+          cwd: work,
+          encoding: 'utf8',
+          env: { ...process.env, CI: '1' },
+        });
+        expect(result.status, `${alias}: ${result.stderr}`).toBe(0);
+        const app = path.join(work, `app-${alias}`);
+        expect(fs.existsSync(path.join(app, marker)), `${alias} -> ${marker}`).toBe(true);
+        const pkg = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8'));
+        expect(pkg.name).toBe(`app-${alias}`);
+        expect(pkg.engines?.bun).toBe('>=1.3.12');
+      }
+    } finally {
+      fs.rmSync(work, { recursive: true, force: true });
+    }
   });
 
   test('create-africode.js should offer interactive starter selection when no template is passed', () => {

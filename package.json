@@ -21,6 +21,9 @@
     "africode": "bin/africode.js",
     "create-africode": "bin/create-africode.js"
   },
+  "engines": {
+    "bun": ">=1.3.12"
+  },
   "scripts": {
     "dev": "bun run bin/africode.js dev",
     "build": "bun run build.ts",
