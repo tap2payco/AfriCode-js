@@ -3,6 +3,10 @@ import * as nodePath from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createConnection } from 'node:net';
 import { HMRServer } from '../../hmr.js';
+import { contentTypeFor, isServableStaticPath, resolveWithin } from '../../server/static-guard.js';
+
+/** Framework directories a linked project may load in the browser. */
+const FRAMEWORK_PUBLIC_DIRS = ['/core/', '/components/', '/styles/', '/dist/'];
 
 async function isPortAvailable(port) {
   return new Promise((resolve) => {
@@ -59,8 +63,13 @@ export async function dev() {
   const hmr = new HMRServer(0); // port 0 = no standalone binding
   const clients = new Set();
 
+  // Loopback only by default: the dev server is not hardened for a network.
+  // Set HOST=0.0.0.0 to test from another device on a trusted network.
+  const HOST = process.env.HOST || '127.0.0.1';
+
   const server = Bun.serve({
     port: PORT,
+    hostname: HOST,
     idleTimeout: 30,
     async fetch(req) {
       if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
@@ -154,75 +163,60 @@ export async function dev() {
       // same way pages resolve via the hasSrc convention above. Without
       // this fallback every scaffolded app 404s its own stylesheet and
       // renders unstyled.
-      let file = Bun.file('.' + url.pathname);
-      if (!(await file.exists()) && hasSrc) {
-        const srcCandidate = Bun.file('./src' + url.pathname);
-        if (await srcCandidate.exists()) {
-          file = srcCandidate;
+      //
+      // The project root also holds .env, databases and server code, so only
+      // asset paths that pass isServableStaticPath are read from disk.
+      if (isServableStaticPath(pathname)) {
+        const rootPath = resolveWithin(cwd, pathname);
+        let file = rootPath && Bun.file(rootPath);
+        if (!(file && (await file.exists())) && hasSrc) {
+          const srcPath = resolveWithin(nodePath.join(cwd, 'src'), pathname);
+          const srcCandidate = srcPath && Bun.file(srcPath);
+          if (srcCandidate && (await srcCandidate.exists())) {
+            file = srcCandidate;
+          }
         }
-      }
-      if (await file.exists()) {
-        if (pathname.endsWith('.html')) {
-          const { renderPage } = await import('../../server/render.js');
-          const response = await renderPage('.' + pathname);
-          let htmlContent = await response.text();
-          // Inject HMR client
-          htmlContent = injectHMRClient(htmlContent);
-          return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
+        if (file && (await file.exists())) {
+          if (pathname.endsWith('.html')) {
+            const { renderPage } = await import('../../server/render.js');
+            const response = await renderPage(file.name);
+            let htmlContent = await response.text();
+            // Inject HMR client
+            htmlContent = injectHMRClient(htmlContent);
+            return new Response(htmlContent, { headers: { 'Content-Type': 'text/html' } });
+          }
+          return new Response(file, { headers: { 'Content-Type': contentTypeFor(pathname) } });
         }
-        const ext = pathname.split('.').pop();
-        const types = {
-          html: 'text/html',
-          css: 'text/css',
-          js: 'application/javascript',
-          json: 'application/json',
-          svg: 'image/svg+xml',
-          png: 'image/png',
-          jpg: 'image/jpeg',
-        };
-        return new Response(file, {
-          headers: { 'Content-Type': types[ext] || 'application/octet-stream' },
-        });
       }
 
       // 6. node_modules serving (for bare import resolution via importmap)
       if (pathname.startsWith('/node_modules/')) {
-        const nmFile = Bun.file('.' + pathname);
-        if (await nmFile.exists()) {
-          const ext = pathname.split('.').pop();
-          const types = {
-            css: 'text/css',
-            js: 'application/javascript',
-            mjs: 'application/javascript',
-            json: 'application/json',
-            svg: 'image/svg+xml',
-            woff: 'font/woff',
-            woff2: 'font/woff2',
-            ttf: 'font/ttf',
-          };
+        const rest = pathname.slice('/node_modules'.length);
+        const nmPath = isServableStaticPath(rest)
+          ? resolveWithin(nodePath.join(cwd, 'node_modules'), rest)
+          : null;
+        const nmFile = nmPath && Bun.file(nmPath);
+        if (nmFile && (await nmFile.exists())) {
           return new Response(nmFile, {
             headers: {
-              'Content-Type': types[ext] || 'application/octet-stream',
+              'Content-Type': contentTypeFor(pathname),
               'Access-Control-Allow-Origin': '*',
             },
           });
         }
       }
 
-      // 7. Framework Fallback (for linked projects)
-      const frameworkFile = Bun.file(nodePath.join(frameworkRoot, url.pathname));
-      if (await frameworkFile.exists()) {
-        const ext = pathname.split('.').pop();
-        const types = {
-          css: 'text/css',
-          js: 'application/javascript',
-          svg: 'image/svg+xml',
-          png: 'image/png',
-          jpg: 'image/jpeg',
-        };
-        return new Response(frameworkFile, {
-          headers: { 'Content-Type': types[ext] || 'application/octet-stream' },
-        });
+      // 7. Framework Fallback (for linked projects): browser code only
+      if (FRAMEWORK_PUBLIC_DIRS.some((dir) => pathname.startsWith(dir))) {
+        const frameworkPath = isServableStaticPath(pathname)
+          ? resolveWithin(frameworkRoot, pathname)
+          : null;
+        const frameworkFile = frameworkPath && Bun.file(frameworkPath);
+        if (frameworkFile && (await frameworkFile.exists())) {
+          return new Response(frameworkFile, {
+            headers: { 'Content-Type': contentTypeFor(pathname) },
+          });
+        }
       }
 
       return new Response('404 Not Found', { status: 404 });
@@ -310,6 +304,11 @@ export async function dev() {
   console.log(
     `${colors.green}✓ Server running at ${colors.blue}http://localhost:${server.port}${colors.reset}`
   );
+  if (HOST !== '127.0.0.1' && HOST !== 'localhost' && HOST !== '::1') {
+    console.log(
+      `${colors.gold}⚠ Listening on ${HOST}: other devices on this network can reach the dev server.${colors.reset}`
+    );
+  }
   console.log(`${colors.green}✓ HMR enabled - Changes will reload automatically${colors.reset}`);
   console.log(`${colors.gold}  Press Ctrl+C to stop${colors.reset}\n`);
 }

@@ -28,7 +28,8 @@ import { emitRateLimit } from '../config.js';
  * @property {number} [windowMs=60000] - Time window in milliseconds (default: 1 minute)
  * @property {number} [maxRequests=60] - Maximum requests per window (default: 60)
  * @property {string} [message='Too many requests'] - Error message
- * @property {Function} [keyGenerator] - Custom key generator: (request) => string
+ * @property {Function} [keyGenerator] - Custom key generator: (request, server) => string
+ * @property {boolean} [trustProxy=false] - Read X-Forwarded-For / X-Real-IP. Only enable behind a proxy that overwrites them
  * @property {string[]} [excludePaths=[]] - Paths that skip rate limiting
  * @property {Function} [onLimitReached] - Callback when limit is reached: (key, request) => void
  * @property {Object} [headers=true] - Include rate limit headers in response
@@ -48,31 +49,50 @@ const store = new Map();
  */
 let cleanupInterval = null;
 
+let warnedNoClientIp = false;
+
 /**
- * Get the client identifier from a request.
- * Default: uses IP address from various headers.
+ * Get the client identifier for a request.
+ *
+ * Forwarding headers (X-Forwarded-For, X-Real-IP) are written by the client
+ * unless a proxy you control overwrites them, so they are only read when
+ * `trustProxy` is set. Otherwise the socket address comes from the Bun server
+ * (`server.requestIP(request)`), which is passed as the second argument of a
+ * `Bun.serve` fetch handler. Without either, every client shares one bucket:
+ * that limits too much rather than too little.
  *
  * @param {Request} request
+ * @param {{ trustProxy?: boolean, server?: { requestIP?: (req: Request) => ({ address: string } | null) } }} [options]
  * @returns {string} Client identifier
  */
-function defaultKeyGenerator(request) {
-  // Check standard headers in priority order
-  const forwarded = request.headers.get('X-Forwarded-For');
-  if (forwarded) {
-    // X-Forwarded-For can contain multiple IPs, take the first (client)
-    return forwarded.split(',')[0].trim();
+export function getClientKey(request, options = {}) {
+  const { trustProxy = false, server = null } = options;
+
+  if (trustProxy) {
+    const forwarded = request.headers.get('X-Forwarded-For');
+    if (forwarded) {
+      // The left-most entry is the original client as reported by the proxy chain
+      return forwarded.split(',')[0].trim();
+    }
+    const realIp = request.headers.get('X-Real-IP');
+    if (realIp) {
+      return realIp.trim();
+    }
   }
 
-  const realIp = request.headers.get('X-Real-IP');
-  if (realIp) {return realIp;}
-
-  // Fallback: use the request URL host (not ideal, but safe fallback)
-  try {
-    const url = new URL(request.url);
-    return url.hostname;
-  } catch {
-    return 'unknown';
+  const address = server?.requestIP?.(request)?.address;
+  if (address) {
+    return address.startsWith('::ffff:') ? address.slice(7) : address;
   }
+
+  if (!warnedNoClientIp) {
+    warnedNoClientIp = true;
+    console.warn(
+      '[AfriCode] Rate limiter has no client address: pass the Bun server as limiter(request, server), ' +
+        'or set trustProxy: true behind a proxy you control. All clients share one limit until then.'
+    );
+  }
+  return 'global';
 }
 
 /**
@@ -85,8 +105,8 @@ function defaultKeyGenerator(request) {
  * // Basic usage — 60 requests per minute
  * const limiter = createRateLimiter();
  *
- * // In your request handler:
- * const { response, headers } = limiter(request);
+ * // In your Bun.serve fetch(request, server) handler:
+ * const { response, headers } = limiter(request, server);
  * if (response) return response; // 429 Too Many Requests
  * // Add headers to your success response for transparency
  *
@@ -107,12 +127,13 @@ function defaultKeyGenerator(request) {
  */
 export function createRateLimiter(config = {}) {
   const {
-    windowMs = 60 * 1000,       // 1 minute
-    maxRequests = 60,            // 60 requests per window
+    windowMs = 60 * 1000, // 1 minute
+    maxRequests = 60, // 60 requests per window
     message = 'Too many requests. Please try again later.',
-    keyGenerator = defaultKeyGenerator,
+    trustProxy = false,
+    keyGenerator = (request, server) => getClientKey(request, { trustProxy, server }),
     excludePaths = [],
-    onLimitReached = null
+    onLimitReached = null,
   } = config;
 
   // Start cleanup interval if not already running
@@ -134,20 +155,21 @@ export function createRateLimiter(config = {}) {
 
   /**
    * @param {Request} request
+   * @param {object} [server] - The Bun server from the fetch handler, used for the client address
    * @returns {{ response: Response|null, headers: Record<string, string> }}
    */
-  return function rateLimitMiddleware(request) {
+  return function rateLimitMiddleware(request, server) {
     // Check excluded paths
     try {
       const url = new URL(request.url);
-      if (excludePaths.some(path => url.pathname.startsWith(path))) {
+      if (excludePaths.some((path) => url.pathname.startsWith(path))) {
         return { response: null, headers: {} };
       }
     } catch {
       // Invalid URL, continue with rate limiting
     }
 
-    const key = keyGenerator(request);
+    const key = keyGenerator(request, server);
     const now = Date.now();
 
     // Get or create entry
@@ -168,7 +190,7 @@ export function createRateLimiter(config = {}) {
     const headers = {
       'X-RateLimit-Limit': String(maxRequests),
       'X-RateLimit-Remaining': String(remaining),
-      'X-RateLimit-Reset': String(resetAtSeconds)
+      'X-RateLimit-Reset': String(resetAtSeconds),
     };
 
     // Check if over limit
@@ -186,18 +208,15 @@ export function createRateLimiter(config = {}) {
       const error = new RateLimitError(retryAfter, message);
 
       return {
-        response: new Response(
-          JSON.stringify(error.toJSON()),
-          {
-            status: 429,
-            headers: {
-              'Content-Type': 'application/json',
-              'Retry-After': String(retryAfter),
-              ...headers
-            }
-          }
-        ),
-        headers
+        response: new Response(JSON.stringify(error.toJSON()), {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            'Retry-After': String(retryAfter),
+            ...headers,
+          },
+        }),
+        headers,
       };
     }
 
@@ -235,4 +254,10 @@ export function stopRateLimitCleanup() {
   }
 }
 
-export default { createRateLimiter, resetRateLimitStore, getRateLimitStoreSize, stopRateLimitCleanup };
+export default {
+  createRateLimiter,
+  getClientKey,
+  resetRateLimitStore,
+  getRateLimitStoreSize,
+  stopRateLimitCleanup,
+};

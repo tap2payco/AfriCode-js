@@ -1,38 +1,91 @@
 /**
  * Server-side session state store for AfriCode.
  *
+ * Sessions live in memory, so they are bounded: a session idle for longer than
+ * `idleTimeoutMs` is dropped, and once `maxSessions` is reached the least
+ * recently seen session is evicted. Without these limits every new visitor
+ * would grow the process's memory for as long as it runs.
+ *
  * @module core/session-store
  */
 
-class SessionStore {
-  constructor() {
+const DEFAULT_IDLE_TIMEOUT_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_MAX_SESSIONS = 10000;
+const SWEEP_INTERVAL_MS = 60 * 1000;
+
+export class SessionStore {
+  /**
+   * @param {{ idleTimeoutMs?: number, maxSessions?: number, now?: () => number }} [options]
+   */
+  constructor(options = {}) {
     this.sessions = new Map();
+    this.idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
+    this.maxSessions = options.maxSessions ?? DEFAULT_MAX_SESSIONS;
+    this.now = options.now ?? Date.now;
+    this.lastSweepAt = this.now();
+  }
+
+  isExpired(session) {
+    return this.now() - session.meta.lastSeenAt.getTime() > this.idleTimeoutMs;
+  }
+
+  /** Drop every session that has been idle past the timeout. */
+  sweep() {
+    this.lastSweepAt = this.now();
+    for (const [id, session] of this.sessions) {
+      if (this.isExpired(session)) {
+        this.sessions.delete(id);
+      }
+    }
   }
 
   ensure(sessionId) {
-    if (!this.sessions.has(sessionId)) {
-      this.sessions.set(sessionId, {
-        data: {
-          counter: { value: 0 }
-        },
-        meta: {
-          createdAt: new Date(),
-          lastSeenAt: new Date()
-        }
-      });
+    if (this.now() - this.lastSweepAt > SWEEP_INTERVAL_MS) {
+      this.sweep();
     }
 
-    return this.sessions.get(sessionId);
+    const existing = this.sessions.get(sessionId);
+    if (existing && !this.isExpired(existing)) {
+      return existing;
+    }
+
+    // Map iteration order is insertion order and touch() re-inserts, so the
+    // first key is always the least recently seen session.
+    while (this.sessions.size >= this.maxSessions) {
+      this.sessions.delete(this.sessions.keys().next().value);
+    }
+
+    const created = {
+      data: {
+        counter: { value: 0 },
+      },
+      meta: {
+        createdAt: new Date(this.now()),
+        lastSeenAt: new Date(this.now()),
+      },
+    };
+    this.sessions.set(sessionId, created);
+    return created;
   }
 
   touch(sessionId) {
     const session = this.ensure(sessionId);
-    session.meta.lastSeenAt = new Date();
+    session.meta.lastSeenAt = new Date(this.now());
+    this.sessions.delete(sessionId);
+    this.sessions.set(sessionId, session);
     return session;
   }
 
   has(sessionId) {
-    return this.sessions.has(sessionId);
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      return false;
+    }
+    if (this.isExpired(session)) {
+      this.sessions.delete(sessionId);
+      return false;
+    }
+    return true;
   }
 
   get(sessionId) {

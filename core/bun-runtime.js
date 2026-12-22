@@ -7,21 +7,27 @@
 
 import { FileSystemRouter } from './router.js';
 import { RawHtml } from './html.js';
-import { getRequestIdentity } from './request-identity.js';
+import {
+  createSessionId,
+  getRequestIdentity,
+  isValidSessionId,
+  SESSION_COOKIE_NAME,
+} from './request-identity.js';
 import { sessionStore } from './session-store.js';
+import { contentTypeFor, isServableStaticPath, resolveWithin } from './server/static-guard.js';
 import { actions } from './actions.js';
 import { MiddlewareManager, loggerMiddleware } from './middleware.js';
 import { EnhancedHMRMiddleware } from './enhanced-hmr.js';
 import { Database as BunSQLiteDatabase } from 'bun:sqlite';
 import { existsSync } from 'fs';
-import { extname, join, resolve } from 'path';
+import { extname, resolve } from 'path';
 import { pathToFileURL } from 'url';
 
 export const BUN_CONFIG = {
   startupTimeout: 5000,
   memoryLimit: '1gb',
   gcStrategy: 'generational',
-  threadPoolSize: 4
+  threadPoolSize: 4,
 };
 
 export class BunHTTPServer {
@@ -29,9 +35,10 @@ export class BunHTTPServer {
     this.projectRoot = resolve(options.projectRoot || process.cwd());
     this.explicitPagesDir = Boolean(options.pagesDir);
     this.explicitPort = options.port !== undefined;
-    this.configPath = options.configPath === false
-      ? null
-      : resolve(this.projectRoot, options.configPath || 'africode.config.js');
+    this.configPath =
+      options.configPath === false
+        ? null
+        : resolve(this.projectRoot, options.configPath || 'africode.config.js');
     this.config = options.config || {};
     this.configLoaded = Boolean(options.config || options.configPath === false);
     this.middleware = new MiddlewareManager();
@@ -39,7 +46,12 @@ export class BunHTTPServer {
     this.port = options.port || this.config.server?.port || 3000;
     this.server = null;
 
-    if (!this.configLoaded && !this.explicitPagesDir && this.configPath && existsSync(this.configPath)) {
+    if (
+      !this.configLoaded &&
+      !this.explicitPagesDir &&
+      this.configPath &&
+      existsSync(this.configPath)
+    ) {
       this.pagesDir = null;
       this.router = null;
     } else {
@@ -85,11 +97,7 @@ export class BunHTTPServer {
   }
 
   getConfigMiddlewareList() {
-    const sources = [
-      this.config.middleware,
-      this.config.middlewares,
-      this.config.interceptors
-    ];
+    const sources = [this.config.middleware, this.config.middlewares, this.config.interceptors];
 
     return sources
       .flatMap((source) => {
@@ -145,13 +153,22 @@ export class BunHTTPServer {
 
     const url = new URL(req.url);
     const pathname = url.pathname;
-    const sessionId = getRequestIdentity(req);
-    const session = sessionStore.get(sessionId);
 
-    if (pathname.startsWith('/public')) {
-      const response = await this.serveStatic(pathname);
-      return this.attachSessionCookie(response, sessionId);
+    if (pathname.startsWith('/public/')) {
+      return this.serveStatic(pathname);
     }
+
+    // Each visitor gets their own state session. Only ids this process issued
+    // and still holds are honoured, so a client cannot pick or share an id.
+    const cookieSessionId = getRequestIdentity(req);
+    const isKnownSession = isValidSessionId(cookieSessionId) && sessionStore.has(cookieSessionId);
+    const sessionId = isKnownSession ? cookieSessionId : createSessionId();
+    const session = sessionStore.get(sessionId);
+    const sessionCookie = {
+      id: sessionId,
+      isNew: !isKnownSession,
+      secure: url.protocol === 'https:',
+    };
 
     let context = {
       req,
@@ -169,17 +186,17 @@ export class BunHTTPServer {
       sessionId,
       state: session,
       actions,
-      sessionStore
+      sessionStore,
     };
 
     const mwResult = await this.middleware.run(context);
     if (mwResult) {
-      return this.attachSessionCookie(mwResult, sessionId);
+      return this.attachSessionCookie(mwResult, sessionCookie);
     }
 
     const route = this.router.resolve(pathname);
     if (!route) {
-      return this.attachSessionCookie(new Response('Not Found', { status: 404 }), sessionId);
+      return this.attachSessionCookie(new Response('Not Found', { status: 404 }), sessionCookie);
     }
 
     try {
@@ -191,16 +208,16 @@ export class BunHTTPServer {
           filePath: route.filePath,
           isApi: route.isApi,
           isDynamic: route.isDynamic,
-          params: route.params || {}
-        }
+          params: route.params || {},
+        },
       };
 
       if (!route.isApi && extname(route.filePath) === '.html') {
         const html = await Bun.file(route.filePath).text();
         const response = new Response(html, {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
         });
-        return this.attachSessionCookie(response, sessionId);
+        return this.attachSessionCookie(response, sessionCookie);
       }
 
       const moduleUrl = pathToFileURL(route.filePath).href + '?t=' + Date.now();
@@ -212,17 +229,20 @@ export class BunHTTPServer {
 
         if (!handler) {
           const allowedMethods = this.getAllowedMethods(pageModule);
-          return this.attachSessionCookie(new Response('Method Not Allowed', {
-            status: 405,
-            headers: {
-              Allow: allowedMethods.join(', ')
-            }
-          }), sessionId);
+          return this.attachSessionCookie(
+            new Response('Method Not Allowed', {
+              status: 405,
+              headers: {
+                Allow: allowedMethods.join(', '),
+              },
+            }),
+            sessionCookie
+          );
         }
 
         const result = await handler(context);
         const response = this.normalizeResponse(result);
-        return this.attachSessionCookie(response, sessionId);
+        return this.attachSessionCookie(response, sessionCookie);
       }
 
       const handler = pageModule.default;
@@ -232,10 +252,10 @@ export class BunHTTPServer {
 
       const result = await handler(context);
       const response = this.normalizeResponse(result);
-      return this.attachSessionCookie(response, sessionId);
+      return this.attachSessionCookie(response, sessionCookie);
     } catch (err) {
       console.error('Route Error:', err);
-      return this.attachSessionCookie(new Response('Route Error', { status: 500 }), sessionId);
+      return this.attachSessionCookie(new Response('Route Error', { status: 500 }), sessionCookie);
     }
   }
 
@@ -244,8 +264,18 @@ export class BunHTTPServer {
     return methodNames.filter((method) => typeof pageModule[method] === 'function');
   }
 
-  attachSessionCookie(response, sessionId) {
-    const cookie = 'afri_session=' + sessionId + '; Path=/; HttpOnly; SameSite=Strict';
+  attachSessionCookie(response, sessionCookie) {
+    // Returning visitors already hold the cookie; only new sessions need one.
+    if (!sessionCookie?.isNew) {
+      return response;
+    }
+
+    const cookie =
+      SESSION_COOKIE_NAME +
+      '=' +
+      sessionCookie.id +
+      '; Path=/; HttpOnly; SameSite=Strict' +
+      (sessionCookie.secure ? '; Secure' : '');
 
     if (response.headers.has('Set-Cookie')) {
       response.headers.append('Set-Cookie', cookie);
@@ -258,7 +288,9 @@ export class BunHTTPServer {
 
   normalizeResponse(result) {
     // ✅ Already a Response
-    if (result instanceof Response) {return result;}
+    if (result instanceof Response) {
+      return result;
+    }
 
     // ✅ RawHtml (PRIMARY)
     if (result instanceof RawHtml) {
@@ -287,12 +319,13 @@ export class BunHTTPServer {
   }
 
   async serveStatic(pathname) {
-    // Basic path traversal protection
-    if (pathname.includes('..') || pathname.includes('\\')) {
-      return new Response('Forbidden', { status: 403 });
+    // Dotfiles, non-asset types and anything escaping the project are refused.
+    const filePath = isServableStaticPath(pathname)
+      ? resolveWithin(this.projectRoot, pathname)
+      : null;
+    if (!filePath) {
+      return new Response('Not Found', { status: 404 });
     }
-
-    const filePath = join(this.projectRoot, pathname);
 
     try {
       const file = Bun.file(filePath);
@@ -301,7 +334,7 @@ export class BunHTTPServer {
         return new Response('Not Found', { status: 404 });
       }
 
-      return new Response(file);
+      return new Response(file, { headers: { 'Content-Type': contentTypeFor(pathname) } });
     } catch (err) {
       console.error('Static Error:', err);
       return new Response('Static File Error', { status: 500 });
@@ -344,7 +377,7 @@ export class PerformanceMonitor {
       requestCount: 0,
       averageResponseTime: 0,
       memoryUsage: 0,
-      activeConnections: 0
+      activeConnections: 0,
     };
     this.requestTimes = [];
     this.startTime = performance.now();
@@ -385,7 +418,7 @@ export async function initBunRuntime(config = {}) {
     server: new BunHTTPServer(config.server),
     database: config.database ? new BunDatabase(config.database.path) : null,
     monitor: new PerformanceMonitor(),
-    hotReload: config.hotReload ? new HotReloadEngine(config.hotReload) : null
+    hotReload: config.hotReload ? new HotReloadEngine(config.hotReload) : null,
   };
 
   runtime.monitor.startCollection();
