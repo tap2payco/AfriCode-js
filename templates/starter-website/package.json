@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run ./bin/africode.js dev",
+    "start": "bun run ./bin/africode.js start",
     "build": "bun run ./bin/africode.js build",
     "migrate": "bun run ./bin/africode.js migrate"
   },

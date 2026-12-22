@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently \"bun run ./bin/africode.js dev\" \"npx @tailwindcss/cli -i ./src/styles/tailwind.css -o ./src/styles/tailwind.out.css --watch\"",
+    "start": "bun run ./bin/africode.js start",
     "build:css": "npx @tailwindcss/cli -i ./src/styles/tailwind.css -o ./src/styles/tailwind.out.css --minify",
     "build": "npm run build:css && bun run ./bin/africode.js build",
     "migrate": "bun run ./bin/africode.js migrate"

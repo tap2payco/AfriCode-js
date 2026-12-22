@@ -16,7 +16,10 @@ import {
 import { sessionStore } from './session-store.js';
 import { contentTypeFor, isServableStaticPath, resolveWithin } from './server/static-guard.js';
 import { actions } from './actions.js';
-import { MiddlewareManager, loggerMiddleware } from './middleware.js';
+import { MiddlewareManager } from './middleware.js';
+import { createLogger } from './logging.js';
+import { renderPage } from './server/render.js';
+import { resolveProjectAsset } from './server/static.js';
 import { EnhancedHMRMiddleware } from './enhanced-hmr.js';
 import { Database as BunSQLiteDatabase } from 'bun:sqlite';
 import { existsSync } from 'fs';
@@ -30,11 +33,50 @@ export const BUN_CONFIG = {
   threadPoolSize: 4,
 };
 
+/** Set a header, copying the response first if its headers are immutable. */
+function withHeader(response, name, value) {
+  try {
+    response.headers.set(name, value);
+    return response;
+  } catch {
+    const copy = new Response(response.body, response);
+    copy.headers.set(name, value);
+    return copy;
+  }
+}
+
+const HEALTH_PATHS = { live: '/healthz', ready: '/readyz' };
+const DEFAULT_MAX_BODY_BYTES = 10 * 1024 * 1024;
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
+
+/**
+ * The AfriCode HTTP server: one request pipeline for `africode dev`,
+ * `africode start` and programmatic use.
+ *
+ * Every route handler receives the same request context, whichever command
+ * started the server. The context is request-shaped (`method`, `headers`,
+ * `url`, `json()`, `text()`, `formData()`), so `export async function
+ * POST(request) { await request.json() }` works, and it also carries `params`,
+ * `query`, `state`, `sessionId`, `requestId`, `config` and the raw `req`.
+ */
 export class BunHTTPServer {
+  /**
+   * @param {object} [options]
+   * @param {string} [options.projectRoot] - Project directory (default: cwd)
+   * @param {string} [options.pagesDir] - Pages directory, relative to projectRoot
+   * @param {number} [options.port] - Port (default: config.server.port, then 3000)
+   * @param {string} [options.hostname] - Interface to bind (default: config.server.host, then 0.0.0.0)
+   * @param {boolean} [options.dev] - Development mode: reload routes and modules per request, show error details
+   * @param {object|false} [options.config] - Inline config; skips africode.config.js
+   * @param {string|false} [options.configPath] - Config file path, or false for none
+   * @param {ReturnType<typeof createLogger>} [options.logger] - Structured logger
+   */
   constructor(options = {}) {
     this.projectRoot = resolve(options.projectRoot || process.cwd());
+    this.dev = Boolean(options.dev);
     this.explicitPagesDir = Boolean(options.pagesDir);
     this.explicitPort = options.port !== undefined;
+    this.explicitHostname = options.hostname !== undefined;
     this.configPath =
       options.configPath === false
         ? null
@@ -43,8 +85,12 @@ export class BunHTTPServer {
     this.configLoaded = Boolean(options.config || options.configPath === false);
     this.middleware = new MiddlewareManager();
     this.configMiddlewareRegistered = false;
-    this.port = options.port || this.config.server?.port || 3000;
+    this.port = Number(options.port ?? this.config.server?.port ?? 3000);
+    this.hostname = options.hostname || this.config.server?.host || '0.0.0.0';
+    this.logger = options.logger || createLogger({ format: this.dev ? 'pretty' : undefined });
     this.server = null;
+    this.shuttingDown = false;
+    this.inFlight = 0;
 
     if (
       !this.configLoaded &&
@@ -55,8 +101,15 @@ export class BunHTTPServer {
       this.pagesDir = null;
       this.router = null;
     } else {
-      this.configureRouter(options.pagesDir || this.config.directories?.pages || 'pages');
+      this.configureRouter(
+        options.pagesDir || this.config.directories?.pages || this.defaultPagesDir()
+      );
     }
+  }
+
+  /** src/pages for scaffolded projects, pages/ otherwise. */
+  defaultPagesDir() {
+    return existsSync(resolve(this.projectRoot, 'src/pages')) ? 'src/pages' : 'pages';
   }
 
   configureRouter(pagesDir) {
@@ -87,8 +140,14 @@ export class BunHTTPServer {
       this.port = Number(this.config.server.port) || this.port;
     }
 
+    if (!this.explicitHostname && this.config.server?.host) {
+      this.hostname = this.config.server.host;
+    }
+
     if (!this.explicitPagesDir) {
-      this.configureRouter(this.config.directories?.pages || this.config.pagesDir || 'pages');
+      this.configureRouter(
+        this.config.directories?.pages || this.config.pagesDir || this.defaultPagesDir()
+      );
     }
 
     this.registerConfigMiddleware();
@@ -123,39 +182,158 @@ export class BunHTTPServer {
     this.configMiddlewareRegistered = true;
   }
 
-  async start() {
+  /**
+   * Start listening.
+   * @param {{ handleSignals?: boolean, shutdownTimeoutMs?: number }} [options]
+   *   handleSignals: stop gracefully on SIGTERM/SIGINT, then exit
+   */
+  async start(options = {}) {
     await this.loadProjectConfig();
-
-    // Register middlewares
-    this.middleware.use(loggerMiddleware());
 
     this.server = Bun.serve({
       port: this.port,
-
-      fetch: async (req) => {
-        try {
-          return await this.handleRequest(req);
-        } catch (err) {
-          console.error('Server Error:', err);
-
-          return new Response('Internal Server Error', {
-            status: 500,
-          });
-        }
+      hostname: this.hostname,
+      maxRequestBodySize: Number(this.config.server?.maxRequestBodySize) || DEFAULT_MAX_BODY_BYTES,
+      fetch: (req, server) => this.fetch(req, server),
+      error: (err) => {
+        this.logger.error('unhandled server error', { err });
+        return new Response('Internal Server Error', { status: 500 });
       },
     });
+    this.port = this.server.port;
 
-    console.log('AfriCode running on http://localhost:' + this.port);
+    if (options.handleSignals) {
+      this.installSignalHandlers(options);
+    }
+
+    this.logger.info('server started', {
+      url: `http://${this.hostname === '0.0.0.0' ? 'localhost' : this.hostname}:${this.port}`,
+      bun: Bun.version,
+      mode: this.dev ? 'development' : 'production',
+    });
+
+    return this.server;
   }
 
-  async handleRequest(req) {
+  /**
+   * Stop accepting connections and let in-flight requests finish.
+   * /readyz reports 503 from the moment this is called, so a load balancer
+   * stops routing new traffic here before the listener closes.
+   *
+   * @param {{ timeoutMs?: number }} [options]
+   */
+  async stop({ timeoutMs = 10000 } = {}) {
+    if (!this.server || this.shuttingDown) {
+      return;
+    }
+    this.shuttingDown = true;
+    this.logger.info('shutting down', { inFlight: this.inFlight });
+
+    const drained = this.server.stop(false);
+    const timedOut = await Promise.race([
+      Promise.resolve(drained).then(() => false),
+      Bun.sleep(timeoutMs).then(() => true),
+    ]);
+    if (timedOut) {
+      this.logger.warn('shutdown timed out; closing open connections', { inFlight: this.inFlight });
+      await this.server.stop(true);
+    }
+    this.server = null;
+    this.logger.info('server stopped');
+  }
+
+  installSignalHandlers({ shutdownTimeoutMs } = {}) {
+    const onSignal = async (signal) => {
+      this.logger.info('signal received', { signal });
+      await this.stop({ timeoutMs: shutdownTimeoutMs });
+      process.exit(0);
+    };
+    process.once('SIGTERM', onSignal);
+    process.once('SIGINT', onSignal);
+  }
+
+  /**
+   * Bun.serve fetch handler: request id, access log and a last-resort error
+   * boundary around handleRequest.
+   */
+  async fetch(req, server = null) {
+    const started = performance.now();
+    const incomingId = req.headers.get('x-request-id');
+    const requestId =
+      incomingId && REQUEST_ID_PATTERN.test(incomingId) ? incomingId : crypto.randomUUID();
+    const pathname = new URL(req.url).pathname;
+
+    this.inFlight++;
+    let response;
+    try {
+      response = await this.handleRequest(req, server, requestId);
+    } catch (err) {
+      this.logger.error('request failed', { requestId, method: req.method, path: pathname, err });
+      response = this.errorResponse(err, requestId);
+    } finally {
+      this.inFlight--;
+    }
+
+    response = withHeader(response, 'X-Request-Id', requestId);
+
+    const isProbe = pathname === HEALTH_PATHS.live || pathname === HEALTH_PATHS.ready;
+    this.logger[isProbe ? 'debug' : 'info']('request', {
+      requestId,
+      method: req.method,
+      path: pathname,
+      status: response.status,
+      durationMs: Math.round((performance.now() - started) * 100) / 100,
+    });
+
+    return response;
+  }
+
+  /**
+   * Route one request. Usable directly in tests: `await server.handleRequest(new Request(url))`.
+   *
+   * @param {Request} req
+   * @param {object|null} [server] - The Bun server, for `server.requestIP(req)`
+   * @param {string} [requestId]
+   */
+  async handleRequest(req, server = null, requestId = crypto.randomUUID()) {
     await this.loadProjectConfig();
 
     const url = new URL(req.url);
     const pathname = url.pathname;
 
+    const health = this.healthResponse(pathname);
+    if (health) {
+      return health;
+    }
+
     if (pathname.startsWith('/public/')) {
       return this.serveStatic(pathname);
+    }
+
+    if (this.dev) {
+      // Pick up pages added or removed since the last request
+      this.configureRouter(this.pagesDir);
+    }
+
+    let route = this.router.resolve(pathname);
+
+    if (!route) {
+      // Assets are served before any session is created for them
+      const asset = await this.serveProjectAsset(pathname);
+      if (asset) {
+        return asset;
+      }
+      route = this.resolveRootIndex(pathname);
+    }
+
+    // Built-in /api/auth/* endpoints (register, login, logout, me, refresh) are
+    // opt-in, and a project's own route of the same path takes precedence.
+    if (!route && this.config.auth?.endpoints === true && pathname.startsWith('/api/auth/')) {
+      const { handleAuthRequest } = await import('./server/auth-endpoints.js');
+      const authResponse = await handleAuthRequest(req, pathname);
+      if (authResponse) {
+        return authResponse;
+      }
     }
 
     // Each visitor gets their own state session. Only ids this process issued
@@ -172,6 +350,7 @@ export class BunHTTPServer {
 
     let context = {
       req,
+      request: req,
       url,
       method: req.method,
       headers: req.headers,
@@ -180,9 +359,13 @@ export class BunHTTPServer {
       formData: () => req.formData(),
       arrayBuffer: () => req.arrayBuffer(),
       pathname,
+      query: url.searchParams,
       params: {},
       config: this.config,
       projectRoot: this.projectRoot,
+      requestId,
+      server,
+      logger: this.logger.child({ requestId }),
       sessionId,
       state: session,
       actions,
@@ -194,7 +377,6 @@ export class BunHTTPServer {
       return this.attachSessionCookie(mwResult, sessionCookie);
     }
 
-    const route = this.router.resolve(pathname);
     if (!route) {
       return this.attachSessionCookie(new Response('Not Found', { status: 404 }), sessionCookie);
     }
@@ -213,19 +395,17 @@ export class BunHTTPServer {
       };
 
       if (!route.isApi && extname(route.filePath) === '.html') {
-        const html = await Bun.file(route.filePath).text();
-        const response = new Response(html, {
-          headers: { 'Content-Type': 'text/html; charset=utf-8' },
-        });
-        return this.attachSessionCookie(response, sessionCookie);
+        return this.attachSessionCookie(await renderPage(route.filePath), sessionCookie);
       }
 
-      const moduleUrl = pathToFileURL(route.filePath).href + '?t=' + Date.now();
-      const pageModule = await import(moduleUrl);
+      const pageModule = await this.importRoute(route.filePath);
 
       if (route.isApi) {
         const method = req.method.toUpperCase();
-        const handler = pageModule[method];
+        const handler =
+          (typeof pageModule[method] === 'function' && pageModule[method]) ||
+          (method === 'HEAD' && typeof pageModule.GET === 'function' && pageModule.GET) ||
+          (typeof pageModule.default === 'function' && pageModule.default);
 
         if (!handler) {
           const allowedMethods = this.getAllowedMethods(pageModule);
@@ -246,17 +426,95 @@ export class BunHTTPServer {
       }
 
       const handler = pageModule.default;
-      if (!handler) {
-        throw new Error('No default export in page');
+      if (typeof handler !== 'function') {
+        throw new Error(`Page ${route.filePath} has no default export function`);
       }
 
-      const result = await handler(context);
+      // Pages may export a loader; its result reaches the page as `data`
+      const data =
+        typeof pageModule.loader === 'function' ? await pageModule.loader(context) : undefined;
+      const result = await handler(data === undefined ? context : { ...context, data });
       const response = this.normalizeResponse(result);
       return this.attachSessionCookie(response, sessionCookie);
     } catch (err) {
-      console.error('Route Error:', err);
-      return this.attachSessionCookie(new Response('Route Error', { status: 500 }), sessionCookie);
+      context.logger.error('route error', { path: pathname, err });
+      return this.attachSessionCookie(this.errorResponse(err, requestId), sessionCookie);
     }
+  }
+
+  /** Liveness and readiness probes, unless disabled with config.server.healthCheck = false. */
+  healthResponse(pathname) {
+    if (this.config.server?.healthCheck === false) {
+      return null;
+    }
+    const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+    if (pathname === HEALTH_PATHS.live) {
+      return new Response(JSON.stringify({ status: 'ok' }), { headers });
+    }
+    if (pathname === HEALTH_PATHS.ready) {
+      const ready = !this.shuttingDown;
+      return new Response(JSON.stringify({ status: ready ? 'ready' : 'shutting_down' }), {
+        status: ready ? 200 : 503,
+        headers,
+      });
+    }
+    return null;
+  }
+
+  /** A project with index.html at its root (no pages/index) still serves it at /. */
+  resolveRootIndex(pathname) {
+    if (pathname !== '/' && pathname !== '/index') {
+      return null;
+    }
+    const candidate = resolve(this.projectRoot, 'index.html');
+    return existsSync(candidate)
+      ? { filePath: candidate, isApi: false, params: {}, isDynamic: false }
+      : null;
+  }
+
+  /**
+   * Import a route module. In dev the route file is evicted from Bun's module
+   * cache first, so an edit applies on the next request (a `?t=` query string
+   * does not bust Bun's ESM cache). Production imports each route once.
+   */
+  async importRoute(filePath) {
+    if (this.dev) {
+      delete require.cache[filePath];
+    }
+    return import(pathToFileURL(filePath).href);
+  }
+
+  errorResponse(err, requestId) {
+    if (this.dev) {
+      return new Response(`${err?.stack || err}\n\nrequest id: ${requestId}`, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      });
+    }
+    // Production never returns error details; the request id ties the
+    // response to the logged stack trace.
+    return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async serveProjectAsset(pathname) {
+    const asset = await resolveProjectAsset(pathname, { projectRoot: this.projectRoot });
+    if (!asset) {
+      return null;
+    }
+    if (pathname.endsWith('.html')) {
+      return renderPage(asset.file.name);
+    }
+    const headers = { 'Content-Type': contentTypeFor(pathname) };
+    if (!this.dev) {
+      headers['Cache-Control'] = 'public, max-age=3600';
+    }
+    if (asset.source === 'node_modules') {
+      headers['Access-Control-Allow-Origin'] = '*';
+    }
+    return new Response(asset.file, { headers });
   }
 
   getAllowedMethods(pageModule) {
@@ -277,13 +535,15 @@ export class BunHTTPServer {
       '; Path=/; HttpOnly; SameSite=Strict' +
       (sessionCookie.secure ? '; Secure' : '');
 
-    if (response.headers.has('Set-Cookie')) {
+    try {
       response.headers.append('Set-Cookie', cookie);
-    } else {
-      response.headers.set('Set-Cookie', cookie);
+      return response;
+    } catch {
+      // Response.redirect() and fetched responses have immutable headers
+      const copy = new Response(response.body, response);
+      copy.headers.append('Set-Cookie', cookie);
+      return copy;
     }
-
-    return response;
   }
 
   normalizeResponse(result) {

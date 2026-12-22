@@ -109,7 +109,8 @@ for the current public-facing site.
 Run these commands from a generated project:
 
 ```bash
-africode dev       # Start the development server
+africode dev       # Start the development server (localhost only, hot reload)
+africode start     # Run in production on Bun (see DEPLOYMENT.md)
 africode build     # Build the project
 africode migrate   # Run configured database migrations
 ```
