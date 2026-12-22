@@ -55,9 +55,61 @@ same in both. It adds what a production process needs:
 - **Static assets:** served with `Cache-Control: public, max-age=3600`.
   Dotfiles, databases, keys, migrations and server source are never served.
 
-The framework does not provide universal Docker, Vercel Functions, Netlify
-Functions, or Railway deployment adapters. Platform-specific configuration
-must be tested against the application and the platform's current runtime.
+## Docker
+
+Every starter includes a `Dockerfile` and `.dockerignore`. The image runs on
+any host that runs containers: a VPS, Kubernetes, AWS ECS or App Runner,
+Google Cloud Run, Azure Container Apps, Fly.io or Railway.
+
+```sh
+docker build -t my-app .
+docker run -p 3000:3000 --env-file .env my-app
+```
+
+- It is built on the official `oven/bun` Alpine image, installs production
+  dependencies only, and runs the project's `build` script during the build.
+- It runs as the unprivileged `bun` user, with Bun as PID 1, so `docker stop`
+  and Kubernetes SIGTERM trigger the graceful drain described above.
+- `HEALTHCHECK` polls `/healthz`. For Kubernetes, point `livenessProbe` at
+  `/healthz` and `readinessProbe` at `/readyz`.
+- `.env` files, SQLite databases, `node_modules` and `.git` are excluded from
+  the build context. Pass secrets at run time (`--env-file`, or the platform's
+  secret store), never in the image.
+- SQLite needs a volume: `-v app-data:/app/data -e DB_FILE=/app/data/app.db`.
+  Run a single replica per database file.
+- Set `BUN_VERSION` with `--build-arg` to pin a different Bun release.
+
+The Dockerfile requires an `@africode/core` release that includes
+`africode start` (the version after 5.0.15).
+
+AfriCode does not provide serverless adapters (Vercel Functions, Netlify
+Functions, Cloudflare Workers): the server needs a long-running Bun process.
+
+## Security defaults
+
+`BunHTTPServer` (so `africode dev` and `africode start`) applies these unless
+configured otherwise under `security` in `africode.config.js`:
+
+| Protection              | Default                                                                                                                        | Configure                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Security headers        | `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy` | `headers: false`, or `headers: { 'Header-Name': 'value' \| false }`    |
+| Content Security Policy | `base-uri 'self'; object-src 'none'; frame-ancestors 'self'`                                                                   | `contentSecurityPolicy: '…'` or `false`                                |
+| HSTS                    | Sent on HTTPS requests only                                                                                                    | Through a TLS-terminating proxy, set `trustProxy: true`                |
+| Cross-origin protection | POST/PUT/PATCH/DELETE sent by a browser from another site get 403                                                              | `crossOriginProtection: { allowedOrigins: [...] }` or `false`          |
+| API rate limit          | 300 requests per minute per client on `/api/*` in production; off in dev                                                       | `rateLimit: { windowMs, maxRequests }` or `false`                      |
+| Proxy headers           | Ignored                                                                                                                        | `trustProxy: true` only behind a proxy that overwrites `X-Forwarded-*` |
+
+The baseline CSP does not restrict scripts, so existing pages keep working.
+For full XSS protection, set a policy that lists your script and style
+sources.
+
+Cross-origin protection checks the browser's `Sec-Fetch-Site` header, or
+compares `Origin` with `Host`. Same-origin `fetch()` and form posts need no
+token, and requests without either header (curl, server-to-server webhooks)
+pass, because they cannot carry a visitor's cookies.
+
+Behind a load balancer, set `trustProxy: true` so rate limits apply per
+client rather than to the balancer's address.
 
 ## Hosting considerations
 

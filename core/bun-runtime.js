@@ -20,6 +20,13 @@ import { MiddlewareManager } from './middleware.js';
 import { createLogger } from './logging.js';
 import { renderPage } from './server/render.js';
 import { resolveProjectAsset } from './server/static.js';
+import {
+  applyHeaders,
+  createApiRateLimiter,
+  crossOriginCheck,
+  isHttpsRequest,
+  securityHeadersFor,
+} from './server/security.js';
 import { EnhancedHMRMiddleware } from './enhanced-hmr.js';
 import { Database as BunSQLiteDatabase } from 'bun:sqlite';
 import { existsSync } from 'fs';
@@ -297,13 +304,41 @@ export class BunHTTPServer {
    */
   async handleRequest(req, server = null, requestId = crypto.randomUUID()) {
     await this.loadProjectConfig();
+    const security = this.config.security || {};
+    const https = isHttpsRequest(req, { trustProxy: security.trustProxy });
+    const response = await this.routeRequest(req, server, requestId, https);
+    return applyHeaders(response, securityHeadersFor(security, { https }));
+  }
 
+  async routeRequest(req, server, requestId, https) {
     const url = new URL(req.url);
     const pathname = url.pathname;
+    const security = this.config.security || {};
 
     const health = this.healthResponse(pathname);
     if (health) {
       return health;
+    }
+
+    // Rate limiting needs the client address, which only a live Bun server
+    // provides (or a trusted proxy header); direct handleRequest() calls skip it.
+    if (pathname.startsWith('/api/') && server) {
+      this.apiRateLimiter ??= createApiRateLimiter(security, { dev: this.dev }) || false;
+      if (this.apiRateLimiter) {
+        const { response: limited } = this.apiRateLimiter(req, server);
+        if (limited) {
+          return limited;
+        }
+      }
+    }
+
+    if (security.crossOriginProtection !== false) {
+      const blocked = crossOriginCheck(req, {
+        allowedOrigins: security.crossOriginProtection?.allowedOrigins,
+      });
+      if (blocked) {
+        return blocked;
+      }
     }
 
     if (pathname.startsWith('/public/')) {
@@ -345,7 +380,7 @@ export class BunHTTPServer {
     const sessionCookie = {
       id: sessionId,
       isNew: !isKnownSession,
-      secure: url.protocol === 'https:',
+      secure: https,
     };
 
     let context = {
