@@ -3,6 +3,7 @@
 **A Bun-native full-stack framework for pages, API routes, Web Components, and practical project starters.**
 
 [![Version](https://img.shields.io/badge/version-6.0.0-blue.svg)](package.json)
+[![Bun](https://img.shields.io/badge/Bun-%E2%89%A51.3.12-f9f1e1?logo=bun&logoColor=000)](https://bun.sh)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 AfriCode provides a Bun-based development runtime, file-based routing, a Web
@@ -22,8 +23,13 @@ inspectable tools and the freedom to choose where their applications run.
 
 ## Requirements
 
-- Bun 1.3.12 or newer
+- Bun 1.3.12 or newer (`engines.bun` in `package.json`). AfriCode does not run
+  on Node.js: the server, database, bundler and test runner are Bun's own
+  (`Bun.serve`, `bun:sqlite`, `Bun.build`, `bun test`). The CLI exits with
+  install instructions if started under Node.
 - A supported operating system for Bun
+
+Check what you are running with `africode version`.
 
 AfriCode is published as [`@africode/core`](https://www.npmjs.com/package/@africode/core).
 The repository's current package version is **6.0.0**.

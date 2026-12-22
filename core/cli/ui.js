@@ -2,6 +2,8 @@
  * AfriCode CLI UI Utilities
  */
 
+import { versionLine } from './runtime.js';
+
 export const colors = {
   green: '\x1b[32m',
   gold: '\x1b[33m',
@@ -12,19 +14,22 @@ export const colors = {
 };
 
 export function logo() {
-  console.log(`
-${colors.gold}╔═══════════════════════════════════════╗
-║                                       ║
-║   ${colors.green}█████╗ ███████╗██████╗ ██╗${colors.gold}          ║
-║   ${colors.green}██╔══██╗██╔════╝██╔══██╗██║${colors.gold}          ║
-║   ${colors.green}███████║█████╗  ██████╔╝██║${colors.gold}          ║
-║   ${colors.green}██╔══██║██╔══╝  ██╔══██╗██║${colors.gold}          ║
-║   ${colors.green}██║  ██║██║     ██║  ██║██║${colors.gold}          ║
-║   ${colors.green}╚═╝  ╚═╝╚═╝     ╚═╝  ╚═╝╚═╝${colors.gold}          ║
-║                                       ║
-║   ${colors.reset}The Rhythmic Web Framework${colors.gold}          ║
-╚═══════════════════════════════════════╝${colors.reset}
-  `);
+  const width = 41;
+  const row = (text = '', color = colors.reset) =>
+    `${colors.gold}║${color}${`  ${text}`.padEnd(width)}${colors.gold}║`;
+  console.log(
+    [
+      '',
+      `${colors.gold}╔${'═'.repeat(width)}╗`,
+      row(),
+      row('AfriCode', `${colors.bold}${colors.green}`),
+      row('The Bun-native web framework'),
+      row(),
+      row(versionLine(), colors.blue),
+      `${colors.gold}╚${'═'.repeat(width)}╝${colors.reset}`,
+      '',
+    ].join('\n')
+  );
 }
 
 export function help() {
@@ -50,8 +55,9 @@ ${colors.bold}Commands:${colors.reset}
   ${colors.green}lint${colors.reset}      Check project files for lint errors
   ${colors.green}audit${colors.reset}     Audit project structure and framework usage
   ${colors.green}test${colors.reset}      Run the project test suite
+  ${colors.green}version${colors.reset}   Show the AfriCode and Bun versions
   ${colors.green}help${colors.reset}      Show this help message
 
-${colors.gold}Powered by the rhythm of the continent.${colors.reset}
+${colors.gold}Built on Bun: Bun.serve, bun:sqlite, Bun.build and bun test. https://bun.sh${colors.reset}
   `);
 }

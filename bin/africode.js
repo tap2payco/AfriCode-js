@@ -2,7 +2,9 @@
 /**
  * AfriCode CLI - Thin Wrapper
  */
+import '../core/cli/require-bun.js';
 import '../core/shim.js';
+import { versionLine } from '../core/cli/runtime.js';
 import { help } from '../core/cli/ui.js';
 
 const args = process.argv.slice(2);
@@ -62,6 +64,11 @@ async function run() {
       await test();
       break;
     }
+    case 'version':
+    case '--version':
+    case '-v':
+      console.log(versionLine());
+      break;
     case 'help':
     case '--help':
     case '-h':
