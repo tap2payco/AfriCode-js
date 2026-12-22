@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `engines.bun` (`>=1.3.12`) in `package.json` and every starter.
+- The CLI exits with Bun install instructions when started under Node, and
+  warns on a Bun older than the minimum.
+- `africode version` (`--version`, `-v`) prints the AfriCode and Bun versions;
+  the banner shows both and reads "The Bun-native web framework".
+
+### Removed
+
+- Dead files: the v5 demo and test scripts at the root, an empty `index.ts`,
+  `src/index.ts`, `dist-test/`, `test-design-app/`, `test-ecosystem-app/`, and
+  the unused `bin/cli.ts` and `bin/scaffold.ts`, which were shipping in the
+  npm package.
+
 ## [6.0.0] - 2026-12-22
 
 A security and production-readiness release. It closes a development-server
