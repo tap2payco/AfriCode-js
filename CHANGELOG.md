@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [6.0.1] - 2026-12-22
+
+Makes the Bun requirement explicit and removes dead files from the package.
+No runtime behaviour changes for applications on Bun.
+
 ### Added
 
 - `engines.bun` (`>=1.3.12`) in `package.json` and every starter.

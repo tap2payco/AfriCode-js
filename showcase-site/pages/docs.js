@@ -75,7 +75,7 @@ export default function DocsPage() {
             <pre
               style="background: var(--slate-950); padding: 24px; border-radius: 12px; border: 1px solid var(--glass-border); overflow-x: auto; color: var(--brand-green);"
             >
-bun add --global @africode/core@6.0.0
+bun add --global @africode/core@6.0.1
 create-africode my-app
 cd my-app
 bun install
