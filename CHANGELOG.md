@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Security on by default in `BunHTTPServer`: security headers and a baseline
+  CSP on every response, HSTS over HTTPS, cross-origin protection for
+  state-changing browser requests, and a 300/min per-client rate limit on
+  `/api/*` in production. Each is configurable under `security` in
+  `africode.config.js`; see DEPLOYMENT.md.
+- Every starter ships a `Dockerfile` and `.dockerignore`: Bun Alpine image,
+  non-root user, Bun as PID 1 for graceful shutdown, `HEALTHCHECK` on
+  `/healthz`, and a `/app/data` volume for SQLite.
 - `africode start`: runs a project in production on Bun, with `PORT`/`HOST`,
   JSON request logs, `X-Request-Id` on every response, `GET /healthz` and
   `GET /readyz`, a 10 MB default body limit, and a graceful drain on SIGTERM.
@@ -53,6 +61,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `africode build` failed on every starter: it required
+  `src/components/index.js`, which none ship, and could not bundle the browser
+  SDK without `react` installed. The component entry is now optional and the
+  optional React and NIDA VPN integrations are left external.
 - Every visitor shared one runtime session: the cookie was written as
   `afri_session` but read as `session_id`, which is also the login cookie. The
   runtime now issues a random id per visitor under `afri_session`
