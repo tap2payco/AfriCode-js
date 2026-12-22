@@ -79,8 +79,8 @@ docker run -p 3000:3000 --env-file .env my-app
   Run a single replica per database file.
 - Set `BUN_VERSION` with `--build-arg` to pin a different Bun release.
 
-The Dockerfile requires an `@africode/core` release that includes
-`africode start` (the version after 5.0.15).
+The Dockerfile runs `africode start`, which requires `@africode/core` 6.0.0 or
+later.
 
 AfriCode does not provide serverless adapters (Vercel Functions, Netlify
 Functions, Cloudflare Workers): the server needs a long-running Bun process.

@@ -2,7 +2,7 @@
 
 **A Bun-native full-stack framework for pages, API routes, Web Components, and practical project starters.**
 
-[![Version](https://img.shields.io/badge/version-5.0.15-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-6.0.0-blue.svg)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 AfriCode provides a Bun-based development runtime, file-based routing, a Web
@@ -26,14 +26,14 @@ inspectable tools and the freedom to choose where their applications run.
 - A supported operating system for Bun
 
 AfriCode is published as [`@africode/core`](https://www.npmjs.com/package/@africode/core).
-The repository's current package version is **5.0.15**.
+The repository's current package version is **6.0.0**.
 
 ## Quick start
 
 Install the CLI and create a project:
 
 ```bash
-bun add --global @africode/core@5.0.15
+bun add --global @africode/core@6.0.0
 create-africode my-app
 cd my-app
 bun install
@@ -101,7 +101,7 @@ systems.
 
 The separate [`showcase-site/`](showcase-site/) directory is a private,
 historical prototype that depends on `africode@2.4.0`; it is not the current
-v5.0.15 marketing site or canonical framework guide. Use [`marketing-site/`](marketing-site/)
+v6.0.0 marketing site or canonical framework guide. Use [`marketing-site/`](marketing-site/)
 for the current public-facing site.
 
 ## CLI commands

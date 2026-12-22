@@ -6,6 +6,51 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-22
+
+A security and production-readiness release. It closes a development-server
+file leak and a shared-session bug, merges the three request pipelines into
+one, adds `africode start` with health checks, graceful shutdown and JSON
+logs, turns on HTTP security defaults, and ships a Dockerfile in every starter.
+
+It is a major version because some applications behave differently after
+upgrading. Read the upgrade notes first.
+
+### Upgrading from 5.x
+
+- **Cross-site POST/PUT/PATCH/DELETE now get 403.** If a frontend on another
+  origin calls your API, list it:
+  `security: { crossOriginProtection: { allowedOrigins: ['https://app.example'] } }`.
+  Server-to-server calls and webhooks (no `Origin` / `Sec-Fetch-Site` header)
+  are unaffected.
+- **API routes are rate-limited in production** to 300 requests per minute per
+  client. Raise it with `security: { rateLimit: { maxRequests: 1000 } }` or turn
+  it off with `rateLimit: false`. Behind a load balancer, set
+  `security: { trustProxy: true }`, or every client shares the balancer's limit.
+- **Route handlers receive a context, not a raw `Request`, in `africode dev`**
+  (production already did). It is request-shaped: `method`, `headers`,
+  `json()`, `text()` and `formData()` work as before, but `request.url` is a
+  `URL` object rather than a string. `new URL(request.url)` still works. The
+  original `Request` is `request.req`.
+- **The built-in `/api/auth/*` endpoints are opt-in.** If you used them under
+  `africode dev`, add `auth: { endpoints: true }` to `africode.config.js`. They
+  now also run under `africode start`.
+- **`cors({ origin: '*', credentials: true })` throws.** List the allowed
+  origins instead.
+- **`SESSION_COOKIE_NAME` is `'afri_session'`** (was `'session_id'`, the login
+  cookie's name, which the runtime never actually read back). Existing runtime
+  state sessions start fresh once after upgrading; logins are unaffected.
+- **The rate limiter ignores `X-Forwarded-For` unless `trustProxy: true`.** Call
+  it as `limiter(request, server)` to limit by socket address.
+- **`africode dev` listens on `127.0.0.1` only.** Set `HOST=0.0.0.0` to reach it
+  from another device.
+- Security headers, including a baseline CSP, are added to every response. A
+  route that sets its own value for a header keeps it. Turn them off with
+  `security: { headers: false }`.
+- To use the starter Dockerfile in an existing project, copy `Dockerfile` and
+  `.dockerignore` from a 6.0.0 starter and add `"start": "bun run
+./bin/africode.js start"` to `package.json` scripts.
+
 ### Added
 
 - Security on by default in `BunHTTPServer`: security headers and a baseline
