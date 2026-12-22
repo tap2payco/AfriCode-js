@@ -6,6 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `africode start`: runs a project in production on Bun, with `PORT`/`HOST`,
+  JSON request logs, `X-Request-Id` on every response, `GET /healthz` and
+  `GET /readyz`, a 10 MB default body limit, and a graceful drain on SIGTERM.
+  Every starter now has a `start` script. See DEPLOYMENT.md.
+- `createLogger({ format, level })` for structured JSON or readable logs.
+- `BunHTTPServer#stop({ timeoutMs })` and `start({ handleSignals })`.
+
+### Changed
+
+- `africode dev`, `africode start`, `server.js` and `handleApiRequest` now share
+  one request pipeline (`BunHTTPServer`). A route handler receives the same
+  request-shaped context everywhere (`method`, `headers`, `url`, `json()`,
+  `query`, `params`, `state`, `requestId`, `logger`, plus the raw `req`);
+  before, dev passed a raw `Request` and production passed a context.
+- API routes fall back to a `default` export for any method, and `HEAD` uses
+  `GET`, in every mode.
+- Page `loader()` exports now run in production too; their result reaches the
+  page as `data`. Before, only the dev server ran loaders.
+- When a page exists as both `index.js` and `index.html`, the JS page wins in
+  every mode.
+- The built-in `/api/auth/*` endpoints (register, login, logout, me, refresh)
+  are now opt-in with `auth: { endpoints: true }` in `africode.config.js`, and
+  a project route of the same path takes precedence. Before, `africode dev`
+  served them to every project and production never did.
+- Production imports each route once instead of on every request. In dev, an
+  edited route now applies on the next request: the old `?t=` query string
+  did not bust Bun's module cache.
+- Production 500 responses carry only a request id; development shows the stack.
+
 ### Security
 
 - `africode dev` no longer serves `.env` files, dotfiles, SQLite databases, keys,

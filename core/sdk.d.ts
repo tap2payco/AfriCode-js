@@ -170,8 +170,40 @@ export function createFramework(...args: never[]): unknown;
 export function getConfig(...args: never[]): unknown;
 export function initBunRuntime(...args: never[]): unknown;
 
+export interface Logger {
+  readonly format: 'json' | 'pretty';
+  readonly level: 'debug' | 'info' | 'warn' | 'error';
+  debug(msg: string, fields?: Record<string, unknown>): void;
+  info(msg: string, fields?: Record<string, unknown>): void;
+  warn(msg: string, fields?: Record<string, unknown>): void;
+  error(msg: string, fields?: Record<string, unknown>): void;
+  child(fields: Record<string, unknown>): Logger;
+}
+export function createLogger(options?: {
+  format?: 'json' | 'pretty';
+  level?: 'debug' | 'info' | 'warn' | 'error';
+  fields?: Record<string, unknown>;
+  write?: (level: string, line: string) => void;
+}): Logger;
+export interface BunHTTPServerOptions {
+  projectRoot?: string;
+  pagesDir?: string;
+  port?: number;
+  hostname?: string;
+  dev?: boolean;
+  config?: Record<string, unknown>;
+  configPath?: string | false;
+  logger?: Logger;
+}
 export class BunHTTPServer {
-  constructor(...args: never[]);
+  constructor(options?: BunHTTPServerOptions);
+  port: number;
+  hostname: string;
+  shuttingDown: boolean;
+  start(options?: { handleSignals?: boolean; shutdownTimeoutMs?: number }): Promise<unknown>;
+  stop(options?: { timeoutMs?: number }): Promise<void>;
+  fetch(req: Request, server?: unknown): Promise<Response>;
+  handleRequest(req: Request, server?: unknown, requestId?: string): Promise<Response>;
 }
 export class BunDatabase {
   constructor(...args: never[]);

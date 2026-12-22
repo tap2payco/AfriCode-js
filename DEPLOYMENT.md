@@ -22,6 +22,39 @@ assume a Node-only or edge runtime can run the Bun server unchanged.
 5. Test the deployed server, API routes, and static assets before directing
    production traffic to it.
 
+## Running in production: `africode start`
+
+`africode start` (the `start` script in every starter) runs the application on
+Bun through the same request pipeline as `africode dev`, so routes behave the
+same in both. It adds what a production process needs:
+
+| Setting                     | Default                                            | Notes                                             |
+| --------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| `PORT`                      | `server.port` in `africode.config.js`, then `3000` |                                                   |
+| `HOST`                      | `server.host`, then `0.0.0.0`                      | `africode dev` binds to `127.0.0.1` instead       |
+| `SHUTDOWN_TIMEOUT_MS`       | `10000`                                            | Time allowed for in-flight requests after SIGTERM |
+| `AFRICODE_LOG_LEVEL`        | `info`                                             | `debug`, `info`, `warn` or `error`                |
+| `server.maxRequestBodySize` | 10 MB                                              | Larger request bodies are rejected                |
+
+- **Health checks:** `GET /healthz` returns 200 while the process runs, and
+  `GET /readyz` returns 200 until shutdown begins, then 503. Point the
+  platform's liveness and readiness probes at them. Set
+  `server.healthCheck: false` to turn them off.
+- **Logs:** one JSON object per line on stdout: `server started`, one
+  `request` line per request (`requestId`, `method`, `path`, `status`,
+  `durationMs`) and `route error` lines with the stack. Health probes log at
+  `debug`.
+- **Request ids:** every response carries `X-Request-Id`. A well-formed
+  incoming `X-Request-Id` from a proxy is kept. Handlers can read it as
+  `request.requestId` and log with `request.logger`.
+- **Errors:** a failing route returns `{ "error": "Internal Server Error",
+"requestId": "..." }` with no stack or message. The stack is in the log
+  under the same request id.
+- **Shutdown:** on SIGTERM or SIGINT the server stops accepting connections,
+  lets in-flight requests finish (up to `SHUTDOWN_TIMEOUT_MS`), then exits 0.
+- **Static assets:** served with `Cache-Control: public, max-age=3600`.
+  Dotfiles, databases, keys, migrations and server source are never served.
+
 The framework does not provide universal Docker, Vercel Functions, Netlify
 Functions, or Railway deployment adapters. Platform-specific configuration
 must be tested against the application and the platform's current runtime.
