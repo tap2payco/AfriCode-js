@@ -30,9 +30,14 @@ export function hashPassword(password) {
   return Bun.password.hash(password, { algorithm: 'argon2id', memoryCost: 65536, timeCost: 3 });
 }
 
+/** Whether this could be anyone's password at all. */
+export function isPlausible(password) {
+  return typeof password === 'string' && password.length > 0 && password.length <= MAX_LENGTH;
+}
+
 /** Check a password. A malformed stored hash counts as a wrong password. */
 export async function verifyPassword(password, hash) {
-  if (typeof password !== 'string' || !password || password.length > MAX_LENGTH) {
+  if (!isPlausible(password)) {
     return false;
   }
   try {
@@ -47,7 +52,7 @@ let decoy = null;
 /** Takes as long as a real check, so timing does not show which emails exist. */
 export async function verifyNothing(password) {
   decoy ??= hashPassword(newToken());
-  await verifyPassword(typeof password === 'string' && password ? password : 'x', await decoy);
+  await verifyPassword(password, await decoy);
   return false;
 }
 

@@ -38,8 +38,9 @@ const DEFAULTS = {
     // Wrong two-factor codes, or wrong passwords while already logged in
     confirm: { max: 5, windowMs: 15 * MINUTE },
     register: { max: 20, windowMs: HOUR },
-    // Emails to one account
-    email: { max: 3, windowMs: HOUR },
+    // Emails of one kind to one account. No longer than a reset link lasts, so
+    // that someone using them up still leaves the owner a working link.
+    email: { max: 3, windowMs: 30 * MINUTE },
   },
 };
 
@@ -80,9 +81,19 @@ export function configureAuth(options = {}, { dev = false, trustProxy = false } 
         }
       }
       merged[key] = { ...DEFAULTS[key], ...value };
+      if (key === 'limits') {
+        for (const name of Object.keys(DEFAULTS.limits)) {
+          merged.limits[name] = { ...DEFAULTS.limits[name], ...value?.[name] };
+        }
+      }
     } else if (value !== undefined) {
       merged[key] = value;
     }
+  }
+  checkNumbers('passwords', { minLength: merged.passwords.minLength });
+  checkNumbers('sessions', merged.sessions);
+  for (const [name, limit] of Object.entries(merged.limits)) {
+    checkNumbers(`limits.${name}`, { max: limit.max, windowMs: limit.windowMs });
   }
   if (merged.requireVerifiedEmail && !merged.sendEmail && !dev) {
     throw new Error('auth.requireVerifiedEmail needs auth.sendEmail, or nobody could log in');
@@ -91,6 +102,15 @@ export function configureAuth(options = {}, { dev = false, trustProxy = false } 
     throw new Error('auth.sendEmail needs APP_URL, the public address of the site, for its links');
   }
   settings = { ...merged, dev, trustProxy };
+}
+
+// `count > undefined` is never true, so a bad number would switch a limit off
+function checkNumbers(where, values) {
+  for (const [name, value] of Object.entries(values)) {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+      throw new TypeError(`auth.${where}.${name} must be a number above 0, not ${String(value)}`);
+    }
+  }
 }
 
 export function authSettings() {

@@ -19,9 +19,21 @@ import {
   normalizeRecoveryCode,
   toBase32,
 } from './crypto.js';
-import { checkNewPassword, hashPassword, verifyNothing, verifyPassword } from './passwords.js';
+import {
+  checkNewPassword,
+  hashPassword,
+  isPlausible,
+  verifyNothing,
+  verifyPassword,
+} from './passwords.js';
 import { accountsDatabase } from './schema.js';
-import { describeUser, endAllSessions, startSession } from './sessions.js';
+import {
+  describeUser,
+  endAllSessions,
+  knownDevice,
+  rememberDevice,
+  startSession,
+} from './sessions.js';
 import { AuthError, authSettings, canSendEmail, emailLink, sendEmail } from './settings.js';
 
 const MINUTE = 60_000;
@@ -32,8 +44,12 @@ const ACCOUNT = `
          a.email_verified_at, a.disabled_at, a.totp_secret, a.totp_enabled_at
   FROM users u LEFT JOIN auth_security a ON a.user_id = u.id`;
 
+// PostgreSQL cannot store a NUL, and no email or name has control characters
+const hasControlCharacters = (text) => /\p{Cc}/u.test(text);
+
 function normalizeEmail(email) {
-  return typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const text = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  return hasControlCharacters(text) ? '' : text;
 }
 
 const isEmail = (email) =>
@@ -52,6 +68,20 @@ async function findByEmail(email) {
 async function findById(id) {
   const db = await accountsDatabase();
   return db.get(`${ACCOUNT} WHERE u.id = ?`, [id]);
+}
+
+/**
+ * Hold a user's row until the transaction ends, then read the account. Logins,
+ * password changes and two-factor changes all do this, so that none of them
+ * acts on something another has just changed.
+ */
+async function lockAccount(id) {
+  const db = await accountsDatabase();
+  if (db.dialect === 'postgres') {
+    // Separate from the read: a joined row would be the one from before the wait
+    await db.query('SELECT id FROM users WHERE id = ? FOR UPDATE', [id]);
+  }
+  return findById(id);
 }
 
 /** Look a user up by email, for admin tools. */
@@ -123,7 +153,7 @@ export async function createUser({ email, username, password, full_name }) {
     throw bad('Username may contain only letters, numbers and . _ - @');
   }
   const fullName = typeof full_name === 'string' ? full_name.trim() : '';
-  if (!fullName || fullName.length > 200) {
+  if (!fullName || fullName.length > 200 || hasControlCharacters(fullName)) {
     throw bad('Full name is required, up to 200 characters');
   }
   await checkNewPassword(password, { email: address, username: name });
@@ -170,9 +200,13 @@ export async function register(details, context = null) {
   try {
     user = await createUser(details ?? {});
   } catch (error) {
-    if (requireVerifiedEmail && error.code === 'EMAIL_TAKEN') {
-      // Answer as if it were new, and tell the owner instead of the visitor
-      await emailExistingAccount(normalizeEmail(details.email));
+    if (requireVerifiedEmail && ['EMAIL_TAKEN', 'USERNAME_TAKEN'].includes(error.code)) {
+      // Answer as if it were new, and tell the owner of the address instead.
+      // Even a taken username would show whether an earlier sign-up was real.
+      const address = normalizeEmail(details.email);
+      await (error.code === 'EMAIL_TAKEN'
+        ? emailExistingAccount(address)
+        : emailUsernameTaken(address));
       return { verificationRequired: true };
     }
     throw error;
@@ -184,12 +218,17 @@ export async function register(details, context = null) {
   if (requireVerifiedEmail) {
     return { verificationRequired: true };
   }
-  return { success: true, user, sessionId: await startSession(user.id, context) };
+  return {
+    success: true,
+    user,
+    sessionId: await startSession(user.id, context),
+    deviceCookie: await rememberDevice(user.id, context),
+  };
 }
 
-async function mayEmail(userId) {
+async function mayEmail(type, to) {
   try {
-    await countAttempt(`email:${userId}`, authSettings().limits.email);
+    await countAttempt(`email:${type}:${to}`, authSettings().limits.email);
     return true;
   } catch (error) {
     if (error instanceof AuthError) {
@@ -201,7 +240,7 @@ async function mayEmail(userId) {
 
 async function emailExistingAccount(email) {
   const account = await findByEmail(email);
-  if (account && (await mayEmail(account.id))) {
+  if (account && (await mayEmail('account-exists', account.id))) {
     sendEmail({
       type: 'account-exists',
       to: account.email,
@@ -211,8 +250,19 @@ async function emailExistingAccount(email) {
   }
 }
 
+async function emailUsernameTaken(email) {
+  if (await mayEmail('username-taken', email)) {
+    sendEmail({
+      type: 'username-taken',
+      to: email,
+      subject: `Choose another username for ${authSettings().appName}`,
+      text: 'The username you chose is already taken, so your account was not created. Please sign up again with a different one. If you did not sign up, ignore this email.',
+    });
+  }
+}
+
 async function sendVerification(user) {
-  if (!(await mayEmail(user.id))) {
+  if (!(await mayEmail('verify-email', user.id))) {
     return;
   }
   const url = emailLink(authSettings().pages.verifyEmail, await issueToken('verify', user.id));
@@ -258,23 +308,28 @@ const invalid = () => new AuthError('Invalid credentials', 'INVALID_CREDENTIALS'
 /**
  * Check an email and password.
  *
- * @returns {Promise<{ user: object, sessionId: string } | { mfaRequired: true, challenge: string }>}
+ * @returns {Promise<{ user: object, sessionId: string, deviceCookie: string } | { mfaRequired: true, challenge: string }>}
  *   When mfaRequired, the person is not logged in until completeLogin().
  */
 export async function login(email, password, context = null) {
   const { limits, requireVerifiedEmail } = authSettings();
+  if (!isPlausible(password)) {
+    // Before the lookup: these skip the slow check, which would show in the time
+    throw invalid();
+  }
   const address = normalizeEmail(email);
   const { network } = clientOf(context);
   const account = await findByEmail(address);
+  const device = account && (await knownDevice(account.id, context));
   const blocked = (scope) => () =>
     audit(context, 'login.blocked', { userId: account?.id ?? null, detail: { scope } });
 
   // Narrowest first: one blocked address does not use up the account's limit
-  const pair = `login:${address}:${network}`;
+  const pair = device ? `device:${device}` : `login:${address}:${network}`;
   const counted = [
     ...(network ? [[`address:${network}`, limits.address, 'address']] : []),
     [pair, limits.login, 'login'],
-    [`account:${address}`, limits.account, 'account'],
+    ...(device ? [] : [[`account:${address}`, limits.account, 'account']]),
   ];
   for (const [name, limit, scope] of counted) {
     await countAttempt(name, limit, blocked(scope));
@@ -298,10 +353,33 @@ export async function login(email, password, context = null) {
     throw new AuthError('Confirm your email address first', 'EMAIL_NOT_VERIFIED', 403);
   }
   if (account.totp_enabled_at !== null) {
-    return { mfaRequired: true, challenge: await issueToken('mfa', account.id) };
+    const challenge = await ifUnchanged(account, () => issueToken('mfa', account.id));
+    return { mfaRequired: true, challenge };
   }
+  const result = await finishLogin(account, context, false);
   await clearAttempts(pair);
-  return finishLogin(account, context, false);
+  return result;
+}
+
+/**
+ * Finish a login only if the account is still as it was when the password was
+ * checked, which took a while. Otherwise a login begun with the old password
+ * could end after the owner had changed it, and stay logged in.
+ */
+async function ifUnchanged(account, finish) {
+  const db = await accountsDatabase();
+  return db.transaction(async () => {
+    const now = await lockAccount(account.id);
+    const same =
+      now &&
+      now.password_hash === account.password_hash &&
+      now.totp_enabled_at === account.totp_enabled_at &&
+      now.disabled_at === null;
+    if (!same) {
+      throw invalid();
+    }
+    return finish();
+  });
 }
 
 /** Second step of a login: the code from the authenticator app, or a recovery code. */
@@ -313,16 +391,24 @@ export async function completeLogin(challenge, code, context = null) {
   }
   const account = await findById(userId);
   await checkSecondFactor(account, code, context);
-  if ((await takeToken('mfa', challenge)) === null || account.disabled_at !== null) {
-    throw expired();
-  }
-  return finishLogin(account, context, true);
+  return finishLogin(account, context, true, async () => {
+    if ((await takeToken('mfa', challenge)) === null) {
+      throw expired();
+    }
+  });
 }
 
-async function finishLogin(account, context, mfa) {
-  const sessionId = await startSession(account.id, context, { mfa });
+async function finishLogin(account, context, mfa, before) {
+  const sessionId = await ifUnchanged(account, async () => {
+    await before?.();
+    return startSession(account.id, context, { mfa });
+  });
   await audit(context, 'login', { userId: account.id, detail: { mfa } });
-  return { user: await describeUser(account), sessionId };
+  return {
+    user: await describeUser(account),
+    sessionId,
+    deviceCookie: await rememberDevice(account.id, context),
+  };
 }
 
 /** Ask for the password again before something sensitive. */
@@ -350,24 +436,32 @@ export async function markConfirmed(session) {
 
 // ── Passwords ────────────────────────────────────────────────
 
-async function replacePassword(account, password, extra = {}) {
+// With a reset token the email account decides. Without one, the password that
+// was checked must still be the current one, or an old password could undo a
+// reset. Returns what `finish` returns, saved together with the change.
+async function replacePassword(account, password, { token, finish } = {}) {
   await checkNewPassword(password, account);
   const passwordHash = await hashPassword(password);
   const db = await accountsDatabase();
-  await db.transaction(async () => {
-    if (extra.token && (await takeToken('reset', extra.token)) === null) {
+  const result = await db.transaction(async () => {
+    const now = await lockAccount(account.id);
+    if (token && (await takeToken('reset', token)) === null) {
       throw new AuthError('This link has expired or was already used', 'INVALID_TOKEN', 400);
+    }
+    if (!token && now.password_hash !== account.password_hash) {
+      throw new AuthError('Wrong password', 'INVALID_CREDENTIALS', 401);
     }
     await db.run(
       'UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
       [passwordHash, account.id]
     );
-    if (extra.token && account.email_verified_at === null) {
+    if (token && account.email_verified_at === null) {
       await setSecurity(account.id, { email_verified_at: Date.now() });
     }
     // Whoever had the old password is out
     await endAllSessions(account.id);
     await db.run('DELETE FROM auth_tokens WHERE user_id = ?', [account.id]);
+    return finish?.();
   });
   sendEmail({
     type: 'password-changed',
@@ -375,14 +469,17 @@ async function replacePassword(account, password, extra = {}) {
     subject: `Your ${authSettings().appName} password was changed`,
     text: 'Your password was just changed and every device was logged out. If this was not you, use "Forgot password" now to take your account back.',
   });
+  return result;
 }
 
 /** Change a password. Logs out every device; returns a new session for this one. */
 export async function changePassword(session, currentPassword, newPassword, context = null) {
   const account = await confirmPassword(session.user.id, currentPassword, context);
-  await replacePassword(account, newPassword);
+  const token = await replacePassword(account, newPassword, {
+    finish: () => startSession(account.id, context, { mfa: session.mfa }),
+  });
   await audit(context, 'password.changed', { userId: account.id });
-  return startSession(account.id, context, { mfa: session.mfa });
+  return token;
 }
 
 /**
@@ -391,7 +488,7 @@ export async function changePassword(session, currentPassword, newPassword, cont
  */
 export async function requestPasswordReset(email, context = null) {
   const account = await findByEmail(normalizeEmail(email));
-  if (!account || account.disabled_at !== null || !(await mayEmail(account.id))) {
+  if (!account || account.disabled_at !== null || !(await mayEmail('reset-password', account.id))) {
     return;
   }
   const url = await createResetLink(account.id);
@@ -479,6 +576,11 @@ export async function setupMfa(userId, password, context = null) {
   if (account.totp_enabled_at !== null) {
     throw new AuthError('Two-factor login is already on', 'MFA_ALREADY_ON', 409);
   }
+  if (authSettings().sendEmail && account.email_verified_at === null) {
+    // Otherwise a stranger could sign up with someone's address and lock its
+    // real owner out for good
+    throw new AuthError('Confirm your email address first', 'EMAIL_NOT_VERIFIED', 403);
+  }
   const bytes = randomBytes(20);
   await setSecurity(userId, {
     totp_secret: encrypt(bytes, secretOwner(userId)),
@@ -513,6 +615,14 @@ export async function enableMfa(session, code, context = null) {
   const codes = newRecoveryCodes();
   const db = await accountsDatabase();
   await db.transaction(async () => {
+    await lockAccount(userId);
+    // The session may have been ended while the code was being checked
+    const { changes } = await db.run('UPDATE auth_sessions SET mfa = 1 WHERE token_hash = ?', [
+      session.id,
+    ]);
+    if (changes !== 1) {
+      throw new AuthError('Log in again', 'NOT_AUTHENTICATED', 401);
+    }
     await setSecurity(userId, { totp_enabled_at: Date.now() });
     await db.run('DELETE FROM auth_recovery_codes WHERE user_id = ?', [userId]);
     await db.table('auth_recovery_codes').insert(
@@ -521,7 +631,7 @@ export async function enableMfa(session, code, context = null) {
         code_hash: hashToken(normalizeRecoveryCode(value)),
       }))
     );
-    await db.run('UPDATE auth_sessions SET mfa = 1 WHERE token_hash = ?', [session.id]);
+    await db.run('DELETE FROM auth_tokens WHERE user_id = ?', [userId]);
     await endAllSessions(userId, { except: session.id });
   });
   await audit(context, 'mfa.enabled', { userId });
@@ -560,6 +670,7 @@ export async function clearMfa(userId) {
 export async function disableUser(userId) {
   const db = await accountsDatabase();
   await db.transaction(async () => {
+    await lockAccount(userId);
     await setSecurity(userId, { disabled_at: Date.now() });
     await endAllSessions(userId);
     await db.run('DELETE FROM auth_tokens WHERE user_id = ?', [userId]);

@@ -53,9 +53,9 @@ import {
 import { AuthError, authSettings, canSendEmail } from './auth/settings.js';
 
 function reply(body, { status = 200, cookie } = {}) {
-  const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
-  if (cookie) {
-    headers['Set-Cookie'] = cookie;
+  const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  for (const value of [cookie].flat().filter(Boolean)) {
+    headers.append('Set-Cookie', value);
   }
   return new Response(JSON.stringify({ success: true, ...body }), { status, headers });
 }
@@ -107,7 +107,7 @@ function endpoint(handler) {
 function loggedIn(result, message, status) {
   return reply(
     { user: result.user, message },
-    { status, cookie: createSessionCookie(result.sessionId) }
+    { status, cookie: [createSessionCookie(result.sessionId), result.deviceCookie] }
   );
 }
 

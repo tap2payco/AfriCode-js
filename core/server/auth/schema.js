@@ -64,6 +64,11 @@ const tables = (auditId) => `
     count INTEGER NOT NULL,
     reset_at BIGINT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS auth_devices (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    last_used_at BIGINT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS auth_roles (
     name TEXT PRIMARY KEY,
     permissions TEXT NOT NULL
@@ -86,22 +91,29 @@ const tables = (auditId) => `
   CREATE INDEX IF NOT EXISTS auth_audit_user ON auth_audit (user_id, at);
 `;
 
-const ready = new WeakMap();
+const pending = new WeakMap();
+const done = new WeakSet();
 
 /** The project's database, with the account tables in place. */
 export async function accountsDatabase() {
   const db = database();
+  if (done.has(db)) {
+    return db;
+  }
   if (db.current()) {
     // Inside the caller's transaction, which may still be rolled back
     await create(db);
     return db;
   }
-  if (!ready.has(db)) {
-    const pending = create(db);
-    ready.set(db, pending);
-    pending.catch(() => ready.delete(db));
+  if (!pending.has(db)) {
+    pending.set(
+      db,
+      create(db)
+        .then(() => done.add(db))
+        .finally(() => pending.delete(db))
+    );
   }
-  await ready.get(db);
+  await pending.get(db);
   return db;
 }
 
@@ -122,8 +134,10 @@ async function create(db) {
     });
     return;
   }
-  prepareAccounts();
-  await db.script(tables('INTEGER PRIMARY KEY AUTOINCREMENT'));
+  await db.transaction(async () => {
+    prepareAccounts();
+    await db.script(tables('INTEGER PRIMARY KEY AUTOINCREMENT'));
+  });
 }
 
 async function version(db) {

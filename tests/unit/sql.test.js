@@ -73,6 +73,22 @@ for (const [name, url] of targets) {
       expect(await db.table('sql_items').where('itemName', 'gone').first()).toBeNull();
     });
 
+    it('handles NULL and empty lists', async () => {
+      await db.table('sql_items').insert({ itemName: 'no count', qty: null });
+      const count = (...condition) =>
+        db
+          .table('sql_items')
+          .where('qty', ...condition)
+          .count();
+      const all = await db.table('sql_items').count();
+      expect(await count(null)).toBe(1);
+      expect(await count('=', null)).toBe(1);
+      expect(await count('!=', null)).toBe(all - 1);
+      expect(await count('IS NOT', null)).toBe(all - 1);
+      expect(await count('IN', [])).toBe(0);
+      expect(await count('NOT IN', [])).toBe(all);
+    });
+
     it('never treats values or names as SQL', async () => {
       const evil = "x'); DROP TABLE sql_items; --";
       await db.table('sql_items').insert({ itemName: evil, qty: 1 });

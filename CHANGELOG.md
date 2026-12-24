@@ -49,6 +49,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - A session cookie set by a subdomain was accepted.
 - The demo `pages/api/auth.js` wrote passwords to the log.
 
+### Fixed
+
+- `QueryBuilder.where()` with an empty `IN` list or `NULL` writes SQL that every
+  database accepts.
+
 ### Changed
 
 - The starters' `.env.example` lists the settings AfriCode reads. It used to

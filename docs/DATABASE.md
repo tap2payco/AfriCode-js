@@ -48,6 +48,8 @@ changed. `update` and `delete` refuse to run without `where`. Pick the fields
 you accept from a request yourself, or a visitor could set a column such as
 `price`.
 
+`LIKE` ignores the case of English letters on SQLite but not on PostgreSQL.
+
 PostgreSQL returns `NUMERIC` and `BIGINT` values, including `count(*)` in your
 own SQL, as strings, so that no digits are lost. Store money as whole cents in
 an integer column.

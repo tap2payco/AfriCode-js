@@ -112,9 +112,13 @@ All are under `/api/auth/` and take and return JSON. Errors look like
 | `POST mfa/enable`                     | `code`                                       |
 | `POST mfa/disable`                    | `password`, `code`                           |
 
-When two-factor is on, `login` answers `{ mfaRequired: true, challenge }`. Ask
+Two-factor can only be turned on after the email address is confirmed, when
+`sendEmail` is set. When it is on, `login` answers `{ mfaRequired: true, challenge }`. Ask
 for the code and send both to `login/verify`. `mfa/setup` returns a `url` to
 show as a QR code, and `mfa/enable` returns ten recovery codes, once.
+
+With `requireVerifiedEmail`, `register` always answers 202, even when the email
+or username is taken. The person finds out by email instead.
 
 ### Pages you provide
 
@@ -149,8 +153,9 @@ await fetch('/api/auth/password/reset', {
 - **Two-factor codes do not stop live phishing.** Someone tricked into typing a
   code on a fake site can still be robbed. Only passkeys prevent that, and
   AfriCode does not have them yet.
-- **An attacker with many addresses can block logins to one account** for up to
-  an hour. A password reset lifts the block.
+- **An attacker with many addresses can block new devices** from logging in to
+  one account for up to an hour. Browsers that logged in before are not
+  affected, and a password reset lifts the block.
 - **It cannot protect routes you do not protect**, or check who owns a record.
 - It has not had an outside security audit. Get one before handling money.
 

@@ -139,21 +139,23 @@ export class QueryBuilder {
     const value = condition.at(-1);
     let operator = condition.length > 1 ? checkedOperator(condition[0]) : '=';
     let placeholder = '?';
+    let constant = null;
 
     if (operator === 'IN' || operator === 'NOT IN') {
       if (!Array.isArray(value)) {
         throw new DatabaseError(`${operator} needs an array`, 'QUERY');
       }
+      if (value.length === 0) {
+        // PostgreSQL has no empty list
+        constant = operator === 'IN' ? '1 = 0' : '1 = 1';
+      }
       placeholder = `(${value.map(() => '?').join(', ')})`;
       this.bindings.push(...value);
-    } else {
+    } else if (value === null && ['=', '==', 'IS', '!=', '<>', 'IS NOT'].includes(operator)) {
       // `= NULL` is never true in SQL
-      if (value === null && (operator === '=' || operator === '==')) {
-        operator = 'IS';
-      }
-      if (value === null && (operator === '!=' || operator === '<>')) {
-        operator = 'IS NOT';
-      }
+      operator = ['=', '==', 'IS'].includes(operator) ? 'IS' : 'IS NOT';
+      placeholder = 'NULL';
+    } else {
       this.bindings.push(value);
     }
 
@@ -162,6 +164,7 @@ export class QueryBuilder {
       operator,
       value,
       placeholder,
+      constant,
       or,
     });
     return this;
@@ -239,7 +242,9 @@ export class QueryBuilder {
     }
     const conditions = this.whereConditions.map((cond, idx) => {
       const prefix = idx > 0 && cond.or ? 'OR' : idx > 0 ? 'AND' : '';
-      return `${prefix} ${this.nameSql(cond.field)} ${cond.operator} ${cond.placeholder}`.trim();
+      const test =
+        cond.constant ?? `${this.nameSql(cond.field)} ${cond.operator} ${cond.placeholder}`;
+      return `${prefix} ${test}`.trim();
     });
     return ` WHERE ${conditions.join(' ')}`;
   }

@@ -15,7 +15,9 @@ import {
   disableUser,
   enableUser,
   readAudit,
+  removeRole,
 } from '../../core/server/auth.js';
+import { authSettings } from '../../core/server/auth/settings.js';
 import { matchTotp, totpCode } from '../../core/server/auth/crypto.js';
 import { closeConnections, database } from '../../core/sql.js';
 
@@ -97,7 +99,7 @@ for (const [name, url] of targets) {
             redirect: 'manual',
             headers: {
               'X-Forwarded-For': self.ip,
-              ...(self.cookie ? { Cookie: self.cookie } : {}),
+              Cookie: [self.cookie, self.device].filter(Boolean).join('; '),
               ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
               ...headers,
             },
@@ -108,6 +110,8 @@ for (const [name, url] of targets) {
             self.cookie = set.split(';')[0];
             self.setCookie = set;
           }
+          const device = response.headers.getSetCookie().find((c) => c.includes('known_device='));
+          self.device = device?.split(';')[0] ?? self.device;
           const text = await response.text();
           let data = text;
           try {
@@ -153,7 +157,13 @@ for (const [name, url] of targets) {
     };
     const tokenIn = (email) => new URL(email.url).hash.replace('#token=', '');
 
+    const verifyEmail = async (user) => {
+      const token = tokenIn(await lastEmail('verify-email', user.email));
+      expect((await browser().post('email/verify', { token })).status).toBe(200);
+    };
+
     const enableTwoFactor = async (user) => {
+      await verifyEmail(user);
       const setup = await user.client.post('mfa/setup', { password: user.password });
       expect(setup.status).toBe(200);
       const secret = fromBase32(setup.data.secret);
@@ -270,6 +280,17 @@ for (const [name, url] of targets) {
         ).toBe(401);
       }
       expect((await browser().post('login', user)).status).toBe(429);
+      // The owner's own browser still gets in, but gives a thief few guesses
+      expect((await user.client.post('login', user)).status).toBe(200);
+      const thief = browser();
+      thief.device = user.client.device;
+      const guesses = [];
+      for (let i = 0; i < 6; i++) {
+        guesses.push(
+          (await thief.post('login', { email: user.email, password: 'thief guess' })).status
+        );
+      }
+      expect(guesses).toEqual([401, 401, 401, 401, 401, 429]);
       const owner = browser();
       await owner.post('password/forgot', { email: user.email });
       const token = tokenIn(await lastEmail('reset-password', user.email));
@@ -332,6 +353,76 @@ for (const [name, url] of targets) {
       expect(median(unknown)).toBeGreaterThan(median(known) * 0.5);
     });
 
+    it('answers odd passwords as fast for real accounts as for missing ones', async () => {
+      const user = await signUp();
+      for (const password of [1, 'x'.repeat(5000)]) {
+        for (const email of [user.email, 'ghost@example.com']) {
+          const started = performance.now();
+          expect((await browser().post('login', { email, password })).status).toBe(401);
+          expect(performance.now() - started).toBeLessThan(100);
+        }
+      }
+    });
+
+    // ── Things happening at the same moment ────────────────────
+
+    /** Keep logging in with the old password while `change` runs. */
+    const loginDuring = async (user, change) => {
+      const clients = [];
+      const logins = [];
+      const changing = change();
+      for (let i = 0; i < 12; i++) {
+        const client = browser();
+        clients.push(client);
+        logins.push(client.post('login', user));
+        await Bun.sleep(50);
+      }
+      await Promise.all([changing, ...logins]);
+      return clients;
+    };
+
+    it('ends a login that was under way when the password changed', async () => {
+      const user = await signUp();
+      const clients = await loginDuring(user, () =>
+        user.client.post('password', {
+          current_password: PASSWORD,
+          new_password: 'a new long phrase',
+        })
+      );
+      for (const client of clients) {
+        expect((await client.get('me')).status).toBe(401);
+      }
+      expect((await user.client.get('me')).status).toBe(200);
+    });
+
+    it('ends a password-only login that was under way when two-factor was turned on', async () => {
+      const user = await signUp();
+      const clients = await loginDuring(user, () => enableTwoFactor(user));
+      for (const client of clients) {
+        expect((await client.get('me')).status).toBe(401);
+      }
+    });
+
+    it('never lets an old password undo a reset', async () => {
+      const user = await signUp();
+      await browser().post('password/forgot', { email: user.email });
+      const token = tokenIn(await lastEmail('reset-password', user.email));
+      const change = (new_password) =>
+        user.client.post('password', { current_password: PASSWORD, new_password });
+      const results = await Promise.all([
+        change('attacker phrase one'),
+        change('attacker phrase two'),
+        browser().post('password/reset', { token, password: 'the owner phrase' }),
+      ]);
+      expect(results.filter((r) => r.status === 200).length).toBe(1);
+      const winner = ['attacker phrase one', 'attacker phrase two', 'the owner phrase'][
+        results.findIndex((r) => r.status === 200)
+      ];
+      expect((await browser().post('login', { email: user.email, password: winner })).status).toBe(
+        200
+      );
+    });
+
     // ── SQL injection and odd input ────────────────────────────
 
     it('treats SQL in any field as text', async () => {
@@ -371,6 +462,15 @@ for (const [name, url] of targets) {
         (await browser().post('login', { email: user.email, password: 'x'.repeat(2_000_000) }))
           .status
       ).toBe(401);
+      expect(
+        (await browser().post('login', { email: 'a\u0000@example.com', password: PASSWORD })).status
+      ).toBe(401);
+      expect(
+        (await browser().post('register', { ...person(), email: 'a\u0000@example.com' })).status
+      ).toBe(400);
+      expect(
+        (await browser().post('register', { ...person(), full_name: 'a\u0000b' })).status
+      ).toBe(400);
     });
 
     it('does not let sign-up set a role or an id', async () => {
@@ -538,7 +638,9 @@ for (const [name, url] of targets) {
         expect((await browser().post('password/forgot', { email: user.email })).status).toBe(200);
       }
       await Bun.sleep(100);
-      expect(emails.filter((m) => m.to === user.email).length).toBeLessThanOrEqual(3);
+      expect(
+        emails.filter((m) => m.to === user.email && m.type === 'reset-password').length
+      ).toBeLessThanOrEqual(3);
     });
 
     it('needs the current password to change it, and logs other devices out', async () => {
@@ -566,6 +668,18 @@ for (const [name, url] of targets) {
       expect([isNew.status, taken.status]).toEqual([202, 202]);
       expect(taken.data).toEqual(isNew.data);
       expect(await lastEmail('account-exists', user.email)).not.toBeNull();
+
+      // A taken username must not show whether the sign-up before it was real
+      const probe = await browser().post('register', { ...person(), username: fresh.username });
+      expect(probe.data).toEqual(isNew.data);
+      expect(probe.status).toBe(202);
+
+      // Sign-ups with someone's address do not use up their reset emails
+      for (let i = 0; i < 4; i++) {
+        await browser().post('register', { ...person(), email: user.email });
+      }
+      await browser().post('password/forgot', { email: user.email });
+      expect(await lastEmail('reset-password', user.email)).not.toBeNull();
 
       expect((await browser().post('login', fresh)).data.code).toBe('EMAIL_NOT_VERIFIED');
       const token = tokenIn(await lastEmail('verify-email', fresh.email));
@@ -622,6 +736,12 @@ for (const [name, url] of targets) {
           })
         ).status
       ).toBe(401);
+    });
+
+    it('does not let a stranger put two-factor on an address they do not own', async () => {
+      const squatter = await signUp();
+      const { status, data } = await squatter.client.post('mfa/setup', { password: PASSWORD });
+      expect([status, data.code]).toEqual([403, 'EMAIL_NOT_VERIFIED']);
     });
 
     it('limits guesses at the second factor across addresses and challenges', async () => {
@@ -687,6 +807,10 @@ for (const [name, url] of targets) {
       const user = await signUp();
       await expect(assignRole(user.id, 'admin', { by })).rejects.toThrow('do not have');
       await expect(defineRole(role, ['*'], { by })).rejects.toThrow('do not have');
+      for (const nobody of [null, undefined]) {
+        await expect(assignRole(user.id, 'clerk', { by: nobody })).rejects.toThrow('do not have');
+        await expect(removeRole(user.id, 'clerk', { by: nobody })).rejects.toThrow('do not have');
+      }
       await expect(defineRole('admin', ['invoices:read'])).rejects.toThrow('africode.config.js');
       await expect(assignRole(user.id, 'constructor')).rejects.toThrow('no role');
       await defineRole(role, ['invoices:approve'], { by });
@@ -737,5 +861,14 @@ for (const [name, url] of targets) {
 it('refuses settings that would lock everyone out', () => {
   expect(() => configureAuth({ requireVerifiedEmail: true })).toThrow('sendEmail');
   expect(() => configureAuth({ sendEmail: async () => {} })).toThrow('APP_URL');
+});
+
+it('never lets a mistake in a limit switch it off', () => {
+  configureAuth({ limits: { login: { windowMs: 1000 }, account: { max: 9 } } });
+  expect(authSettings().limits.login).toEqual({ max: 5, windowMs: 1000 });
+  expect(authSettings().limits.account).toEqual({ max: 9, windowMs: 3_600_000 });
+  for (const max of [0, -1, '5', NaN, Infinity, null]) {
+    expect(() => configureAuth({ limits: { login: { max } } })).toThrow('limits.login.max');
+  }
   configureAuth();
 });

@@ -76,9 +76,14 @@ function checkRoleName(name) {
   }
 }
 
-// Someone who manages roles must not be able to hand out more than they have
-function checkGrant(by, permissions) {
-  if (by && !permissions.every((permission) => covers(by.permissions ?? [], permission))) {
+// Someone who manages roles must not be able to hand out more than they have.
+// `by` that is present but empty is a visitor who is not logged in.
+function checkGrant(options, permissions) {
+  if (!('by' in options)) {
+    return;
+  }
+  const held = options.by?.permissions ?? [];
+  if (!options.by || !permissions.every((permission) => covers(held, permission))) {
     throw new AuthError('You cannot give permissions you do not have', 'FORBIDDEN', 403);
   }
 }
@@ -90,15 +95,15 @@ function checkGrant(by, permissions) {
  * @param {{ by?: object }} [options] - the user making the change, who must
  *   hold every permission in the role before and after it
  */
-export async function defineRole(name, permissions, { by } = {}) {
+export async function defineRole(name, permissions, options = {}) {
   checkRoleName(name);
   if (configured(name)) {
     throw new Error(`The role "${name}" is defined in africode.config.js; change it there`);
   }
-  checkGrant(by, checkPermissions(permissions));
+  checkGrant(options, checkPermissions(permissions));
   const db = await accountsDatabase();
   await db.transaction(async () => {
-    checkGrant(by, (await rolePermissions(name)) ?? []);
+    checkGrant(options, (await rolePermissions(name)) ?? []);
     await db.run(
       `INSERT INTO auth_roles (name, permissions) VALUES (?, ?)
        ON CONFLICT (name) DO UPDATE SET permissions = excluded.permissions`,
@@ -107,13 +112,13 @@ export async function defineRole(name, permissions, { by } = {}) {
   });
 }
 
-export async function assignRole(userId, name, { by } = {}) {
+export async function assignRole(userId, name, options = {}) {
   checkRoleName(name);
   const permissions = await rolePermissions(name);
   if (!permissions) {
     throw new AuthError(`There is no role called "${name}"`, 'UNKNOWN_ROLE', 400);
   }
-  checkGrant(by, permissions);
+  checkGrant(options, permissions);
   const db = await accountsDatabase();
   await db.run('INSERT INTO auth_user_roles (user_id, role) VALUES (?, ?) ON CONFLICT DO NOTHING', [
     userId,
@@ -121,8 +126,8 @@ export async function assignRole(userId, name, { by } = {}) {
   ]);
 }
 
-export async function removeRole(userId, name, { by } = {}) {
-  checkGrant(by, (await rolePermissions(name)) ?? []);
+export async function removeRole(userId, name, options = {}) {
+  checkGrant(options, (await rolePermissions(name)) ?? []);
   const db = await accountsDatabase();
   await db.run('DELETE FROM auth_user_roles WHERE user_id = ? AND role = ?', [userId, name]);
 }

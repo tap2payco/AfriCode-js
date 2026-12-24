@@ -14,11 +14,29 @@ const SEEN_EVERY_MS = 60_000;
 
 // The __Host- prefix makes browsers refuse a cookie set by a subdomain, which
 // could otherwise plant an attacker's session.
-const cookieName = () => (usesInsecureCookies() ? 'session_id' : '__Host-session_id');
+const cookieName = (name) => (usesInsecureCookies() ? name : `__Host-${name}`);
+const SESSION = 'session_id';
+const DEVICE = 'known_device';
+const DEVICE_MS = 180 * 24 * 60 * 60 * 1000;
+
+function buildCookie(name, value, maxAgeMs) {
+  const secure = usesInsecureCookies() ? '' : '; Secure';
+  return `${cookieName(name)}=${value}; HttpOnly; Path=/; Max-Age=${Math.floor(maxAgeMs / 1000)}; SameSite=Strict${secure}`;
+}
+
+function readCookie(context, name) {
+  const request = context?.request ?? context;
+  const prefix = `${cookieName(name)}=`;
+  const cookie = request?.headers
+    ?.get('Cookie')
+    ?.split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix));
+  return cookie?.slice(prefix.length) || null;
+}
 
 export function createSessionCookie(token, maxAgeMs = authSettings().sessions.maxMs) {
-  const secure = usesInsecureCookies() ? '' : '; Secure';
-  return `${cookieName()}=${token}; HttpOnly; Path=/; Max-Age=${Math.floor(maxAgeMs / 1000)}; SameSite=Strict${secure}`;
+  return buildCookie(SESSION, token, maxAgeMs);
 }
 
 export function clearSessionCookie() {
@@ -27,14 +45,38 @@ export function clearSessionCookie() {
 
 /** The session token a request carries, or null. */
 export function getSessionToken(context) {
-  const request = context?.request ?? context;
-  const prefix = `${cookieName()}=`;
-  const cookie = request?.headers
-    ?.get('Cookie')
-    ?.split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(prefix));
-  return cookie?.slice(prefix.length) || null;
+  return readCookie(context, SESSION);
+}
+
+/**
+ * A browser that has logged in to this account before has its own login limit,
+ * so that strangers guessing the password cannot lock the owner out of it. It
+ * gives no access. Returns the device's id, or null.
+ */
+export async function knownDevice(userId, context) {
+  const token = readCookie(context, DEVICE);
+  if (!token) {
+    return null;
+  }
+  const db = await accountsDatabase();
+  const row = await db.get(
+    'SELECT token_hash FROM auth_devices WHERE token_hash = ? AND user_id = ? AND last_used_at > ?',
+    [hashToken(token), userId, Date.now() - DEVICE_MS]
+  );
+  return row?.token_hash ?? null;
+}
+
+/** Remember this browser for knownDevice(). Returns the cookie to set. */
+export async function rememberDevice(userId, context) {
+  const db = await accountsDatabase();
+  const known = await knownDevice(userId, context);
+  const token = known ? readCookie(context, DEVICE) : newToken();
+  await db.run(
+    `INSERT INTO auth_devices (token_hash, user_id, last_used_at) VALUES (?, ?, ?)
+     ON CONFLICT (token_hash) DO UPDATE SET last_used_at = excluded.last_used_at`,
+    [hashToken(token), userId, Date.now()]
+  );
+  return buildCookie(DEVICE, token, DEVICE_MS);
 }
 
 /** Start a session. Always a new token, so one planted before login is worthless. */
@@ -57,6 +99,7 @@ export async function startSession(userId, context, { mfa = false } = {}) {
   if (Math.random() < 0.02) {
     await db.run('DELETE FROM auth_sessions WHERE expires_at <= ?', [now]);
     await db.run('DELETE FROM auth_tokens WHERE expires_at <= ?', [now]);
+    await db.run('DELETE FROM auth_devices WHERE last_used_at <= ?', [now - DEVICE_MS]);
   }
   return token;
 }
