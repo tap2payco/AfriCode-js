@@ -1,39 +1,18 @@
 /**
- * AfriCode Database Layer
- * Zero-config SQLite integration powered by Bun
+ * Small user/session helpers over the project database (core/db.js).
+ * Kept for code that imports this path; new code should use core/db.js.
  */
+import db, { query as all, run, Session, User } from '../db.js';
 
-import { Database } from "bun:sqlite";
+export default db.native;
 
-// Auto-create db file
-const db = new Database("africode.sqlite", { create: true });
-
-// Initialize Schema
-db.run(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT UNIQUE,
-    password_hash TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-`);
-
-db.run(`
-  CREATE TABLE IF NOT EXISTS sessions (
-    id TEXT PRIMARY KEY,
-    user_id INTEGER,
-    expires_at DATETIME,
-    FOREIGN KEY(user_id) REFERENCES users(id)
-  );
-`);
-
-export default db;
-
-// Helper query function
 export const query = {
-    getUserByEmail: (email) => db.query("SELECT * FROM users WHERE email = ?").get(email),
-    createUser: (email, hash) => db.run("INSERT INTO users (email, password_hash) VALUES (?, ?)", [email, hash]),
-    createSession: (sid, uid, exp) => db.run("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)", [sid, uid, exp]),
-    getSession: (sid) => db.query("SELECT * FROM sessions WHERE id = ?").get(sid),
-    deleteSession: (sid) => db.run("DELETE FROM sessions WHERE id = ?", [sid])
+  getUserByEmail: (email) => all('SELECT * FROM users WHERE email = ?', [email])[0] ?? null,
+  createUser: (email, hash) => {
+    const id = User.create({ email, username: email, password_hash: hash });
+    return { lastInsertRowid: id, changes: 1 };
+  },
+  createSession: (sid, uid, exp) => Session.create({ id: sid, user_id: uid, expires_at: exp }),
+  getSession: (sid) => Session.findById(sid),
+  deleteSession: (sid) => run('DELETE FROM sessions WHERE id = ?', [sid]),
 };

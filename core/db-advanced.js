@@ -1,7 +1,7 @@
 /**
  * AfriCode Advanced ORM
  * Query builder, relationships, transactions, and migrations
- * 
+ *
  * Features:
  * - Fluent query builder (.where, .select, .join, .orderBy, .limit)
  * - Relationship definitions (.hasMany, .belongsTo)
@@ -9,173 +9,298 @@
  * - Migration runner for schema versioning
  */
 
-import { query as dbQuery, get as dbGet, run as dbRun } from './db.js';
+import { resolve } from 'node:path';
+
+import { buildAssignments, quoteIdentifier, runInTransaction } from './database.js';
+import db, { query as dbQuery, get as dbGet, run as dbRun } from './db.js';
+import { DatabaseError } from './errors.js';
+import {
+  appliedMigrations,
+  applyMigration,
+  ensureMigrationsTable,
+  pendingMigrations,
+  readMigration,
+} from './migrations.js';
+
+/**
+ * Mark a string as trusted SQL, for expressions the query builder does not
+ * accept as a name: `select(raw("strftime('%Y', created_at) AS year"))`.
+ * Never pass user input to it.
+ */
+export function raw(sql) {
+  return new RawSql(sql);
+}
+
+class RawSql {
+  constructor(sql) {
+    this.sql = String(sql);
+  }
+}
+
+const NAME = '[A-Za-z_][A-Za-z0-9_]*';
+const COLUMN = new RegExp(`^${NAME}(\\.${NAME})?$`);
+const TABLE = new RegExp(`^${NAME}( (AS )?${NAME})?$`, 'i');
+// a column, *, table.*, or a function call on one, with an optional alias
+const SELECTABLE = new RegExp(
+  `^(\\*|${NAME}\\.\\*|${NAME}(\\.${NAME})?|${NAME}\\((DISTINCT )?(\\*|${NAME}(\\.${NAME})?)\\))( AS ${NAME})?$`,
+  'i'
+);
+const OPERATORS = new Set([
+  '=',
+  '==',
+  '!=',
+  '<>',
+  '<',
+  '<=',
+  '>',
+  '>=',
+  'LIKE',
+  'NOT LIKE',
+  'GLOB',
+  'IS',
+  'IS NOT',
+  'IN',
+  'NOT IN',
+]);
+
+/** Names cannot be bound as parameters, so only plain ones are let through. */
+function checked(value, pattern, what) {
+  if (value instanceof RawSql) {
+    return value.sql;
+  }
+  if (typeof value === 'string' && pattern.test(value.trim())) {
+    return value.trim();
+  }
+  throw new DatabaseError(
+    `Invalid ${what}: ${JSON.stringify(value)}. Use raw() for a trusted SQL expression.`,
+    'QUERY'
+  );
+}
+
+function checkedOperator(operator) {
+  const normalized = String(operator).trim().replace(/\s+/g, ' ').toUpperCase();
+  if (!OPERATORS.has(normalized)) {
+    throw new DatabaseError(`Invalid operator: ${JSON.stringify(operator)}`, 'QUERY');
+  }
+  return normalized;
+}
+
+function checkedCount(value, what) {
+  const count = Number(value);
+  if (value === '' || value === null || !Number.isSafeInteger(count) || count < 0) {
+    throw new DatabaseError(`${what} must be a non-negative integer`, 'QUERY');
+  }
+  return count;
+}
 
 /**
  * Query Builder
  * Fluent interface for building SQL queries
  */
 export class QueryBuilder {
-    constructor(table, db = null) {
-        this.table = table;
-        this.db = db;
-        this.selectFields = ['*'];
-        this.whereConditions = [];
-        this.joinClauses = [];
-        this.orderByClause = null;
-        this.limitClause = null;
-        this.offsetClause = null;
-        this.bindings = [];
+  constructor(table, database = null) {
+    this.table = checked(table, TABLE, 'table name');
+    this.db = database;
+    this.selectFields = ['*'];
+    this.whereConditions = [];
+    this.joinClauses = [];
+    this.orderByClause = null;
+    this.limitClause = null;
+    this.offsetClause = null;
+    this.bindings = [];
+  }
+
+  /**
+   * Select specific columns
+   */
+  select(...fields) {
+    this.selectFields =
+      fields.length > 0 ? fields.map((field) => checked(field, SELECTABLE, 'select field')) : ['*'];
+    return this;
+  }
+
+  /**
+   * Add WHERE condition: where(field, value) or where(field, operator, value).
+   * null matches NULL; IN and NOT IN take an array.
+   */
+  where(field, ...condition) {
+    return this.addCondition(false, field, condition);
+  }
+
+  /**
+   * Add OR WHERE condition
+   */
+  orWhere(field, ...condition) {
+    return this.addCondition(true, field, condition);
+  }
+
+  addCondition(or, field, condition) {
+    const value = condition.at(-1);
+    let operator = condition.length > 1 ? checkedOperator(condition[0]) : '=';
+    let placeholder = '?';
+
+    if (operator === 'IN' || operator === 'NOT IN') {
+      if (!Array.isArray(value)) {
+        throw new DatabaseError(`${operator} needs an array`, 'QUERY');
+      }
+      placeholder = `(${value.map(() => '?').join(', ')})`;
+      this.bindings.push(...value);
+    } else {
+      // `= NULL` is never true in SQL
+      if (value === null && (operator === '=' || operator === '==')) {
+        operator = 'IS';
+      }
+      if (value === null && (operator === '!=' || operator === '<>')) {
+        operator = 'IS NOT';
+      }
+      this.bindings.push(value);
     }
 
-    /**
-     * Select specific columns
-     */
-    select(...fields) {
-        this.selectFields = fields.length > 0 ? fields : ['*'];
-        return this;
+    this.whereConditions.push({
+      field: checked(field, COLUMN, 'column name'),
+      operator,
+      value,
+      placeholder,
+      or,
+    });
+    return this;
+  }
+
+  addJoin(type, table, field1, operator, field2) {
+    this.joinClauses.push({
+      table: checked(table, TABLE, 'table name'),
+      field1: checked(field1, COLUMN, 'column name'),
+      operator: checkedOperator(operator),
+      field2: checked(field2, COLUMN, 'column name'),
+      type,
+    });
+    return this;
+  }
+
+  /**
+   * Add JOIN clause
+   */
+  join(table, field1, operator, field2) {
+    return this.addJoin('INNER', table, field1, operator, field2);
+  }
+
+  /**
+   * Add LEFT JOIN clause
+   */
+  leftJoin(table, field1, operator, field2) {
+    return this.addJoin('LEFT', table, field1, operator, field2);
+  }
+
+  /**
+   * Order by column
+   */
+  orderBy(field, direction = 'ASC') {
+    const order = String(direction).trim().toUpperCase();
+    if (order !== 'ASC' && order !== 'DESC') {
+      throw new DatabaseError(`Invalid sort direction: ${JSON.stringify(direction)}`, 'QUERY');
+    }
+    this.orderByClause = `${checked(field, COLUMN, 'column name')} ${order}`;
+    return this;
+  }
+
+  /**
+   * Limit results
+   */
+  limit(count) {
+    this.limitClause = checkedCount(count, 'limit');
+    return this;
+  }
+
+  /**
+   * Offset results
+   */
+  offset(count) {
+    this.offsetClause = checkedCount(count, 'offset');
+    return this;
+  }
+
+  /**
+   * Build SQL query
+   */
+  build() {
+    let sql = `SELECT ${this.selectFields.join(', ')} FROM ${this.table}`;
+
+    // Add JOINs
+    for (const join of this.joinClauses) {
+      sql += ` ${join.type} JOIN ${join.table} ON ${join.field1} ${join.operator} ${join.field2}`;
     }
 
-    /**
-     * Add WHERE condition
-     */
-    where(field, operator, value = undefined) {
-        if (value === undefined) {
-            // where(field, value) syntax
-            value = operator;
-            operator = '=';
-        }
-
-        this.whereConditions.push({ field, operator, value });
-        this.bindings.push(value);
-        return this;
+    // Add WHERE conditions
+    if (this.whereConditions.length > 0) {
+      const conditions = this.whereConditions.map((cond, idx) => {
+        const prefix = idx > 0 && cond.or ? 'OR' : idx > 0 ? 'AND' : '';
+        return `${prefix} ${cond.field} ${cond.operator} ${cond.placeholder}`.trim();
+      });
+      sql += ` WHERE ${conditions.join(' ')}`;
     }
 
-    /**
-     * Add OR WHERE condition
-     */
-    orWhere(field, operator, value = undefined) {
-        if (value === undefined) {
-            value = operator;
-            operator = '=';
-        }
-
-        this.whereConditions.push({ field, operator, value, or: true });
-        this.bindings.push(value);
-        return this;
+    // Add ORDER BY
+    if (this.orderByClause) {
+      sql += ` ORDER BY ${this.orderByClause}`;
     }
 
-    /**
-     * Add JOIN clause
-     */
-    join(table, field1, operator, field2) {
-        this.joinClauses.push({ table, field1, operator, field2, type: 'INNER' });
-        return this;
+    // Add LIMIT
+    if (this.limitClause !== null) {
+      sql += ` LIMIT ${this.limitClause}`;
+    } else if (this.offsetClause !== null) {
+      sql += ' LIMIT -1'; // SQLite has no OFFSET without LIMIT
     }
 
-    /**
-     * Add LEFT JOIN clause
-     */
-    leftJoin(table, field1, operator, field2) {
-        this.joinClauses.push({ table, field1, operator, field2, type: 'LEFT' });
-        return this;
+    // Add OFFSET
+    if (this.offsetClause !== null) {
+      sql += ` OFFSET ${this.offsetClause}`;
     }
 
-    /**
-     * Order by column
-     */
-    orderBy(field, direction = 'ASC') {
-        this.orderByClause = `${field} ${direction}`;
-        return this;
+    return { sql, bindings: this.bindings };
+  }
+
+  /**
+   * Execute query and get all results
+   */
+  all() {
+    const { sql, bindings } = this.build();
+    return dbQuery(sql, bindings);
+  }
+
+  /**
+   * Execute query and get first result
+   */
+  first() {
+    const { sql, bindings } = this.build();
+    return dbGet(sql, bindings);
+  }
+
+  /**
+   * Execute query and get count
+   */
+  count() {
+    const { selectFields, orderByClause, limitClause, offsetClause } = this;
+    Object.assign(this, {
+      selectFields: ['COUNT(*) as count'],
+      orderByClause: null,
+      limitClause: null,
+      offsetClause: null,
+    });
+    let result;
+    try {
+      result = this.first();
+    } finally {
+      Object.assign(this, { selectFields, orderByClause, limitClause, offsetClause });
     }
+    return result?.count || 0;
+  }
 
-    /**
-     * Limit results
-     */
-    limit(count) {
-        this.limitClause = count;
-        return this;
-    }
-
-    /**
-     * Offset results
-     */
-    offset(count) {
-        this.offsetClause = count;
-        return this;
-    }
-
-    /**
-     * Build SQL query
-     */
-    build() {
-        let sql = `SELECT ${this.selectFields.join(', ')} FROM ${this.table}`;
-
-        // Add JOINs
-        for (const join of this.joinClauses) {
-            sql += ` ${join.type} JOIN ${join.table} ON ${join.field1} ${join.operator} ${join.field2}`;
-        }
-
-        // Add WHERE conditions
-        if (this.whereConditions.length > 0) {
-            const conditions = this.whereConditions.map((cond, idx) => {
-                const prefix = idx > 0 && cond.or ? 'OR' : idx > 0 ? 'AND' : '';
-                return `${prefix} ${cond.field} ${cond.operator} ?`.trim();
-            });
-            sql += ` WHERE ${conditions.join(' ')}`;
-        }
-
-        // Add ORDER BY
-        if (this.orderByClause) {
-            sql += ` ORDER BY ${this.orderByClause}`;
-        }
-
-        // Add LIMIT
-        if (this.limitClause !== null) {
-            sql += ` LIMIT ${this.limitClause}`;
-        }
-
-        // Add OFFSET
-        if (this.offsetClause !== null) {
-            sql += ` OFFSET ${this.offsetClause}`;
-        }
-
-        return { sql, bindings: this.bindings };
-    }
-
-    /**
-     * Execute query and get all results
-     */
-    all() {
-        const { sql, bindings } = this.build();
-        return dbQuery(sql, bindings);
-    }
-
-    /**
-     * Execute query and get first result
-     */
-    first() {
-        const { sql, bindings } = this.build();
-        return dbGet(sql, bindings);
-    }
-
-    /**
-     * Execute query and get count
-     */
-    count() {
-        const originalSelect = this.selectFields;
-        this.selectFields = ['COUNT(*) as count'];
-        const result = this.first();
-        this.selectFields = originalSelect;
-        return result?.count || 0;
-    }
-
-    /**
-     * Get SQL and bindings without executing
-     */
-    toSql() {
-        return this.build();
-    }
+  /**
+   * Get SQL and bindings without executing
+   */
+  toSql() {
+    return this.build();
+  }
 }
 
 /**
@@ -183,296 +308,275 @@ export class QueryBuilder {
  * Provides common ORM functionality
  */
 export class Model {
-    constructor(data = {}) {
-        this.data = data;
-        this.relationships = {};
-        this.isDirty = false;
-    }
+  constructor(data = {}) {
+    this.data = data;
+    this.relationships = {};
+    this.isDirty = false;
+  }
 
-    /**
-     * Define hasMany relationship
-     */
-    static hasMany(relationName, foreignModel, foreignKey, localKey = 'id') {
-        return function() {
-            const localValue = this.data[localKey];
-            if (!localValue) {return [];}
-            return new QueryBuilder(foreignModel.tableName)
-                .where(foreignKey, localValue)
-                .all();
-        };
-    }
+  /**
+   * Define hasMany relationship
+   */
+  static hasMany(relationName, foreignModel, foreignKey, localKey = 'id') {
+    return function () {
+      const localValue = this.data[localKey];
+      if (!localValue) {
+        return [];
+      }
+      return new QueryBuilder(foreignModel.tableName).where(foreignKey, localValue).all();
+    };
+  }
 
-    /**
-     * Define belongsTo relationship
-     */
-    static belongsTo(relationName, parentModel, foreignKey, parentKey = 'id') {
-        return function() {
-            const foreignValue = this.data[foreignKey];
-            if (!foreignValue) {return null;}
-            return new QueryBuilder(parentModel.tableName)
-                .where(parentKey, foreignValue)
-                .first();
-        };
-    }
+  /**
+   * Define belongsTo relationship
+   */
+  static belongsTo(relationName, parentModel, foreignKey, parentKey = 'id') {
+    return function () {
+      const foreignValue = this.data[foreignKey];
+      if (!foreignValue) {
+        return null;
+      }
+      return new QueryBuilder(parentModel.tableName).where(parentKey, foreignValue).first();
+    };
+  }
 
-    /**
-     * Get a relationship
-     */
-    getRelation(name) {
-        if (!this.relationships[name]) {
-            throw new Error(`Relationship "${name}" not defined on model`);
-        }
-        return this.relationships[name].call(this);
+  /**
+   * Get a relationship
+   */
+  getRelation(name) {
+    if (!this.relationships[name]) {
+      throw new Error(`Relationship "${name}" not defined on model`);
     }
+    return this.relationships[name].call(this);
+  }
 
-    /**
-     * Query builder for this model
-     */
-    static query() {
-        return new QueryBuilder(this.tableName);
-    }
+  /**
+   * Query builder for this model
+   */
+  static query() {
+    return new QueryBuilder(this.tableName);
+  }
 
-    /**
-     * Find by ID
-     */
-    static findById(id) {
-        return new QueryBuilder(this.tableName)
-            .where('id', id)
-            .first();
-    }
+  /**
+   * Find by ID
+   */
+  static findById(id) {
+    return new QueryBuilder(this.tableName).where('id', id).first();
+  }
 
-    /**
-     * Find all
-     */
-    static all() {
-        return new QueryBuilder(this.tableName).all();
-    }
+  /**
+   * Find all
+   */
+  static all() {
+    return new QueryBuilder(this.tableName).all();
+  }
 
-    /**
-     * Create new record
-     */
-    static create(data) {
-        const fields = Object.keys(data);
-        const values = Object.values(data);
-        const placeholders = fields.map(() => '?').join(', ');
-        
-        const sql = `INSERT INTO ${this.tableName} (${fields.join(', ')}) VALUES (${placeholders})`;
-        const result = dbRun(sql, values);
-        
-        return { id: result.lastInsertRowid, ...data };
-    }
+  /**
+   * Create new record
+   */
+  static create(data) {
+    const fields = Object.keys(data);
+    const values = Object.values(data);
+    const placeholders = fields.map(() => '?').join(', ');
 
-    /**
-     * Update record
-     */
-    static update(id, data) {
-        const fields = Object.keys(data);
-        const values = Object.values(data);
-        const setClause = fields.map(f => `${f} = ?`).join(', ');
-        
-        const sql = `UPDATE ${this.tableName} SET ${setClause}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`;
-        return dbRun(sql, [...values, id]);
-    }
+    const columns = fields.map(quoteIdentifier).join(', ');
+    const sql = `INSERT INTO ${quoteIdentifier(this.tableName)} (${columns}) VALUES (${placeholders})`;
+    const result = dbRun(sql, values);
 
-    /**
-     * Delete record
-     */
-    static delete(id) {
-        const sql = `DELETE FROM ${this.tableName} WHERE id = ?`;
-        return dbRun(sql, [id]);
-    }
+    return { id: result.lastInsertRowid, ...data };
+  }
+
+  /**
+   * Update record
+   */
+  static update(id, data) {
+    const table = quoteIdentifier(this.tableName);
+    const { clause, values } = buildAssignments(data);
+    const hasTimestamp = dbQuery(`PRAGMA table_info(${table})`).some(
+      (c) => c.name === 'updated_at'
+    );
+    const touch = hasTimestamp && !('updated_at' in data) ? ', updated_at = CURRENT_TIMESTAMP' : '';
+
+    const sql = `UPDATE ${table} SET ${clause}${touch} WHERE id = ?`;
+    return dbRun(sql, [...values, id]);
+  }
+
+  /**
+   * Delete record
+   */
+  static delete(id) {
+    const sql = `DELETE FROM ${quoteIdentifier(this.tableName)} WHERE id = ?`;
+    return dbRun(sql, [id]);
+  }
 }
 
 /**
  * Transaction Support
- * Provides ACID-compliant multi-step operations
- * Note: SQLite auto-manages transactions in WAL mode, so we batch operations
+ * Queues writes and commits them as one unit: all are saved, or none are.
+ * When a step depends on the result of an earlier one, use `transaction(fn)`
+ * from core/db.js instead.
  */
 export class Transaction {
-    constructor(db) {
-        this.db = db;
-        this.isActive = false;
-        this.operations = [];
+  /** @param {import('bun:sqlite').Database} [database] - Default: the project database */
+  constructor(database = null) {
+    this.db = database;
+    this.isActive = false;
+    this.operations = [];
+  }
+
+  /**
+   * Begin transaction (queues operations)
+   */
+  begin() {
+    this.isActive = true;
+    this.operations = [];
+    return this;
+  }
+
+  /**
+   * Add operation to transaction
+   */
+  addOperation(sql, bindings = []) {
+    if (!this.isActive) {
+      throw new Error('Transaction not active');
+    }
+    this.operations.push({ sql, bindings });
+    return this;
+  }
+
+  /**
+   * Commit transaction (executes all operations)
+   */
+  commit() {
+    if (!this.isActive) {
+      throw new Error('No active transaction');
     }
 
-    /**
-     * Begin transaction (queues operations)
-     */
-    begin() {
-        this.isActive = true;
-        this.operations = [];
-        return this;
-    }
-
-    /**
-     * Add operation to transaction
-     */
-    addOperation(sql, bindings = []) {
-        if (!this.isActive) {
-            throw new Error('Transaction not active');
+    try {
+      // Execute all operations
+      runInTransaction(this.db ?? db.native, (connection) => {
+        for (const op of this.operations) {
+          connection.query(op.sql).run(...op.bindings);
         }
-        this.operations.push({ sql, bindings });
-        return this;
+      });
+      this.isActive = false;
+      this.operations = [];
+      return true;
+    } catch (error) {
+      this.rollback();
+      throw error;
     }
+  }
 
-    /**
-     * Commit transaction (executes all operations)
-     */
-    commit() {
-        if (!this.isActive) {
-            throw new Error('No active transaction');
-        }
-
-        try {
-            // Execute all operations
-            for (const op of this.operations) {
-                dbRun(op.sql, op.bindings);
-            }
-            this.isActive = false;
-            this.operations = [];
-            return true;
-        } catch (error) {
-            this.rollback();
-            throw error;
-        }
+  /**
+   * Discard the queued operations. A failed commit() has already undone its writes.
+   */
+  rollback() {
+    if (this.isActive) {
+      this.isActive = false;
+      this.operations = [];
     }
-
-    /**
-     * Rollback transaction (clear operations)
-     */
-    rollback() {
-        if (this.isActive) {
-            this.isActive = false;
-            this.operations = [];
-        }
-    }
+  }
 }
 
 /**
  * Migration Runner
- * Handles schema versioning and migrations
+ * Programmatic form of `africode migrate`: same files, same tracking table.
  */
 export class MigrationRunner {
-    constructor(db) {
-        this.db = db;
-        this.migrationsPath = new URL('../migrations', import.meta.url).pathname;
-        this.initMigrationsTable();
+  /**
+   * @param {import('bun:sqlite').Database} [database] - Default: the project database
+   * @param {{ directory?: string }} [options] - Default: ./migrations
+   */
+  constructor(database = null, { directory = resolve('migrations') } = {}) {
+    this.db = database ?? db.native;
+    this.migrationsPath = directory;
+    this.initMigrationsTable();
+  }
+
+  initMigrationsTable() {
+    ensureMigrationsTable(this.db);
+  }
+
+  /**
+   * Get list of executed migrations
+   */
+  getExecutedMigrations() {
+    return appliedMigrations(this.db);
+  }
+
+  /**
+   * Get list of pending migration files, in the order they will run
+   */
+  async getPendingMigrations() {
+    return pendingMigrations(this.db, this.migrationsPath);
+  }
+
+  /**
+   * Run a single migration and record it, atomically
+   */
+  runMigration(name, migrationSQL) {
+    try {
+      applyMigration(this.db, name, migrationSQL);
+      return true;
+    } catch (error) {
+      throw new Error(`Migration ${name} failed: ${error.message}`, { cause: error });
     }
+  }
 
-    /**
-     * Initialize migrations tracking table
-     */
-    initMigrationsTable() {
-        const sql = `
-            CREATE TABLE IF NOT EXISTS migrations (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT UNIQUE NOT NULL,
-                executed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-        `;
-        dbRun(sql);
+  /**
+   * Forget that a migration ran, so it runs again. Does not undo its changes.
+   */
+  rollbackMigration(name) {
+    this.db.query('DELETE FROM _migrations WHERE name = ?').run(name);
+  }
+
+  /**
+   * Run all pending migrations, stopping at the first failure
+   */
+  async runPending() {
+    const results = [];
+    for (const name of await this.getPendingMigrations()) {
+      try {
+        this.runMigration(name, readMigration(this.migrationsPath, name));
+        results.push({ name, status: 'success' });
+      } catch (error) {
+        results.push({ name, status: 'failed', error: error.message });
+        break;
+      }
     }
-
-    /**
-     * Get list of executed migrations
-     */
-    getExecutedMigrations() {
-        const sql = 'SELECT name FROM migrations ORDER BY executed_at ASC';
-        const results = dbQuery(sql);
-        return results.map(r => r.name);
-    }
-
-    /**
-     * Get list of pending migrations
-     */
-    async getPendingMigrations() {
-        const executed = this.getExecutedMigrations();
-        const migrationsDir = Bun.file(this.migrationsPath);
-        
-        if (!migrationsDir.exists) {
-            return [];
-        }
-
-        const allMigrations = [];
-        // In a real implementation, this would scan the migrations directory
-        return allMigrations.filter(m => !executed.includes(m));
-    }
-
-    /**
-     * Run a single migration
-     */
-    runMigration(name, migrationSQL) {
-        try {
-            // Execute migration SQL
-            if (migrationSQL && migrationSQL.trim()) {
-                dbRun(migrationSQL);
-            }
-            // Record migration
-            dbRun(
-                'INSERT INTO migrations (name) VALUES (?)',
-                [name]
-            );
-            return true;
-        } catch (error) {
-            throw new Error(`Migration ${name} failed: ${error.message}`, { cause: error });
-        }
-    }
-
-    /**
-     * Rollback last migration
-     */
-    rollbackMigration(name) {
-        const sql = 'DELETE FROM migrations WHERE name = ?';
-        dbRun(sql, [name]);
-    }
-
-    /**
-     * Run all pending migrations
-     */
-    async runPending() {
-        const pending = await this.getPendingMigrations();
-        const results = [];
-
-        for (const migration of pending) {
-            try {
-                this.runMigration(migration, ''); // SQL would come from file
-                results.push({ name: migration, status: 'success' });
-            } catch (error) {
-                results.push({ name: migration, status: 'failed', error: error.message });
-            }
-        }
-
-        return results;
-    }
+    return results;
+  }
 }
 
 /**
  * Define model relationships dynamically
  */
 export function defineRelationships(TargetModel, relationships) {
-    for (const [name, definition] of Object.entries(relationships)) {
-        if (definition.type === 'hasMany') {
-            TargetModel.prototype[name] = TargetModel.hasMany(
-                name,
-                definition.model,
-                definition.foreignKey,
-                definition.localKey
-            );
-        } else if (definition.type === 'belongsTo') {
-            TargetModel.prototype[name] = TargetModel.belongsTo(
-                name,
-                definition.model,
-                definition.foreignKey,
-                definition.parentKey
-            );
-        }
+  for (const [name, definition] of Object.entries(relationships)) {
+    if (definition.type === 'hasMany') {
+      TargetModel.prototype[name] = TargetModel.hasMany(
+        name,
+        definition.model,
+        definition.foreignKey,
+        definition.localKey
+      );
+    } else if (definition.type === 'belongsTo') {
+      TargetModel.prototype[name] = TargetModel.belongsTo(
+        name,
+        definition.model,
+        definition.foreignKey,
+        definition.parentKey
+      );
     }
+  }
 }
 
 export default {
-    QueryBuilder,
-    Model,
-    Transaction,
-    MigrationRunner,
-    defineRelationships
+  raw,
+  QueryBuilder,
+  Model,
+  Transaction,
+  MigrationRunner,
+  defineRelationships,
 };

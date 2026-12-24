@@ -6,6 +6,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Upgrading from 6.0.x
+
+- **Copy your accounts before you upgrade.** If you use the built-in accounts
+  or `core/db.js`, they are in `node_modules/@africode/core/afriCode.db`, and
+  installing a new version deletes that file. Stop the app and copy it, with
+  any `-wal` and `-shm` files beside it, to the path in `DB_FILE` (or
+  `./africode.sqlite` if you set none).
+- `africode migrate` now uses that same file. It used to always write
+  `./africode.sqlite`; if `DB_FILE` or your config names another file, copy it
+  there first.
+- Foreign keys are enforced, so writes that leave a reference to a missing
+  record now fail.
+- The query builder refuses SQL expressions passed as names. Wrap trusted ones
+  in `raw()`.
+
+### Security
+
+- Column names passed to `Model.create`, `Model.update`, `User.update` and
+  `Session.update`, and names, operators, directions and limits passed to
+  `QueryBuilder`, could inject SQL. They are now validated.
+- `User.update` logged every value it saved, including password hashes.
+- Sessions stayed valid until the end of the UTC day they expired on.
+- New projects get a `.gitignore`. npm strips it from packages, so projects
+  had none, and `.env` could be committed.
+
+### Fixed
+
+- The built-in accounts were stored inside the installed package, so a
+  reinstall or a new container erased them, and `DB_FILE` was ignored. Accounts,
+  the ORM and `africode migrate` now share one project database.
+- `Transaction.commit()` kept the earlier writes when a later one failed.
+- `MigrationRunner.runPending()` never ran anything. A migration that fails
+  partway is now undone, and one that would orphan rows is rejected.
+- Query builder: `IN` with an array, comparison with `null`, `offset()`
+  without `limit()`, `count()` with an offset, and `Model.update` on a table
+  without `updated_at`.
+
+### Added
+
+- `transaction(fn)` in `core/db.js`, and `raw()` in `core/db-advanced.js`.
+
+### Removed
+
+- Unused demo pages (`v2-test`, `components_v2`, `nav-drawer-demo`), five
+  internal planning documents, and the superseded `website/` and
+  `showcase-site/` folders. None shipped in the npm package.
+
 ## [6.0.1] - 2026-12-22
 
 Makes the Bun requirement explicit and removes dead files from the package.

@@ -105,10 +105,7 @@ include their own sample UI and API routes. The fintech starter's routes are
 demonstrations only; they do not integrate with real financial or identity
 systems.
 
-The separate [`showcase-site/`](showcase-site/) directory is a private,
-historical prototype that depends on `africode@2.4.0`; it is not the current
-v6.0.1 marketing site or canonical framework guide. Use [`marketing-site/`](marketing-site/)
-for the current public-facing site.
+The public-facing site is in [`marketing-site/`](marketing-site/).
 
 ## CLI commands
 

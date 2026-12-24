@@ -33,6 +33,7 @@ same in both. It adds what a production process needs:
 | `PORT`                      | `server.port` in `africode.config.js`, then `3000` |                                                   |
 | `HOST`                      | `server.host`, then `0.0.0.0`                      | `africode dev` binds to `127.0.0.1` instead       |
 | `SHUTDOWN_TIMEOUT_MS`       | `10000`                                            | Time allowed for in-flight requests after SIGTERM |
+| `DB_FILE`                   | `database` in the config, then `./africode.sqlite` | SQLite file for accounts, models and migrations   |
 | `AFRICODE_LOG_LEVEL`        | `info`                                             | `debug`, `info`, `warn` or `error`                |
 | `server.maxRequestBodySize` | 10 MB                                              | Larger request bodies are rejected                |
 
@@ -63,7 +64,7 @@ Google Cloud Run, Azure Container Apps, Fly.io or Railway.
 
 ```sh
 docker build -t my-app .
-docker run -p 3000:3000 --env-file .env my-app
+docker run -p 3000:3000 --env-file .env -v app-data:/app/data my-app
 ```
 
 - It is built on the official `oven/bun` Alpine image, installs production
@@ -75,8 +76,11 @@ docker run -p 3000:3000 --env-file .env my-app
 - `.env` files, SQLite databases, `node_modules` and `.git` are excluded from
   the build context. Pass secrets at run time (`--env-file`, or the platform's
   secret store), never in the image.
-- SQLite needs a volume: `-v app-data:/app/data -e DB_FILE=/app/data/app.db`.
-  Run a single replica per database file.
+- The database is `/app/data/app.db`. Without the `-v app-data:/app/data`
+  volume, every new container starts with an empty one. If your `.env` sets
+  `DB_FILE`, keep it inside `data/`. Run a single replica per database file.
+- Images built from a 6.0.x starter ignored `DB_FILE` for the built-in
+  accounts. Copy the current `Dockerfile` when upgrading.
 - Set `BUN_VERSION` with `--build-arg` to pin a different Bun release.
 
 The Dockerfile runs `africode start`, which requires `@africode/core` 6.0.0 or

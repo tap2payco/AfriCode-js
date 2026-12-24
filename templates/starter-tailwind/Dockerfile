@@ -26,8 +26,9 @@ RUN if [ -f bun.lock ]; then bun install --frozen-lockfile --production; else bu
     && mkdir -p /app/data && chown bun:bun /app/data
 COPY --from=build --chown=bun:bun /app .
 
-# SQLite files written under /app/data survive restarts when it is a volume:
-#   docker run -v app-data:/app/data -e DB_FILE=/app/data/app.db ...
+# The database lives in /app/data. Mount a volume there or a new container
+# starts with an empty one:  docker run -v app-data:/app/data ...
+ENV DB_FILE=/app/data/app.db
 VOLUME ["/app/data"]
 
 USER bun

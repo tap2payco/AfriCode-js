@@ -28,6 +28,21 @@ const colors = {
   dim: '\x1b[2m',
 };
 
+const GITIGNORE = `node_modules
+.DS_Store
+dist
+.env
+
+# Local databases
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+`;
+
 async function resolveTemplateName(args) {
   const templateIdx = args.indexOf('--template');
   if (templateIdx > -1) {
@@ -119,6 +134,13 @@ ${colors.gold}╔═════════════════════
 
     // Recursive copy of the template
     await cp(templateDir, projectDir, { recursive: true });
+
+    // npm leaves .gitignore out of published packages, so write it here: without
+    // one, .env and the local database would be committed.
+    const gitignorePath = path.join(projectDir, '.gitignore');
+    if (!existsSync(gitignorePath)) {
+      await writeFile(gitignorePath, GITIGNORE);
+    }
 
     // 3. Package.json is already copied from template
     // We just need to update the name
