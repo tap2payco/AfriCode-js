@@ -29,7 +29,7 @@ import { emitRateLimit } from '../config.js';
  * @property {number} [maxRequests=60] - Maximum requests per window (default: 60)
  * @property {string} [message='Too many requests'] - Error message
  * @property {Function} [keyGenerator] - Custom key generator: (request, server) => string
- * @property {boolean} [trustProxy=false] - Read X-Forwarded-For / X-Real-IP. Only enable behind a proxy that overwrites them
+ * @property {boolean | number} [trustProxy=false] - How many proxies of yours are in front (true = 1). Only then is X-Forwarded-For read
  * @property {string[]} [excludePaths=[]] - Paths that skip rate limiting
  * @property {Function} [onLimitReached] - Callback when limit is reached: (key, request) => void
  * @property {Object} [headers=true] - Include rate limit headers in response
@@ -52,37 +52,59 @@ let cleanupInterval = null;
 let warnedNoClientIp = false;
 
 /**
- * Get the client identifier for a request.
+ * The address a request came from, or null when it is unknown.
  *
- * Forwarding headers (X-Forwarded-For, X-Real-IP) are written by the client
- * unless a proxy you control overwrites them, so they are only read when
- * `trustProxy` is set. Otherwise the socket address comes from the Bun server
- * (`server.requestIP(request)`), which is passed as the second argument of a
- * `Bun.serve` fetch handler. Without either, every client shares one bucket:
- * that limits too much rather than too little.
+ * X-Forwarded-For is written by the client and added to by each proxy, so only
+ * the entries your own proxies added can be believed. `trustProxy` is how many
+ * proxies there are (`true` means 1): that many are counted from the right.
+ * Without it, the address of the connection is used, which cannot be forged.
  *
  * @param {Request} request
- * @param {{ trustProxy?: boolean, server?: { requestIP?: (req: Request) => ({ address: string } | null) } }} [options]
- * @returns {string} Client identifier
+ * @param {{ trustProxy?: boolean | number, server?: import('bun').Server | null }} [options]
+ * @returns {string | null}
  */
-export function getClientKey(request, options = {}) {
-  const { trustProxy = false, server = null } = options;
-
-  if (trustProxy) {
-    const forwarded = request.headers.get('X-Forwarded-For');
-    if (forwarded) {
-      // The left-most entry is the original client as reported by the proxy chain
-      return forwarded.split(',')[0].trim();
-    }
-    const realIp = request.headers.get('X-Real-IP');
-    if (realIp) {
-      return realIp.trim();
+export function clientAddress(request, { trustProxy = false, server = null } = {}) {
+  const proxies = Number(trustProxy) || 0;
+  if (proxies > 0) {
+    const forwarded = request.headers.get('X-Forwarded-For')?.split(',');
+    const claimed =
+      forwarded?.at(-Math.min(proxies, forwarded.length)) ?? request.headers.get('X-Real-IP');
+    if (claimed?.trim()) {
+      return claimed.trim();
     }
   }
-
   const address = server?.requestIP?.(request)?.address;
+  return address ? address.replace(/^::ffff:(?=\d+\.)/i, '') : null;
+}
+
+/**
+ * What to count against a limit. One IPv6 customer controls a whole /64, so
+ * those addresses count together.
+ */
+export function clientNetwork(address) {
+  if (!address.includes(':') || address.includes('.')) {
+    return address;
+  }
+  const [head, tail] = address.toLowerCase().split('%')[0].split('::');
+  const start = head ? head.split(':') : [];
+  const end = tail ? tail.split(':') : [];
+  const gap = tail === undefined ? 0 : Math.max(0, 8 - start.length - end.length);
+  const groups = [...start, ...Array(gap).fill('0'), ...end].slice(0, 4);
+  return `${groups.map((group) => group.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+/**
+ * The key a client is rate limited under. When the address is unknown every
+ * client shares one bucket, so the limit still applies.
+ *
+ * @param {Request} request
+ * @param {{ trustProxy?: boolean | number, server?: import('bun').Server | null }} [options]
+ * @returns {string}
+ */
+export function getClientKey(request, options = {}) {
+  const address = clientAddress(request, options);
   if (address) {
-    return address.startsWith('::ffff:') ? address.slice(7) : address;
+    return clientNetwork(address);
   }
 
   if (!warnedNoClientIp) {

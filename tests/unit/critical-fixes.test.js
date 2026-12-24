@@ -249,6 +249,23 @@ describe('rate limiter client key', () => {
     );
   });
 
+  it('believes only the entries its own proxies added', () => {
+    // The visitor sent "1.1.1.1"; the proxy added the real address after it
+    const forged = spoofed('1.1.1.1, 198.51.100.9');
+    expect(getClientKey(forged, { trustProxy: true, server: fakeServer })).toBe('198.51.100.9');
+    const twoProxies = spoofed('1.1.1.1, 198.51.100.9, 10.0.0.2');
+    expect(getClientKey(twoProxies, { trustProxy: 2, server: fakeServer })).toBe('198.51.100.9');
+  });
+
+  it('counts one IPv6 customer once', () => {
+    const from = (address) =>
+      getClientKey(spoofed(''), { server: { requestIP: () => ({ address }) } });
+    expect(from('2001:db8:0:1::5')).toBe('2001:db8:0:1::/64');
+    expect(from('2001:0db8:0000:0001:ffff:1:2:3')).toBe('2001:db8:0:1::/64');
+    expect(from('2001:db8:0:2::5')).toBe('2001:db8:0:2::/64');
+    expect(from('::ffff:203.0.113.7')).toBe('203.0.113.7');
+  });
+
   it('cannot be bypassed by rotating forwarding headers', () => {
     const limiter = createRateLimiter({ maxRequests: 2, windowMs: 60000 });
     limiter(spoofed('1.1.1.1'), fakeServer);

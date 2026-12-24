@@ -8,10 +8,11 @@ every protection below is enabled for every route by default.
 
 - The `html` tagged template escapes interpolated values. Keep untrusted values
   out of raw HTML and review any direct use of `innerHTML`.
-- The server authentication utilities use sessions and Bun's password-hashing
-  support. Configure session cookies and HTTPS appropriately for deployment.
-- CSRF and rate-limit utilities are available in the server code; check their
-  APIs and explicitly wire them into the application where required.
+- Built-in accounts have login limits, two-factor codes, password reset, roles
+  and an audit log. See [Accounts, login and permissions](AUTHENTICATION.md),
+  including what they do not protect against.
+- Security headers, cross-site request blocking and an API rate limit are on by
+  default. See [Deployment](../DEPLOYMENT.md).
 - Middleware can validate requests or stop a request before the route handler.
 - SQL helpers accept bound parameters. Use them instead of concatenating
   untrusted data into SQL.

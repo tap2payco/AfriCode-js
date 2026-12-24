@@ -34,6 +34,7 @@ import {
   resolveDatabasePath,
   runInTransaction,
 } from './database.js';
+import { configureAuth } from './server/auth/settings.js';
 import { existsSync } from 'fs';
 import { extname, resolve } from 'path';
 import { pathToFileURL } from 'url';
@@ -96,7 +97,7 @@ export class BunHTTPServer {
     this.config = options.config || {};
     this.configLoaded = Boolean(options.config || options.configPath === false);
     if (this.configLoaded) {
-      configureDatabase(this.config.database, { root: this.projectRoot });
+      this.configureAccounts();
     }
     this.middleware = new MiddlewareManager();
     this.configMiddlewareRegistered = false;
@@ -133,6 +134,14 @@ export class BunHTTPServer {
     this.router = new FileSystemRouter(absolutePagesDir);
   }
 
+  configureAccounts() {
+    configureDatabase(this.config.database, { root: this.projectRoot });
+    configureAuth(this.config.auth, {
+      dev: this.dev,
+      trustProxy: this.config.security?.trustProxy,
+    });
+  }
+
   async loadProjectConfig() {
     if (this.configLoaded) {
       this.registerConfigMiddleware();
@@ -140,7 +149,7 @@ export class BunHTTPServer {
     }
 
     this.configLoaded = true;
-    configureDatabase(this.config.database, { root: this.projectRoot });
+    this.configureAccounts();
 
     if (!this.configPath || !existsSync(this.configPath)) {
       this.registerConfigMiddleware();
@@ -151,7 +160,7 @@ export class BunHTTPServer {
     const projectConfigModule = await import(moduleUrl);
     const projectConfig = projectConfigModule.default || projectConfigModule.config || {};
     this.config = { ...projectConfig, ...this.config };
-    configureDatabase(this.config.database, { root: this.projectRoot });
+    this.configureAccounts();
 
     if (!this.explicitPort && this.config.server?.port) {
       this.port = Number(this.config.server.port) || this.port;
@@ -256,6 +265,8 @@ export class BunHTTPServer {
       await this.server.stop(true);
     }
     this.server = null;
+    const { closeConnections } = await import('./sql.js');
+    await closeConnections();
     this.logger.info('server stopped');
   }
 
@@ -375,7 +386,7 @@ export class BunHTTPServer {
     // opt-in, and a project's own route of the same path takes precedence.
     if (!route && this.config.auth?.endpoints === true && pathname.startsWith('/api/auth/')) {
       const { handleAuthRequest } = await import('./server/auth-endpoints.js');
-      const authResponse = await handleAuthRequest(req, pathname);
+      const authResponse = await handleAuthRequest(req, pathname, server);
       if (authResponse) {
         return authResponse;
       }
@@ -482,6 +493,15 @@ export class BunHTTPServer {
       const response = this.normalizeResponse(result);
       return this.attachSessionCookie(response, sessionCookie);
     } catch (err) {
+      // requireUser() and requirePermission() throw answers meant for the visitor
+      if (err?.expose === true && typeof err.toResponse === 'function') {
+        const loginPage = this.config.auth?.pages?.login;
+        const answer =
+          err.statusCode === 401 && loginPage && !route.isApi
+            ? new Response(null, { status: 303, headers: { Location: loginPage } })
+            : err.toResponse();
+        return this.attachSessionCookie(answer, sessionCookie);
+      }
       context.logger.error('route error', { path: pathname, err });
       return this.attachSessionCookie(this.errorResponse(err, requestId), sessionCookie);
     }

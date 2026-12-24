@@ -6,6 +6,54 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Upgrading
+
+- **Everyone has to log in again once.** Sessions are now stored as hashes in a
+  new table. Accounts and passwords carry over.
+- `core/server/auth.js`: `login()` and `register()` throw an `AuthError` instead
+  of returning `{ error }`, and `login()` returns `{ mfaRequired, challenge }`
+  for accounts with two-factor on. `createSession` is now the async
+  `startSession`. `getCurrentUser` and `createAuthRequired` are gone from
+  `core/server/auth-endpoints.js`; use `getSessionUser` and `requireUser`.
+- The login cookie is now called `__Host-session_id`, or `session_id` in
+  development. On a network without HTTPS, set `auth.insecureCookies: true`.
+- `security.trustProxy: true` now reads the last `X-Forwarded-For` entry, not
+  the first. Behind two proxies set it to `2`.
+- Sign-up refuses easily guessed passwords, and the endpoints accept only
+  `application/json`.
+
+### Added
+
+- **PostgreSQL**: set `DATABASE_URL`. `core/sql.js` has one async API for SQLite
+  and PostgreSQL: a query builder with inserts, updates and deletes, tagged
+  template queries, and transactions that keep other requests out.
+  `africode migrate` works on both. See `docs/DATABASE.md`.
+- **Two-factor login** with authenticator apps and recovery codes.
+- **Password reset, email verification and password change**, using your own
+  email provider through `auth.sendEmail`.
+- **Roles and permissions**: `requirePermission(context, 'invoices:approve')`,
+  roles in the config or the database, and `africode user` to manage accounts.
+- **Audit log**: `audit()` and `readAudit()`.
+- A list of logged-in devices, with a way to end each one.
+- See `docs/AUTHENTICATION.md` for all of it, and for what it does not cover.
+
+### Security
+
+- Login had no limit of its own. Wrong passwords and codes are now limited per
+  account and address, in the database, across restarts and servers.
+- With `trustProxy` on, a visitor could choose their own address in
+  `X-Forwarded-For` and so avoid rate limits.
+- One IPv6 customer could avoid limits by changing address within their /64.
+- Session ids were stored in plain text; a leaked database allowed logging in.
+- Login took less time for unknown emails, which showed who had an account.
+- A session cookie set by a subdomain was accepted.
+- The demo `pages/api/auth.js` wrote passwords to the log.
+
+### Changed
+
+- The starters' `.env.example` lists the settings AfriCode reads. It used to
+  list `SESSION_SECRET` and `JWT_SECRET`, which did nothing.
+
 ## [6.1.0] - 2026-12-24
 
 A database safety release. It fixes data loss, transactions that were not

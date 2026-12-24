@@ -25,7 +25,9 @@ export const DEFAULT_DB_FILE = 'africode.sqlite';
 // Up to 6.0.1 accounts were stored here, inside the installed package.
 const LEGACY_PACKAGE_DB = fileURLToPath(new URL('../afriCode.db', import.meta.url));
 
-let configured = { filename: null, root: null };
+let configured = { filename: null, root: null, url: null, max: undefined };
+// Set while an async transaction (core/sql.js) is open on the shared connection
+let asyncTransaction = null;
 let shared = null;
 
 /**
@@ -35,12 +37,37 @@ let shared = null;
 export function configureDatabase(databaseConfig, { root = process.cwd() } = {}) {
   const client = databaseConfig?.client;
   const usable = !client || /^(bun:?)?sqlite3?$/i.test(client);
+  const url = databaseConfig?.url || null;
   const filename = usable ? databaseConfig?.connection?.filename || databaseConfig?.path : null;
-  configured = { filename: filename || null, root };
+  configured = { filename: filename || null, root, url, max: databaseConfig?.max };
+}
+
+/**
+ * The PostgreSQL URL this project uses, or null when it uses a SQLite file.
+ * DATABASE_URL wins over `database.url` in the config.
+ */
+export function databaseUrl() {
+  const url = process.env.DATABASE_URL || configured.url;
+  return url && !/^(sqlite|file):/i.test(url) ? url : null;
+}
+
+export function poolOptions() {
+  return configured.max ? { max: configured.max } : {};
+}
+
+/** Called by core/sql.js around an async transaction on the shared connection. */
+export function enterAsyncTransaction(storage) {
+  asyncTransaction = storage;
+  return () => {
+    asyncTransaction = null;
+  };
 }
 
 export function resolveDatabasePath() {
-  const file = process.env.DB_FILE || configured.filename || DEFAULT_DB_FILE;
+  const fromUrl = (process.env.DATABASE_URL || configured.url || '').match(
+    /^(?:sqlite|file):(?:\/\/)?(.+)$/i
+  )?.[1];
+  const file = fromUrl || process.env.DB_FILE || configured.filename || DEFAULT_DB_FILE;
   return file === ':memory:' ? file : resolve(configured.root || process.cwd(), file);
 }
 
@@ -61,6 +88,19 @@ export function openDatabase(path) {
 
 /** The project's shared connection, opened on first use. */
 export function getDatabase() {
+  if (databaseUrl()) {
+    throw new DatabaseError(
+      'This project uses PostgreSQL, which core/db.js cannot reach. Use database() from core/sql.js',
+      'CONNECT'
+    );
+  }
+  const caller = asyncTransaction?.getStore();
+  if (asyncTransaction && (!caller || caller.closed)) {
+    throw new DatabaseError(
+      'Another request has a transaction open on this connection. Use database() from core/sql.js, which waits for it',
+      'TRANSACTION'
+    );
+  }
   if (!shared) {
     const path = resolveDatabasePath();
     if (path !== ':memory:' && !existsSync(path) && existsSync(LEGACY_PACKAGE_DB)) {

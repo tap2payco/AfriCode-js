@@ -52,6 +52,7 @@ ${colors.bold}Commands:${colors.reset}
   ${colors.green}add${colors.reset}       Add a component (e.g., bun run ./bin/africode.js add sidebar)
   ${colors.green}create${colors.reset}    Create a new project (use --template starter, tailwind, react, or 3d)
   ${colors.green}migrate${colors.reset}   Run database migrations
+  ${colors.green}user${colors.reset}      Manage accounts and roles
   ${colors.green}lint${colors.reset}      Check project files for lint errors
   ${colors.green}audit${colors.reset}     Audit project structure and framework usage
   ${colors.green}test${colors.reset}      Run the project test suite

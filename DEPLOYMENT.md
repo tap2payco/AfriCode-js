@@ -28,14 +28,17 @@ assume a Node-only or edge runtime can run the Bun server unchanged.
 Bun through the same request pipeline as `africode dev`, so routes behave the
 same in both. It adds what a production process needs:
 
-| Setting                     | Default                                            | Notes                                             |
-| --------------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| `PORT`                      | `server.port` in `africode.config.js`, then `3000` |                                                   |
-| `HOST`                      | `server.host`, then `0.0.0.0`                      | `africode dev` binds to `127.0.0.1` instead       |
-| `SHUTDOWN_TIMEOUT_MS`       | `10000`                                            | Time allowed for in-flight requests after SIGTERM |
-| `DB_FILE`                   | `database` in the config, then `./africode.sqlite` | SQLite file for accounts, models and migrations   |
-| `AFRICODE_LOG_LEVEL`        | `info`                                             | `debug`, `info`, `warn` or `error`                |
-| `server.maxRequestBodySize` | 10 MB                                              | Larger request bodies are rejected                |
+| Setting                     | Default                                            | Notes                                              |
+| --------------------------- | -------------------------------------------------- | -------------------------------------------------- |
+| `PORT`                      | `server.port` in `africode.config.js`, then `3000` |                                                    |
+| `HOST`                      | `server.host`, then `0.0.0.0`                      | `africode dev` binds to `127.0.0.1` instead        |
+| `SHUTDOWN_TIMEOUT_MS`       | `10000`                                            | Time allowed for in-flight requests after SIGTERM  |
+| `DB_FILE`                   | `database` in the config, then `./africode.sqlite` | SQLite file for accounts, models and migrations    |
+| `DATABASE_URL`              | none                                               | PostgreSQL, instead of the SQLite file             |
+| `APP_URL`                   | none                                               | Public address, for links in account emails        |
+| `AUTH_SECRET`               | none                                               | Encrypts two-factor secrets; 32+ random characters |
+| `AFRICODE_LOG_LEVEL`        | `info`                                             | `debug`, `info`, `warn` or `error`                 |
+| `server.maxRequestBodySize` | 10 MB                                              | Larger request bodies are rejected                 |
 
 - **Health checks:** `GET /healthz` returns 200 while the process runs, and
   `GET /readyz` returns 200 until shutdown begins, then 503. Point the
@@ -78,7 +81,8 @@ docker run -p 3000:3000 --env-file .env -v app-data:/app/data my-app
   secret store), never in the image.
 - The database is `/app/data/app.db`. Without the `-v app-data:/app/data`
   volume, every new container starts with an empty one. If your `.env` sets
-  `DB_FILE`, keep it inside `data/`. Run a single replica per database file.
+  `DB_FILE`, keep it inside `data/`. Run a single replica per database file. To
+  run several, set `DATABASE_URL` to a PostgreSQL database.
 - Images built from a 6.0.x starter ignored `DB_FILE` for the built-in
   accounts. Copy the current `Dockerfile` when upgrading.
 - Set `BUN_VERSION` with `--build-arg` to pin a different Bun release.
@@ -94,14 +98,14 @@ Functions, Cloudflare Workers): the server needs a long-running Bun process.
 `BunHTTPServer` (so `africode dev` and `africode start`) applies these unless
 configured otherwise under `security` in `africode.config.js`:
 
-| Protection              | Default                                                                                                                        | Configure                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Security headers        | `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy` | `headers: false`, or `headers: { 'Header-Name': 'value' \| false }`    |
-| Content Security Policy | `base-uri 'self'; object-src 'none'; frame-ancestors 'self'`                                                                   | `contentSecurityPolicy: '…'` or `false`                                |
-| HSTS                    | Sent on HTTPS requests only                                                                                                    | Through a TLS-terminating proxy, set `trustProxy: true`                |
-| Cross-origin protection | POST/PUT/PATCH/DELETE sent by a browser from another site get 403                                                              | `crossOriginProtection: { allowedOrigins: [...] }` or `false`          |
-| API rate limit          | 300 requests per minute per client on `/api/*` in production; off in dev                                                       | `rateLimit: { windowMs, maxRequests }` or `false`                      |
-| Proxy headers           | Ignored                                                                                                                        | `trustProxy: true` only behind a proxy that overwrites `X-Forwarded-*` |
+| Protection              | Default                                                                                                                        | Configure                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Security headers        | `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy` | `headers: false`, or `headers: { 'Header-Name': 'value' \| false }` |
+| Content Security Policy | `base-uri 'self'; object-src 'none'; frame-ancestors 'self'`                                                                   | `contentSecurityPolicy: '…'` or `false`                             |
+| HSTS                    | Sent on HTTPS requests only                                                                                                    | Through a TLS-terminating proxy, set `trustProxy: true`             |
+| Cross-origin protection | POST/PUT/PATCH/DELETE sent by a browser from another site get 403                                                              | `crossOriginProtection: { allowedOrigins: [...] }` or `false`       |
+| API rate limit          | 300 requests per minute per client on `/api/*` in production; off in dev                                                       | `rateLimit: { windowMs, maxRequests }` or `false`                   |
+| Proxy headers           | Ignored                                                                                                                        | `trustProxy: 1`, or how many proxies of yours are in front          |
 
 The baseline CSP does not restrict scripts, so existing pages keep working.
 For full XSS protection, set a policy that lists your script and style
@@ -112,8 +116,12 @@ compares `Origin` with `Host`. Same-origin `fetch()` and form posts need no
 token, and requests without either header (curl, server-to-server webhooks)
 pass, because they cannot carry a visitor's cookies.
 
-Behind a load balancer, set `trustProxy: true` so rate limits apply per
-client rather than to the balancer's address.
+Behind a load balancer, set `trustProxy` to the number of proxies in front of
+the app (`true` means 1), so limits apply per client rather than to the
+balancer's address. Each proxy must add the address it saw to
+`X-Forwarded-For`. That many entries are read from the right; the rest were
+written by the client and could be forged. Do not let visitors reach the app
+around the proxy.
 
 ## Hosting considerations
 

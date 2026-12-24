@@ -49,14 +49,18 @@ provide hosting integrations or certify specific deployment platforms.
 
 ### Data & Persistence
 
-- **Primary Store**: Bun.SQLite (synchronous API, ultra-fast)
+- **Database**: SQLite by default, PostgreSQL when `DATABASE_URL` is set. Use
+  `database()` from `core/sql.js`, which is async and works on both.
+  `core/db.js` is SQLite only
 - **Migration System**: Bun-native SQL scripts in migrations/ folder
 - **Query Pattern**: Direct SQL with type-safe parameter binding
 - **Cache Layer**: In-memory Proxy objects with automatic expiry
 
 ### Security & Compliance
 
-- **Authentication**: Session-based (HttpOnly cookies + SameSite=Strict)
+- **Authentication**: Built in (`core/server/auth.js`). Protect a route with
+  `await requireUser(context)` or `await requirePermission(context, 'area:action')`.
+  Never write your own password, session or token code. See docs/AUTHENTICATION.md
 - **Hashing**: Argon2id (built into Bun)
 - **Fintech Compliance**: NIDA CIG signing implemented; TIPS submission and FIU
   filing are **not implemented** (scaffold — see the warning above)
@@ -84,8 +88,9 @@ AfriCode/
 │   ├── html.js                  # HTML template utilities
 │   ├── patterns.js              # SVG procedural generation
 │   ├── validation.js            # Input validation schemas
+│   ├── sql.js                   # Database API for SQLite and PostgreSQL
 │   ├── server/                  # Server utilities
-│   │   ├── auth.js              # Session management
+│   │   ├── auth.js              # Accounts, sessions, roles, permissions
 │   │   ├── db.js                # Database layer
 │   │   ├── render.js            # SSR template rendering
 │   │   └── router.js            # Route handler utilities
