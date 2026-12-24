@@ -8,7 +8,7 @@ every protection below is enabled for every route by default.
 
 - The `html` tagged template escapes interpolated values. Keep untrusted values
   out of raw HTML and review any direct use of `innerHTML`.
-- Built-in accounts have login limits, two-factor codes, password reset, roles
+- Built-in accounts have passkeys, login limits, two-factor codes, password reset, roles
   and an audit log. See [Accounts, login and permissions](AUTHENTICATION.md),
   including what they do not protect against.
 - Security headers, cross-site request blocking and an API rate limit are on by

@@ -8,7 +8,7 @@ import { clientOf } from './attempts.js';
 import { hashToken, newToken } from './crypto.js';
 import { permissionsOf } from './roles.js';
 import { accountsDatabase } from './schema.js';
-import { authSettings, usesInsecureCookies } from './settings.js';
+import { AuthError, authSettings, usesInsecureCookies } from './settings.js';
 
 const SEEN_EVERY_MS = 60_000;
 
@@ -80,7 +80,11 @@ export async function rememberDevice(userId, context) {
 }
 
 /** Start a session. Always a new token, so one planted before login is worthless. */
-export async function startSession(userId, context, { mfa = false } = {}) {
+export async function startSession(
+  userId,
+  context,
+  { mfa = false, passkeyAt = null, passwordAt = Date.now() } = {}
+) {
   const db = await accountsDatabase();
   const token = newToken();
   const now = Date.now();
@@ -91,7 +95,8 @@ export async function startSession(userId, context, { mfa = false } = {}) {
     created_at: now,
     last_seen_at: now,
     expires_at: now + authSettings().sessions.maxMs,
-    password_at: now,
+    password_at: passwordAt,
+    passkey_at: passkeyAt,
     mfa: mfa ? 1 : 0,
     ip,
     user_agent: userAgent,
@@ -113,9 +118,9 @@ export async function getSession(context) {
   const db = await accountsDatabase();
   const id = hashToken(token);
   const row = await db.get(
-    `SELECT s.created_at AS session_created_at, s.last_seen_at, s.expires_at, s.password_at, s.mfa,
+    `SELECT s.created_at AS session_created_at, s.last_seen_at, s.expires_at, s.password_at, s.passkey_at, s.proved_at, s.mfa,
             u.id, u.email, u.username, u.full_name, u.created_at,
-            a.email_verified_at, a.disabled_at, a.totp_enabled_at
+            a.email_verified_at, a.disabled_at, a.totp_enabled_at, a.passkey_only_at
      FROM auth_sessions s
      JOIN users u ON u.id = s.user_id
      LEFT JOIN auth_security a ON a.user_id = u.id
@@ -142,6 +147,8 @@ export async function getSession(context) {
     id,
     createdAt: Number(row.session_created_at),
     passwordAt: Number(row.password_at),
+    passkeyAt: row.passkey_at === null ? null : Number(row.passkey_at),
+    provedAt: row.proved_at === null ? null : Number(row.proved_at),
     mfa: Boolean(row.mfa),
     user: await describeUser(row),
   };
@@ -157,8 +164,24 @@ export async function describeUser(row) {
     created_at: row.created_at,
     email_verified: (row.email_verified_at ?? null) !== null,
     mfa_enabled: (row.totp_enabled_at ?? null) !== null,
+    passkey_only: (row.passkey_only_at ?? null) !== null,
     ...(await permissionsOf(row.id)),
   };
+}
+
+/**
+ * Update a session inside a transaction. Fails if it was ended a moment ago,
+ * and keeps it from ending until the transaction does.
+ */
+export async function holdSession(session, fields = {}) {
+  const db = await accountsDatabase();
+  const changes = await db
+    .table('auth_sessions')
+    .where('token_hash', session.id)
+    .update({ last_seen_at: Date.now(), ...fields });
+  if (changes !== 1) {
+    throw new AuthError('Log in again', 'NOT_AUTHENTICATED', 401);
+  }
 }
 
 /** Swap the token of a live session for a new one. */

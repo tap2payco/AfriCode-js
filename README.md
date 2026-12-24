@@ -185,7 +185,7 @@ See [the documentation page](marketing-site/docs.html) and
 - **Database:** SQLite by default, or PostgreSQL by setting `DATABASE_URL`, with
   one API and one migration command for both. See the
   [database guide](https://github.com/tap2payco/AfriCode-js/blob/main/docs/DATABASE.md).
-- **Accounts:** login with brute-force limits, two-factor codes, password reset,
+- **Accounts:** passkeys, login with brute-force limits, two-factor codes, password reset,
   roles and permissions, and an audit log. See
   [accounts and permissions](https://github.com/tap2payco/AfriCode-js/blob/main/docs/AUTHENTICATION.md).
 

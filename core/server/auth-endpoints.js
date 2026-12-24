@@ -5,11 +5,13 @@
  *   POST   register         { email, username, password, full_name }
  *   POST   login            { email, password } → user, or { mfaRequired, challenge }
  *   POST   login/verify     { challenge, code }
+ *   POST   passkeys/login/options    → { options }
+ *   POST   passkeys/login            { credential }
  *   POST   logout
  *   POST   logout-all       log out every device
  *   GET    me
  *   POST   refresh          swap the session for a new one
- *   POST   confirm          { password }, before a sensitive action
+ *   POST   confirm          { password, code } or { credential }, before a sensitive action
  *   POST   password         { current_password, new_password }
  *   POST   password/forgot  { email }
  *   POST   password/reset   { token, password }
@@ -20,17 +22,22 @@
  *   POST   mfa/setup        { password } → { secret, url }
  *   POST   mfa/enable       { code } → { recovery_codes }
  *   POST   mfa/disable      { password, code }
+ *   GET    passkeys
+ *   POST   passkeys/options          → { options }
+ *   POST   passkeys                  { credential, name }
+ *   DELETE passkeys/:id
+ *   POST   passkeys/confirm/options  → { options }, for confirm
+ *   POST   passkeys/only             { enabled } → { recovery_codes, passkeys }
  *
  * @module core/server/auth-endpoints
  */
 import {
   changePassword,
   completeLogin,
-  confirmPassword,
+  confirmIdentity,
   disableMfa,
   enableMfa,
   login,
-  markConfirmed,
   register,
   requestPasswordReset,
   resendVerification,
@@ -39,6 +46,17 @@ import {
   verifyEmail,
 } from './auth/accounts.js';
 import { audit, clientOf, countAttempt } from './auth/attempts.js';
+import {
+  addPasskey,
+  confirmWithPasskey,
+  listPasskeys,
+  loginWithPasskey,
+  newPasskeyOptions,
+  passkeyConfirmOptions,
+  passkeyLoginOptions,
+  removePasskey,
+  setPasskeyOnly,
+} from './auth/passkeys.js';
 import {
   clearSessionCookie,
   createSessionCookie,
@@ -132,7 +150,8 @@ export const handleLogin = endpoint(async (context, request) => {
   }
   const result = await login(email, password, context);
   if (result.mfaRequired) {
-    return reply({ mfaRequired: true, challenge: result.challenge });
+    const { challenge, passkeyOnly } = result;
+    return reply({ mfaRequired: true, passkeyOnly, challenge });
   }
   await endSession(context); // the session this browser had before, if any
   return loggedIn(result, 'Logged in successfully');
@@ -180,9 +199,12 @@ export const handleRefresh = endpoint(async (context) => {
 
 const handleConfirm = endpoint(async (context, request) => {
   const session = await currentSession(context);
-  const { password } = await readBody(request);
-  await confirmPassword(session.user.id, password, context);
-  await markConfirmed(session);
+  const { password, code, credential } = await readBody(request);
+  if (credential !== undefined) {
+    await confirmWithPasskey(session, credential, context);
+  } else {
+    await confirmIdentity(session, { password, code }, context);
+  }
   return reply({});
 });
 
@@ -246,7 +268,7 @@ const handleEndSession = endpoint(async (context) => {
 const handleMfaSetup = endpoint(async (context, request) => {
   const session = await currentSession(context);
   const { password } = await readBody(request);
-  return reply(await setupMfa(session.user.id, password, context));
+  return reply(await setupMfa(session, password, context));
 });
 
 const handleMfaEnable = endpoint(async (context, request) => {
@@ -260,6 +282,63 @@ const handleMfaDisable = endpoint(async (context, request) => {
   const { password, code } = await readBody(request);
   await disableMfa(session.user.id, password, code, context);
   return reply({ message: 'Two-factor login is off' });
+});
+
+const handlePasskeyLoginOptions = endpoint(async () => {
+  return reply({ options: await passkeyLoginOptions() });
+});
+
+const handlePasskeyLogin = endpoint(async (context, request) => {
+  const { credential } = await readBody(request);
+  const result = await loginWithPasskey(credential, context);
+  await endSession(context);
+  return loggedIn(result, 'Logged in successfully');
+});
+
+const handlePasskeys = endpoint(async (context) => {
+  const session = await currentSession(context);
+  return reply({ passkeys: await listPasskeys(session.user.id) });
+});
+
+const handlePasskeyOptions = endpoint(async (context) => {
+  return reply({ options: await newPasskeyOptions(await currentSession(context)) });
+});
+
+const handlePasskeyAdd = endpoint(async (context, request) => {
+  const session = await currentSession(context);
+  const { credential, name } = await readBody(request);
+  return reply(
+    { passkey: await addPasskey(session, credential, { name }, context) },
+    { status: 201 }
+  );
+});
+
+const handlePasskeyRemove = endpoint(async (context) => {
+  const session = await currentSession(context);
+  const id = new URL(context.request.url).pathname.split('/').pop();
+  await removePasskey(session, id, context);
+  return reply({ message: 'Passkey removed' });
+});
+
+const handlePasskeyConfirmOptions = endpoint(async (context) => {
+  return reply({ options: await passkeyConfirmOptions(await currentSession(context)) });
+});
+
+const handlePasskeyOnly = endpoint(async (context, request) => {
+  const session = await currentSession(context);
+  const { enabled } = await readBody(request);
+  if (typeof enabled !== 'boolean') {
+    throw new AuthError('Send enabled: true or false', 'INVALID_INPUT', 400);
+  }
+  const result = await setPasskeyOnly(session, enabled, context);
+  if (!result) {
+    return reply({});
+  }
+  // The list is the moment to notice a passkey that is not yours
+  return reply(
+    { recovery_codes: result.recoveryCodes, passkeys: await listPasskeys(session.user.id) },
+    { cookie: createSessionCookie(result.sessionId) }
+  );
 });
 
 const ROUTES = {
@@ -280,6 +359,13 @@ const ROUTES = {
   'POST mfa/setup': handleMfaSetup,
   'POST mfa/enable': handleMfaEnable,
   'POST mfa/disable': handleMfaDisable,
+  'GET passkeys': handlePasskeys,
+  'POST passkeys': handlePasskeyAdd,
+  'POST passkeys/options': handlePasskeyOptions,
+  'POST passkeys/login/options': handlePasskeyLoginOptions,
+  'POST passkeys/login': handlePasskeyLogin,
+  'POST passkeys/confirm/options': handlePasskeyConfirmOptions,
+  'POST passkeys/only': handlePasskeyOnly,
 };
 
 /**
@@ -290,9 +376,13 @@ const ROUTES = {
  */
 export async function handleAuthRequest(request, pathname, server = null) {
   const path = pathname.replace(/^\/api\/auth\//, '');
+  const removes = [
+    [/^sessions\/[a-f0-9]{64}$/, handleEndSession],
+    [/^passkeys\/[A-Za-z0-9_-]{1,1364}$/, handlePasskeyRemove],
+  ];
   const handler =
-    request.method === 'DELETE' && /^sessions\/[a-f0-9]{64}$/.test(path)
-      ? handleEndSession
+    request.method === 'DELETE'
+      ? removes.find(([pattern]) => pattern.test(path))?.[1]
       : Object.hasOwn(ROUTES, `${request.method} ${path}`) && ROUTES[`${request.method} ${path}`];
   return handler ? handler({ request, server }) : null;
 }
