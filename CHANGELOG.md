@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Removed
+
+- Unused demo pages (`v2-test`, `components_v2`, `nav-drawer-demo`), five
+  internal planning documents, and the superseded `website/` and
+  `showcase-site/` folders. None shipped in the npm package.
+
 ## [6.0.1] - 2026-12-22
 
 Makes the Bun requirement explicit and removes dead files from the package.

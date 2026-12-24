@@ -6,15 +6,7 @@ export default [
   js.configs.recommended,
   eslintConfigPrettier,
   {
-    ignores: [
-      'dist/',
-      'node_modules/',
-      '.husky/',
-      '**/dist/',
-      '**/node_modules/',
-      'showcase-site/',
-      'templates/',
-    ],
+    ignores: ['dist/', 'node_modules/', '.husky/', '**/dist/', '**/node_modules/', 'templates/'],
   },
   {
     languageOptions: {
