@@ -9,83 +9,109 @@ import { existsSync } from 'fs';
 import path from 'path';
 
 const ALLOWED_HOOKS = [
-    'onConfigLoad', 'onComponentRegister', 'onRouteRegister',
-    'onStateInit', 'onServerStart', 'onRequest', 'onResponse',
-    'onError', 'onCliCommandRegister',
+  'onConfigLoad',
+  'onComponentRegister',
+  'onRouteRegister',
+  'onStateInit',
+  'onServerStart',
+  'onRequest',
+  'onResponse',
+  'onError',
+  'onCliCommandRegister',
 ];
 
 export async function createPlugin(pluginName, args = []) {
-    if (!pluginName) {
-        console.error('✗ Please provide a plugin name: africode create plugin my-plugin');
-        process.exit(1);
-    }
+  if (!pluginName) {
+    console.error('✗ Please provide a plugin name: africode create plugin my-plugin');
+    process.exit(1);
+  }
 
-    const isMinimal = args.includes('--minimal');
-    const withTests = args.includes('--with-tests') || !isMinimal;
-    const hookFlagIdx = args.indexOf('--hook');
-    const selectedHooks = hookFlagIdx > -1
-        ? args[hookFlagIdx + 1]?.split(',').filter(h => ALLOWED_HOOKS.includes(h)) || ['onRequest', 'onResponse']
-        : ['onConfigLoad', 'onRequest', 'onResponse'];
+  const isMinimal = args.includes('--minimal');
+  const withTests = args.includes('--with-tests') || !isMinimal;
+  const hookFlagIdx = args.indexOf('--hook');
+  const selectedHooks =
+    hookFlagIdx > -1
+      ? args[hookFlagIdx + 1]?.split(',').filter((h) => ALLOWED_HOOKS.includes(h)) || [
+          'onRequest',
+          'onResponse',
+        ]
+      : ['onConfigLoad', 'onRequest', 'onResponse'];
 
-    const pluginDir = path.join(process.cwd(), pluginName);
+  const pluginDir = path.join(process.cwd(), pluginName);
 
-    if (existsSync(pluginDir)) {
-        console.error(`✗ Directory "${pluginName}" already exists`);
-        process.exit(1);
-    }
+  if (existsSync(pluginDir)) {
+    console.error(`✗ Directory "${pluginName}" already exists`);
+    process.exit(1);
+  }
 
-    console.log(`\n🔌 Scaffolding AfriCode Plugin: ${pluginName}\n`);
+  console.log(`\n🔌 Scaffolding AfriCode Plugin: ${pluginName}\n`);
 
-    // Create directory tree
-    await mkdir(path.join(pluginDir, 'src', 'hooks'), { recursive: true });
-    await mkdir(path.join(pluginDir, 'src', 'utils'), { recursive: true });
-    if (withTests) {await mkdir(path.join(pluginDir, 'tests'), { recursive: true });}
-    if (!isMinimal) {await mkdir(path.join(pluginDir, 'examples'), { recursive: true });}
+  // Create directory tree
+  await mkdir(path.join(pluginDir, 'src', 'hooks'), { recursive: true });
+  await mkdir(path.join(pluginDir, 'src', 'utils'), { recursive: true });
+  if (withTests) {
+    await mkdir(path.join(pluginDir, 'tests'), { recursive: true });
+  }
+  if (!isMinimal) {
+    await mkdir(path.join(pluginDir, 'examples'), { recursive: true });
+  }
 
-    // --- package.json ---
-    await writeFile(path.join(pluginDir, 'package.json'), JSON.stringify({
+  // --- package.json ---
+  await writeFile(
+    path.join(pluginDir, 'package.json'),
+    JSON.stringify(
+      {
         name: pluginName,
         version: '1.0.0',
         description: `AfriCode plugin: ${pluginName}`,
         type: 'module',
         main: 'index.js',
         scripts: {
-            test: 'bun test',
+          test: 'bun test',
         },
         keywords: ['africode', 'plugin', pluginName],
         license: 'MIT',
         peerDependencies: {
-            africode: '^3.0.0',
+          africode: '^3.0.0',
         },
-    }, null, 2));
+      },
+      null,
+      2
+    )
+  );
 
-    // --- manifest.js ---
-    await writeFile(path.join(pluginDir, 'src', 'manifest.js'),
-`export default {
+  // --- manifest.js ---
+  await writeFile(
+    path.join(pluginDir, 'src', 'manifest.js'),
+    `export default {
   name: '${pluginName}',
   version: '1.0.0',
   compatibleWith: '^3.0.0',
   hooks: ${JSON.stringify(selectedHooks)},
   critical: false,
 };
-`);
+`
+  );
 
-    // --- Hook files ---
-    for (const hook of selectedHooks) {
-        await writeFile(path.join(pluginDir, 'src', 'hooks', `${hook}.js`),
-`/**
+  // --- Hook files ---
+  for (const hook of selectedHooks) {
+    await writeFile(
+      path.join(pluginDir, 'src', 'hooks', `${hook}.js`),
+      `/**
  * ${hook} handler for ${pluginName}
  */
 export default async function ${hook}(ctx) {
   // Your plugin logic here
   ctx.logger?.info?.(\`[${pluginName}] ${hook} executed\`);
 }
-`);
-    }
+`
+    );
+  }
 
-    // --- Logger util ---
-    await writeFile(path.join(pluginDir, 'src', 'utils', 'logger.js'),
-`/**
+  // --- Logger util ---
+  await writeFile(
+    path.join(pluginDir, 'src', 'utils', 'logger.js'),
+    `/**
  * Simple structured logger for ${pluginName}
  */
 export const logger = {
@@ -93,24 +119,30 @@ export const logger = {
   warn: (msg) => console.warn(\`[WARN] \${msg}\`),
   error: (msg) => console.error(\`[ERROR] \${msg}\`),
 };
-`);
+`
+  );
 
-    // --- index.js ---
-    const hookImports = selectedHooks.map(h => `import ${h} from './src/hooks/${h}.js';`).join('\n');
-    const hookEntries = selectedHooks.map(h => `  ${h},`).join('\n');
-    await writeFile(path.join(pluginDir, 'index.js'),
-`import manifest from './src/manifest.js';
+  // --- index.js ---
+  const hookImports = selectedHooks
+    .map((h) => `import ${h} from './src/hooks/${h}.js';`)
+    .join('\n');
+  const hookEntries = selectedHooks.map((h) => `  ${h},`).join('\n');
+  await writeFile(
+    path.join(pluginDir, 'index.js'),
+    `import manifest from './src/manifest.js';
 ${hookImports}
 
 export default {
   manifest,
 ${hookEntries}
 };
-`);
+`
+  );
 
-    // --- plugin.config.js ---
-    await writeFile(path.join(pluginDir, 'plugin.config.js'),
-`/**
+  // --- plugin.config.js ---
+  await writeFile(
+    path.join(pluginDir, 'plugin.config.js'),
+    `/**
  * Plugin configuration defaults.
  * These can be overridden by the host application's config.
  */
@@ -118,12 +150,14 @@ export default {
   enabled: true,
   logLevel: 'info',
 };
-`);
+`
+  );
 
-    // --- Tests ---
-    if (withTests) {
-        await writeFile(path.join(pluginDir, 'tests', 'plugin.test.js'),
-`import { describe, it, expect } from 'bun:test';
+  // --- Tests ---
+  if (withTests) {
+    await writeFile(
+      path.join(pluginDir, 'tests', 'plugin.test.js'),
+      `import { describe, it, expect } from 'bun:test';
 import plugin from '../index.js';
 
 describe('${pluginName}', () => {
@@ -158,12 +192,14 @@ describe('${pluginName}', () => {
     }
   });
 });
-`);
-    }
+`
+    );
+  }
 
-    // --- README.md ---
-    await writeFile(path.join(pluginDir, 'README.md'),
-`# ${pluginName}
+  // --- README.md ---
+  await writeFile(
+    path.join(pluginDir, 'README.md'),
+    `# ${pluginName}
 
 An AfriCode Framework plugin.
 
@@ -173,7 +209,7 @@ Describe your plugin's purpose here.
 
 ## Supported Hooks
 
-${selectedHooks.map(h => `- \`${h}\``).join('\n')}
+${selectedHooks.map((h) => `- \`${h}\``).join('\n')}
 
 ## Install
 
@@ -203,15 +239,17 @@ Edit \`plugin.config.js\` to adjust defaults.
 | AfriCode Version | Plugin Version |
 |:---:|:---:|
 | ^3.0.0 | 1.0.0 |
-`);
+`
+  );
 
-    // --- Example usage ---
-    if (!isMinimal) {
-        await writeFile(path.join(pluginDir, 'examples', 'usage.js'),
-`/**
+  // --- Example usage ---
+  if (!isMinimal) {
+    await writeFile(
+      path.join(pluginDir, 'examples', 'usage.js'),
+      `/**
  * Example: registering ${pluginName} in an AfriCode app
  */
-import { AfriPluginRegistry } from 'africode/core/plugins/index.js';
+import { AfriPluginRegistry } from '@africode/core/core/plugins/index.js';
 import plugin from '../index.js';
 
 const registry = new AfriPluginRegistry();
@@ -220,22 +258,27 @@ registry.register(plugin.manifest, plugin);
 // Simulate a hook emission
 await registry.emit('onRequest', { req: {}, meta: {} });
 console.log('Plugin executed successfully!');
-`);
-    }
+`
+    );
+  }
 
-    console.log(`✓ Created ${pluginName}/`);
-    console.log(`  ├── package.json`);
-    console.log(`  ├── index.js`);
-    console.log(`  ├── plugin.config.js`);
-    console.log(`  ├── README.md`);
-    console.log(`  ├── src/`);
-    console.log(`  │   ├── manifest.js`);
-    console.log(`  │   ├── hooks/`);
-    selectedHooks.forEach(h => console.log(`  │   │   └── ${h}.js`));
-    console.log(`  │   └── utils/logger.js`);
-    if (withTests) {console.log(`  ├── tests/plugin.test.js`);}
-    if (!isMinimal) {console.log(`  └── examples/usage.js`);}
-    console.log(`\n🚀 Next steps:`);
-    console.log(`  cd ${pluginName}`);
-    console.log(`  bun test\n`);
+  console.log(`✓ Created ${pluginName}/`);
+  console.log(`  ├── package.json`);
+  console.log(`  ├── index.js`);
+  console.log(`  ├── plugin.config.js`);
+  console.log(`  ├── README.md`);
+  console.log(`  ├── src/`);
+  console.log(`  │   ├── manifest.js`);
+  console.log(`  │   ├── hooks/`);
+  selectedHooks.forEach((h) => console.log(`  │   │   └── ${h}.js`));
+  console.log(`  │   └── utils/logger.js`);
+  if (withTests) {
+    console.log(`  ├── tests/plugin.test.js`);
+  }
+  if (!isMinimal) {
+    console.log(`  └── examples/usage.js`);
+  }
+  console.log(`\n🚀 Next steps:`);
+  console.log(`  cd ${pluginName}`);
+  console.log(`  bun test\n`);
 }

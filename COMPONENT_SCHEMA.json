@@ -1312,7 +1312,7 @@
       "tagName": "af-react",
       "className": "AfriReact",
       "filePath": "components/react.js",
-      "description": "AfriCode React Interoperability Wrapper Mounts a React component tree inside an AfriCode Web Component's Shadow DOM. This allows teams to embed React views within AfriCode pages without replacing the framework's routing, build, or HMR systems. Usage: import { AfriReact } from 'africode/components...",
+      "description": "AfriCode React Interoperability Wrapper Mounts a React component tree inside an AfriCode Web Component's Shadow DOM. This allows teams to embed React views within AfriCode pages without replacing the framework's routing, build, or HMR systems. Usage: import { AfriReact } from '@africode/core/components...",
       "slots": [],
       "attributes": {
         "component": {

@@ -49,29 +49,29 @@ import { frameworkLog } from './logging.js';
 const DEFAULT_CONFIG = {
   validation: {
     trimStrings: false,
-    emptyAsNullDefault: false
+    emptyAsNullDefault: false,
   },
   security: {
     csrf: {
       enabled: true,
       excludePaths: [],
       sameSite: 'Strict',
-      secure: false
+      secure: false,
     },
     rateLimit: {
       enabled: true,
       windowMs: 60 * 1000,
       maxRequests: 60,
-      excludePaths: []
-    }
+      excludePaths: [],
+    },
   },
   hooks: {
     onValidationError: null,
     onSecurityViolation: null,
     onRateLimit: null,
     onDatabaseError: null,
-    onRequest: null
-  }
+    onRequest: null,
+  },
 };
 
 /** @type {AfriCodeConfig} */
@@ -86,8 +86,12 @@ let _initialized = false;
  * @returns {Object}
  */
 function deepClone(obj) {
-  if (obj === null || typeof obj !== 'object') {return obj;}
-  if (Array.isArray(obj)) {return obj.map(deepClone);}
+  if (obj === null || typeof obj !== 'object') {
+    return obj;
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(deepClone);
+  }
   const cloned = {};
   for (const key of Object.keys(obj)) {
     cloned[key] = deepClone(obj[key]);
@@ -129,7 +133,7 @@ function deepMerge(target, source) {
  * @returns {AfriCodeConfig} The resolved configuration
  *
  * @example
- * import { createFramework } from 'africode/core/config';
+ * import { createFramework } from '@africode/core/core/config';
  *
  * createFramework({
  *   validation: {
@@ -193,7 +197,9 @@ export function resetConfig() {
 export function emitValidationError(error) {
   const hook = _config.hooks?.onValidationError;
   if (typeof hook === 'function') {
-    try { hook(error); } catch (e) {
+    try {
+      hook(error);
+    } catch (e) {
       frameworkLog('error', '[AfriCode] Hook error in onValidationError:', e);
     }
   }
@@ -206,7 +212,9 @@ export function emitValidationError(error) {
 export function emitSecurityViolation(error) {
   const hook = _config.hooks?.onSecurityViolation;
   if (typeof hook === 'function') {
-    try { hook(error); } catch (e) {
+    try {
+      hook(error);
+    } catch (e) {
       frameworkLog('error', '[AfriCode] Hook error in onSecurityViolation:', e);
     }
   }
@@ -220,7 +228,9 @@ export function emitSecurityViolation(error) {
 export function emitRateLimit(key, request = null) {
   const hook = _config.hooks?.onRateLimit;
   if (typeof hook === 'function') {
-    try { hook(key, request); } catch (e) {
+    try {
+      hook(key, request);
+    } catch (e) {
       frameworkLog('error', '[AfriCode] Hook error in onRateLimit:', e);
     }
   }
@@ -233,7 +243,9 @@ export function emitRateLimit(key, request = null) {
 export function emitDatabaseError(error) {
   const hook = _config.hooks?.onDatabaseError;
   if (typeof hook === 'function') {
-    try { hook(error); } catch (e) {
+    try {
+      hook(error);
+    } catch (e) {
       frameworkLog('error', '[AfriCode] Hook error in onDatabaseError:', e);
     }
   }
@@ -246,7 +258,9 @@ export function emitDatabaseError(error) {
 export function emitRequest(request) {
   const hook = _config.hooks?.onRequest;
   if (typeof hook === 'function') {
-    try { hook(request); } catch (e) {
+    try {
+      hook(request);
+    } catch (e) {
       frameworkLog('error', '[AfriCode] Hook error in onRequest:', e);
     }
   }
@@ -261,5 +275,5 @@ export default {
   emitSecurityViolation,
   emitRateLimit,
   emitDatabaseError,
-  emitRequest
+  emitRequest,
 };

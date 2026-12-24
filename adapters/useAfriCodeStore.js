@@ -11,7 +11,7 @@
  * @module adapters/useAfriCodeStore
  *
  * @example
- * import { useAfriCodeStore } from 'africode/adapters/useAfriCodeStore.js';
+ * import { useAfriCodeStore } from '@africode/core/adapters/useAfriCodeStore.js';
  * import { appState } from '../state.js'; // an AfriCode reactive state
  *
  * function Counter() {
@@ -31,21 +31,21 @@ import { subscribe } from '../core/state.js';
  * @returns {Object} A snapshot of the state (triggers re-render on change)
  */
 export function useAfriCodeStore(state, selector) {
-    const [, forceUpdate] = useState(0);
-    const stateRef = useRef(state);
+  const [, forceUpdate] = useState(0);
+  const stateRef = useRef(state);
 
-    useEffect(() => {
-        const unsubscribe = subscribe(stateRef.current, () => {
-            forceUpdate(n => n + 1);
-        });
-        return unsubscribe;
-    }, []);
+  useEffect(() => {
+    const unsubscribe = subscribe(stateRef.current, () => {
+      forceUpdate((n) => n + 1);
+    });
+    return unsubscribe;
+  }, []);
 
-    if (typeof selector === 'function') {
-        return selector(state);
-    }
+  if (typeof selector === 'function') {
+    return selector(state);
+  }
 
-    return state;
+  return state;
 }
 
 export default useAfriCodeStore;
