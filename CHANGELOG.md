@@ -6,8 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-### Upgrading
+## [7.0.0] - 2026-12-24
 
+PostgreSQL support, and built-in accounts that stand up to password guessing,
+stolen databases and forged addresses, with two-factor login, roles and
+permissions. If you use the built-in accounts, upgrade: 6.1.0 has no limit of
+its own on wrong passwords.
+
+### Upgrading from 6.x
+
+- **From 6.0.1 or earlier, copy your accounts first.** See the first upgrade
+  note under 6.1.0.
 - **Everyone has to log in again once.** Sessions are now stored as hashes in a
   new table. Accounts and passwords carry over.
 - `core/server/auth.js`: `login()` and `register()` throw an `AuthError` instead
