@@ -22,7 +22,7 @@
 > See the Module status table in README.md for the full breakdown.
 
 **Last Updated**: October 6, 2026  
-**Framework Version**: 6.0.1  
+**Framework Version**: 6.1.0  
 **Deployment Direction**: Bun Runtime (v1.3.12+) on infrastructure that
 supports each application's runtime and data requirements. AfriCode does not
 provide hosting integrations or certify specific deployment platforms.
@@ -354,7 +354,7 @@ const assessment = await aml.evaluateTransaction(transaction, customer);
 
 ```json
 {
-  "version": "6.0.1",
+  "version": "6.1.0",
   "components": [
     {
       "tagName": "af-button",

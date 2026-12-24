@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-### Upgrading from 6.0.x
+## [6.1.0] - 2026-12-24
+
+A database safety release. It fixes data loss, transactions that were not
+atomic, and SQL injection through column names in the built-in database layer.
+**Read the first upgrade note before installing it.**
+
+### Upgrading from 6.0.1 or earlier
 
 - **Copy your accounts before you upgrade.** If you use the built-in accounts
   or `core/db.js`, they are in `node_modules/@africode/core/afriCode.db`, and
