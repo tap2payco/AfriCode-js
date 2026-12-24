@@ -28,7 +28,12 @@ import {
   securityHeadersFor,
 } from './server/security.js';
 import { EnhancedHMRMiddleware } from './enhanced-hmr.js';
-import { Database as BunSQLiteDatabase } from 'bun:sqlite';
+import {
+  configureDatabase,
+  openDatabase,
+  resolveDatabasePath,
+  runInTransaction,
+} from './database.js';
 import { existsSync } from 'fs';
 import { extname, resolve } from 'path';
 import { pathToFileURL } from 'url';
@@ -90,6 +95,9 @@ export class BunHTTPServer {
         : resolve(this.projectRoot, options.configPath || 'africode.config.js');
     this.config = options.config || {};
     this.configLoaded = Boolean(options.config || options.configPath === false);
+    if (this.configLoaded) {
+      configureDatabase(this.config.database, { root: this.projectRoot });
+    }
     this.middleware = new MiddlewareManager();
     this.configMiddlewareRegistered = false;
     this.port = Number(options.port ?? this.config.server?.port ?? 3000);
@@ -132,6 +140,7 @@ export class BunHTTPServer {
     }
 
     this.configLoaded = true;
+    configureDatabase(this.config.database, { root: this.projectRoot });
 
     if (!this.configPath || !existsSync(this.configPath)) {
       this.registerConfigMiddleware();
@@ -142,6 +151,7 @@ export class BunHTTPServer {
     const projectConfigModule = await import(moduleUrl);
     const projectConfig = projectConfigModule.default || projectConfigModule.config || {};
     this.config = { ...projectConfig, ...this.config };
+    configureDatabase(this.config.database, { root: this.projectRoot });
 
     if (!this.explicitPort && this.config.server?.port) {
       this.port = Number(this.config.server.port) || this.port;
@@ -640,8 +650,9 @@ export class BunHTTPServer {
 export class HotReloadEngine extends EnhancedHMRMiddleware {}
 
 export class BunDatabase {
-  constructor(dbPath = './afriCode.db') {
-    this.db = new BunSQLiteDatabase(dbPath, { create: true });
+  /** @param {string} [dbPath] - Default: ./afriCode.db if it exists (the old default), else the project database */
+  constructor(dbPath = existsSync('./afriCode.db') ? './afriCode.db' : resolveDatabasePath()) {
+    this.db = openDatabase(dbPath);
   }
 
   query(sql, params = []) {
@@ -657,7 +668,7 @@ export class BunDatabase {
   }
 
   transaction(callback) {
-    return this.db.transaction(callback)();
+    return runInTransaction(this.db, callback);
   }
 
   close() {
@@ -711,7 +722,9 @@ export class PerformanceMonitor {
 export async function initBunRuntime(config = {}) {
   const runtime = {
     server: new BunHTTPServer(config.server),
-    database: config.database ? new BunDatabase(config.database.path) : null,
+    database: config.database
+      ? new BunDatabase(config.database.path || config.database.connection?.filename)
+      : null,
     monitor: new PerformanceMonitor(),
     hotReload: config.hotReload ? new HotReloadEngine(config.hotReload) : null,
   };

@@ -1,71 +1,66 @@
 /**
- * AfriCode Migration Engine
- * 
- * Scans `migrations/` folder for .sql files and executes them.
- * Tracks applied migrations in `_migrations` table.
+ * `africode migrate`: apply the project's pending migrations to the same
+ * database the application uses (see core/database.js for which file).
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-import { Database } from "bun:sqlite";
-import fs from "fs";
-import path from "path";
+import { closeDatabase, configureDatabase, getDatabase, resolveDatabasePath } from '../database.js';
+import {
+  applyMigration,
+  ensureMigrationsTable,
+  pendingMigrations,
+  readMigration,
+} from '../migrations.js';
 
-export async function runMigrations() {
-    console.log("▶ Starting Database Migrations...");
+export async function runMigrations({ cwd = process.cwd() } = {}) {
+  console.log('▶ Starting Database Migrations...');
 
-    // Connect to DB (or create)
-    const db = new Database("africode.sqlite");
+  const configPath = join(cwd, 'africode.config.js');
+  if (existsSync(configPath)) {
+    const projectConfig = await import(pathToFileURL(configPath).href);
+    configureDatabase((projectConfig.default || projectConfig.config)?.database, { root: cwd });
+  }
 
-    // 1. Create Migration Table
-    db.run(`
-      CREATE TABLE IF NOT EXISTS _migrations (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT UNIQUE,
-        applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
+  const directory = join(cwd, 'migrations');
+  if (!existsSync(directory)) {
+    console.log('⚠ No `migrations` directory found. Skipping.');
+    return;
+  }
 
-    // 2. Scan Directory
-    const migrationDir = path.join(process.cwd(), "migrations");
-    if (!fs.existsSync(migrationDir)) {
-        console.log("⚠ No `migrations` directory found. Skipping.");
-        return;
+  console.log(`  Database: ${resolveDatabasePath()}`);
+  const legacy = join(cwd, 'africode.sqlite');
+  if (
+    existsSync(legacy) &&
+    resolveDatabasePath() !== legacy &&
+    !existsSync(resolveDatabasePath())
+  ) {
+    console.warn(
+      `⚠ Earlier versions migrated ${legacy}. Copy it to the path above first if it holds your data.`
+    );
+  }
+
+  const db = getDatabase();
+  try {
+    ensureMigrationsTable(db);
+    const pending = pendingMigrations(db, directory);
+    for (const file of pending) {
+      console.log(`... Applying: ${file}`);
+      try {
+        applyMigration(db, file, readMigration(directory, file));
+      } catch (err) {
+        console.error(`✗ Failed to apply ${file}:`, err.message);
+        process.exit(1); // Stop on error
+      }
+      console.log(`✓ Applied: ${file}`);
     }
-
-    const files = fs.readdirSync(migrationDir)
-        .filter(f => f.endsWith('.sql'))
-        .sort(); // Run in order (001_..., 002_...)
-
-    let appliedCount = 0;
-
-    for (const file of files) {
-        // Check if applied
-        const exists = db.query("SELECT id FROM _migrations WHERE name = ?").get(file);
-        if (exists) {
-            continue; // Skip
-        }
-
-        // Execute
-        console.log(`... Applying: ${file}`);
-        const sql = fs.readFileSync(path.join(migrationDir, file), "utf-8");
-
-        try {
-            // Run transaction
-            const transaction = db.transaction(() => {
-                db.run(sql);
-                db.run("INSERT INTO _migrations (name) VALUES (?)", [file]);
-            });
-            transaction();
-            console.log(`✓ Applied: ${file}`);
-            appliedCount++;
-        } catch (err) {
-            console.error(`✗ Failed to apply ${file}:`, err.message);
-            process.exit(1); // Stop on error
-        }
-    }
-
-    if (appliedCount === 0) {
-        console.log("✓ Database is up to date.");
-    } else {
-        console.log(`✓ Successfully applied ${appliedCount} migrations.`);
-    }
+    console.log(
+      pending.length === 0
+        ? '✓ Database is up to date.'
+        : `✓ Successfully applied ${pending.length} migrations.`
+    );
+  } finally {
+    closeDatabase();
+  }
 }

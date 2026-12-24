@@ -1,5 +1,8 @@
 import { beforeAll, beforeEach, afterAll, afterEach, expect } from 'bun:test';
 import { GlobalWindow } from 'happy-dom';
+// Tests use a throwaway database, never a file in the project.
+process.env.DB_FILE = ':memory:';
+
 const window = new GlobalWindow();
 globalThis.window = window;
 globalThis.document = window.document;

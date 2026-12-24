@@ -7,41 +7,102 @@
  * - null → accepted (nullable columns)
  * - "" (empty string) → rejected with error
  */
-import { Database } from "bun:sqlite";
+import { buildAssignments, getDatabase, runInTransaction } from './database.js';
 import { InvalidUrlError } from './errors.js';
 
-// Automatically creates/opens 'afriCode.db' in the project root
-const dbUrl = new URL('../afriCode.db', import.meta.url);
-const isWindows = typeof process !== 'undefined' && process.platform === 'win32';
-const dbPath = decodeURIComponent(isWindows ? dbUrl.pathname.replace(/^\//, '') : dbUrl.pathname);
-const db = new Database(dbPath, { create: true });
+// The connection each schema was last set up on, so that a reopened database
+// is set up again.
+let baseReady = null;
+let accountsReady = null;
+let catalogReady = null;
 
-// Enable WAL mode for better concurrency
-db.query("PRAGMA journal_mode = WAL;").run();
+/** The shared connection, with the users and sessions tables in place. */
+function connect() {
+  const db = getDatabase();
+  if (baseReady !== db) {
+    db.run(`
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT UNIQUE NOT NULL,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                full_name TEXT,
+                avatar_url TEXT,
+                bio TEXT,
+                theme TEXT DEFAULT 'africanity',
+                language TEXT DEFAULT 'en',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        `);
+    db.run(`
+            CREATE TABLE IF NOT EXISTS sessions (
+                id TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                expires_at DATETIME NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        `);
+    baseReady = db;
+  }
+  return db;
+}
 
-// Initialize schema
-initSchema();
+/**
+ * User and Session need columns that a project's own migration may not have
+ * created (migrations/001_initial_schema.sql has only email and password_hash).
+ * Add the missing ones; existing columns and rows are left alone.
+ */
+function ensureAccounts() {
+  const db = connect();
+  if (accountsReady === db) {
+    return;
+  }
+  const addMissing = (table, columns) => {
+    const existing = new Set(
+      db
+        .query(`PRAGMA table_info(${table})`)
+        .all()
+        .map((c) => c.name)
+    );
+    for (const [name, type] of Object.entries(columns)) {
+      if (!existing.has(name)) {
+        db.run(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+      }
+    }
+    return !existing.has('username');
+  };
+  runInTransaction(db, () => {
+    const usernameAdded = addMissing('users', {
+      username: 'TEXT',
+      full_name: 'TEXT',
+      avatar_url: 'TEXT',
+      bio: 'TEXT',
+      theme: "TEXT DEFAULT 'africanity'",
+      language: "TEXT DEFAULT 'en'",
+      created_at: 'DATETIME',
+      updated_at: 'DATETIME',
+    });
+    addMissing('sessions', { created_at: 'DATETIME' });
+    if (usernameAdded) {
+      db.run('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username)');
+    }
+  });
+  accountsReady = db;
+}
 
-function initSchema() {
-    // Users table
-    db.query(`
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            email TEXT UNIQUE NOT NULL,
-            username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            full_name TEXT,
-            avatar_url TEXT,
-            bio TEXT,
-            theme TEXT DEFAULT 'africanity',
-            language TEXT DEFAULT 'en',
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    `).run();
-
-    // Projects table
-    db.query(`
+/**
+ * Tables for the Project and Component models. Created only when those models
+ * are used, so an application can have its own `projects` or `components`.
+ */
+function ensureCatalog() {
+  ensureAccounts();
+  const db = connect();
+  if (catalogReady === db) {
+    return;
+  }
+  db.run(`
         CREATE TABLE IF NOT EXISTS projects (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
@@ -55,10 +116,8 @@ function initSchema() {
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (owner_id) REFERENCES users(id)
         )
-    `).run();
-
-    // Components table for storing custom components
-    db.query(`
+    `);
+  db.run(`
         CREATE TABLE IF NOT EXISTS components (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT UNIQUE NOT NULL,
@@ -71,18 +130,21 @@ function initSchema() {
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (author_id) REFERENCES users(id)
         )
-    `).run();
+    `);
+  catalogReady = db;
+}
 
-    // Sessions table for auth
-    db.query(`
-        CREATE TABLE IF NOT EXISTS sessions (
-            id TEXT PRIMARY KEY,
-            user_id INTEGER NOT NULL,
-            expires_at DATETIME NOT NULL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users(id)
-        )
-    `).run();
+/** Wrap a model so its tables exist before any operation runs. */
+function withSchema(ensure, model) {
+  return Object.fromEntries(
+    Object.entries(model).map(([name, fn]) => [
+      name,
+      (...args) => {
+        ensure();
+        return fn(...args);
+      },
+    ])
+  );
 }
 
 /**
@@ -95,159 +157,191 @@ function initSchema() {
  * @throws {InvalidUrlError} If any URL field contains an empty string or invalid URL
  */
 function validateUrlFields(data, urlFields) {
-    for (const field of urlFields) {
-        if (!(field in data)) {continue;}
-
-        const value = data[field];
-
-        // null is allowed (nullable columns)
-        if (value === null || value === undefined) {continue;}
-
-        // Empty string is strictly rejected
-        if (value === '') {
-            throw new InvalidUrlError(field, value);
-        }
-
-        // Must be a valid URL
-        try {
-            new URL(value);
-        } catch {
-            throw new InvalidUrlError(field, value);
-        }
+  for (const field of urlFields) {
+    if (!(field in data)) {
+      continue;
     }
+
+    const value = data[field];
+
+    // null is allowed (nullable columns)
+    if (value === null || value === undefined) {
+      continue;
+    }
+
+    // Empty string is strictly rejected
+    if (value === '') {
+      throw new InvalidUrlError(field, value);
+    }
+
+    // Must be a valid URL
+    try {
+      new URL(value);
+    } catch {
+      throw new InvalidUrlError(field, value);
+    }
+  }
 }
 
 /**
  * User Model Operations
  */
-export const User = {
-    create: (userData) => {
-        const { email, username, password_hash, full_name } = userData;
-        const result = run(`
+export const User = withSchema(ensureAccounts, {
+  create: (userData) => {
+    const { email, username, password_hash, full_name } = userData;
+    const result = run(
+      `
             INSERT INTO users (email, username, password_hash, full_name)
             VALUES (?, ?, ?, ?)
-        `, [email, username, password_hash, full_name]);
-        return result.lastInsertRowid;
-    },
+        `,
+      [email, username, password_hash, full_name]
+    );
+    return result.lastInsertRowid;
+  },
 
-    findById: (id) => get('SELECT * FROM users WHERE id = ?', [id]),
+  findById: (id) => get('SELECT * FROM users WHERE id = ?', [id]),
 
-    findByEmail: (email) => get('SELECT * FROM users WHERE email = ?', [email]),
+  findByEmail: (email) => get('SELECT * FROM users WHERE email = ?', [email]),
 
-    findByUsername: (username) => get('SELECT * FROM users WHERE username = ?', [username]),
+  findByUsername: (username) => get('SELECT * FROM users WHERE username = ?', [username]),
 
-    update: (id, updates) => {
-        // Validate URL fields strictly: no empty strings, only valid URLs or null
-        validateUrlFields(updates, ['avatar_url']);
+  update: (id, updates) => {
+    // Validate URL fields strictly: no empty strings, only valid URLs or null
+    validateUrlFields(updates, ['avatar_url']);
 
-        const fields = Object.keys(updates);
-        const values = Object.values(updates);
-        const setClause = fields.map(field => `${field} = ?`).join(', ');
-        const sql = `UPDATE users SET ${setClause}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`;
-        try {
-            console.log('DB User.update:', { sql, params: [...values, id] });
-            return run(sql, [...values, id]);
-        } catch (err) {
-            console.error('DB User.update error:', err, { sql, params: [...values, id] });
-            throw err;
-        }
-    }
-};
+    const { clause, values } = buildAssignments(updates);
+    const touch = 'updated_at' in updates ? '' : ', updated_at = CURRENT_TIMESTAMP';
+    return run(`UPDATE users SET ${clause}${touch} WHERE id = ?`, [...values, id]);
+  },
+});
 
 /**
  * Project Model Operations
  */
-export const Project = {
-    create: (projectData) => {
-        // Validate URL fields strictly: no empty strings, only valid URLs or null
-        validateUrlFields(projectData, ['repository_url', 'demo_url']);
+export const Project = withSchema(ensureCatalog, {
+  create: (projectData) => {
+    // Validate URL fields strictly: no empty strings, only valid URLs or null
+    validateUrlFields(projectData, ['repository_url', 'demo_url']);
 
-        const { name, description, owner_id, repository_url, demo_url, tags } = projectData;
-        const result = run(`
+    const { name, description, owner_id, repository_url, demo_url, tags } = projectData;
+    const result = run(
+      `
             INSERT INTO projects (name, description, owner_id, repository_url, demo_url, tags)
             VALUES (?, ?, ?, ?, ?, ?)
-        `, [name, description, owner_id, repository_url || null, demo_url || null, JSON.stringify(tags || [])]);
-        return result.lastInsertRowid;
-    },
+        `,
+      [
+        name,
+        description,
+        owner_id,
+        repository_url || null,
+        demo_url || null,
+        JSON.stringify(tags || []),
+      ]
+    );
+    return result.lastInsertRowid;
+  },
 
-    findByUser: (userId, limit = 50) => query(`
+  findByUser: (userId, limit = 50) =>
+    query(
+      `
         SELECT p.*, u.username as owner_username
         FROM projects p
         JOIN users u ON p.owner_id = u.id
         WHERE p.owner_id = ? OR p.is_public = 1
         ORDER BY p.created_at DESC
         LIMIT ?
-    `, [userId, limit]),
+    `,
+      [userId, limit]
+    ),
 
-    findById: (id) => get(`
+  findById: (id) =>
+    get(
+      `
         SELECT p.*, u.username as owner_username
         FROM projects p
         JOIN users u ON p.owner_id = u.id
         WHERE p.id = ?
-    `, [id])
-};
+    `,
+      [id]
+    ),
+});
 
 /**
  * Component Model Operations
  */
-export const Component = {
-    create: (componentData) => {
-        const { name, code, author_id, category, tags } = componentData;
-        const result = run(`
+export const Component = withSchema(ensureCatalog, {
+  create: (componentData) => {
+    const { name, code, author_id, category, tags } = componentData;
+    const result = run(
+      `
             INSERT INTO components (name, code, author_id, category, tags)
             VALUES (?, ?, ?, ?, ?)
-        `, [name, code, author_id, category, JSON.stringify(tags || [])]);
-        return result.lastInsertRowid;
-    },
+        `,
+      [name, code, author_id, category, JSON.stringify(tags || [])]
+    );
+    return result.lastInsertRowid;
+  },
 
-    findPublic: (limit = 100) => query(`
+  findPublic: (limit = 100) =>
+    query(
+      `
         SELECT c.*, u.username as author_username
         FROM components c
         JOIN users u ON c.author_id = u.id
         WHERE c.is_public = 1
         ORDER BY c.created_at DESC
         LIMIT ?
-    `, [limit]),
+    `,
+      [limit]
+    ),
 
-    findById: (id) => get(`
+  findById: (id) =>
+    get(
+      `
         SELECT c.*, u.username as author_username
         FROM components c
         JOIN users u ON c.author_id = u.id
         WHERE c.id = ?
-    `, [id])
-};
+    `,
+      [id]
+    ),
+});
 
 /**
  * Session Model Operations
  */
-export const Session = {
-    create: (sessionData) => {
-        const { id, user_id, expires_at } = sessionData;
-        return run(`
+export const Session = withSchema(ensureAccounts, {
+  create: (sessionData) => {
+    const { id, user_id, expires_at } = sessionData;
+    return run(
+      `
             INSERT INTO sessions (id, user_id, expires_at)
             VALUES (?, ?, ?)
-        `, [id, user_id, expires_at]);
-    },
+        `,
+      [id, user_id, expires_at]
+    );
+  },
 
-    findById: (id) => get(`
+  findById: (id) =>
+    get(
+      `
         SELECT s.*, u.username, u.email
         FROM sessions s
         JOIN users u ON s.user_id = u.id
-        WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-    `, [id]),
+        WHERE s.id = ? AND julianday(s.expires_at) > julianday('now')
+    `,
+      [id]
+    ),
 
-    update: (id, updates) => {
-        const fields = Object.keys(updates);
-        const values = Object.values(updates);
-        const setClause = fields.map(field => `${field} = ?`).join(', ');
-        const sql = `UPDATE sessions SET ${setClause} WHERE id = ?`;
-        return run(sql, [...values, id]);
-    },
+  update: (id, updates) => {
+    const { clause, values } = buildAssignments(updates);
+    return run(`UPDATE sessions SET ${clause} WHERE id = ?`, [...values, id]);
+  },
 
-    delete: (id) => run('DELETE FROM sessions WHERE id = ?', [id]),
+  delete: (id) => run('DELETE FROM sessions WHERE id = ?', [id]),
 
-    cleanup: () => run('DELETE FROM sessions WHERE expires_at <= CURRENT_TIMESTAMP')
-};
+  cleanup: () => run("DELETE FROM sessions WHERE julianday(expires_at) <= julianday('now')"),
+});
 
 /**
  * Execute a query and return all results
@@ -256,7 +350,9 @@ export const Session = {
  * @returns {Array} Array of row objects
  */
 export function query(sql, params = []) {
-    return db.query(sql).all(...params);
+  return connect()
+    .query(sql)
+    .all(...params);
 }
 
 /**
@@ -266,7 +362,9 @@ export function query(sql, params = []) {
  * @returns {Object} Single row object
  */
 export function get(sql, params = []) {
-    return db.query(sql).get(...params);
+  return connect()
+    .query(sql)
+    .get(...params);
 }
 
 /**
@@ -276,7 +374,37 @@ export function get(sql, params = []) {
  * @returns {Object} Result info (changes, lastInsertRowid)
  */
 export function run(sql, params = []) {
-    return db.query(sql).run(...params);
+  return connect()
+    .query(sql)
+    .run(...params);
 }
 
-export default { query, get, run, native: db, User, Project, Component, Session };
+/**
+ * Run several writes as one unit: all of them are saved, or none are.
+ *
+ *   transaction(() => {
+ *     run('INSERT INTO orders (item_id) VALUES (?)', [itemId]);
+ *     run('UPDATE stock SET qty = qty - 1 WHERE id = ?', [itemId]);
+ *   });
+ *
+ * @template T
+ * @param {() => T} fn - Synchronous function; throwing rolls everything back
+ * @returns {T} What `fn` returned
+ */
+export function transaction(fn) {
+  return runInTransaction(connect(), fn);
+}
+
+export default {
+  query,
+  get,
+  run,
+  transaction,
+  User,
+  Project,
+  Component,
+  Session,
+  get native() {
+    return connect();
+  },
+};
