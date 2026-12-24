@@ -5,7 +5,7 @@
 > modules to move money or represent that a person or transaction has been
 > screened.
 
-This page describes the current code in `@africode/core` 7.0.0. The presence
+This page describes the current code in `@africode/core` 7.1.0. The presence
 of a client class or configuration option does not mean that it is connected
 to a live service.
 

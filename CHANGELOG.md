@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [7.1.0] - 2026-12-24
+
+Passkeys, which a fake site cannot use, and two security fixes for the built-in
+accounts. If you use the built-in accounts, upgrade.
+
+### Upgrading from 7.0.0
+
+- Accounts and logins carry over. The new tables and columns are added to an
+  existing database the first time accounts are used.
+- With several servers, upgrade all of them before anyone turns password login
+  off: 7.0.0 does not know the setting and would accept the password.
+- Passkeys need `APP_URL` to be the `https://` address of the site. Choose
+  `auth.passkeys.rpId` before anyone makes one: it cannot be changed later.
+
 ### Added
 
 - **Passkeys**: log in with a fingerprint, face or PIN, with no email or
@@ -16,9 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `requireUser(context, { passkey: true })`, and the same option on
   `requirePermission()`, for actions that must not be open to phishing.
 - `auth.passkeys` for sharing passkeys between subdomains.
-- See `docs/AUTHENTICATION.md`. The new tables and columns are added to an
-  existing database the first time accounts are used. Upgrade every server
-  before anyone turns password login off.
+- See `docs/AUTHENTICATION.md` for how to use them.
 
 ### Changed
 

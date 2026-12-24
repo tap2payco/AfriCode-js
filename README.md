@@ -2,7 +2,7 @@
 
 **A Bun-native full-stack framework for pages, API routes, Web Components, and practical project starters.**
 
-[![Version](https://img.shields.io/badge/version-7.0.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-7.1.0-blue.svg)](package.json)
 [![Bun](https://img.shields.io/badge/Bun-%E2%89%A51.3.12-f9f1e1?logo=bun&logoColor=000)](https://bun.sh)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -32,7 +32,7 @@ inspectable tools and the freedom to choose where their applications run.
 Check what you are running with `africode version`.
 
 AfriCode is published as [`@africode/core`](https://www.npmjs.com/package/@africode/core).
-The repository's current package version is **7.0.0**.
+The repository's current package version is **7.1.0**.
 
 > **Upgrading from 6.0.1 or earlier with the built-in accounts?** Copy
 > `node_modules/@africode/core/afriCode.db` out first: installing a new version
@@ -47,7 +47,7 @@ The repository's current package version is **7.0.0**.
 Install the CLI and create a project:
 
 ```bash
-bun add --global @africode/core@7.0.0
+bun add --global @africode/core@7.1.0
 create-africode my-app
 cd my-app
 bun install
