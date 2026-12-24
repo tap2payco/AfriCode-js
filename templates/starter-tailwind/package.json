@@ -14,7 +14,7 @@
     "bun": ">=1.3.12"
   },
   "dependencies": {
-    "@africode/core": "^7.0.0"
+    "@africode/core": "^7.1.0"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.0.0",

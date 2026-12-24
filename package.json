@@ -1,6 +1,6 @@
 {
   "name": "@africode/core",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "description": "Bun-native full-stack framework with file-based routing, Web Components, API routes, and practical project starters",
   "module": "core/sdk.js",
   "main": "core/sdk.js",
