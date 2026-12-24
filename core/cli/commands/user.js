@@ -17,6 +17,7 @@ import {
   disableUser,
   enableUser,
   findUser,
+  listPasskeys,
   removeRole,
 } from '../../server/auth.js';
 import { newToken } from '../../server/auth/crypto.js';
@@ -31,7 +32,7 @@ const USAGE = `Usage:
   africode user revoke <email> <role>
   africode user disable <email>
   africode user enable <email>
-  africode user reset-2fa <email>                       for a lost phone`;
+  africode user reset-2fa <email>                       for a lost phone: removes codes and passkeys`;
 
 export async function manageUser([action, email, ...rest], { cwd = process.cwd() } = {}) {
   const configPath = join(cwd, 'africode.config.js');
@@ -111,6 +112,7 @@ async function perform(action, email, [value, ...more]) {
     `  status:         ${now.disabled ? 'disabled' : 'active'}`,
     `  email verified: ${now.email_verified ? 'yes' : 'no'}`,
     `  two-factor:     ${now.mfa_enabled ? 'on' : 'off'}`,
+    `  passkeys:       ${(await listPasskeys(now.id)).length}${now.passkey_only ? ' (password login is off)' : ''}`,
     `  roles:          ${now.roles.join(', ') || 'none'}`,
     `  permissions:    ${now.permissions.join(', ') || 'none'}`,
   ].join('\n');

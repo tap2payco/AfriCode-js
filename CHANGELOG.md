@@ -6,6 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Passkeys**: log in with a fingerprint, face or PIN, with no email or
+  password. A fake site cannot use them. `passkeys` in the browser SDK has
+  everything a login and settings page need, including autofill.
+- **Passkey-only accounts**: a person can turn password login off for their
+  account, with recovery codes as the way back in.
+- `requireUser(context, { passkey: true })`, and the same option on
+  `requirePermission()`, for actions that must not be open to phishing.
+- `auth.passkeys` for sharing passkeys between subdomains.
+- See `docs/AUTHENTICATION.md`. The new tables and columns are added to an
+  existing database the first time accounts are used. Upgrade every server
+  before anyone turns password login off.
+
+### Changed
+
+- `clearMfa()` and `africode user reset-2fa` also remove passkeys and log out
+  every device.
+- `POST /api/auth/confirm` also takes a two-factor `code`, needed before changing
+  passkeys when two-factor is on.
+- A password reset removes the account's passkeys, unless password login is off.
+
+### Security
+
+- Two-factor setup and password changes that were under way when a session was
+  ended no longer take effect. Someone with a stolen session and the password
+  could use them to replace a two-factor secret or stay logged in.
+
+### Fixed
+
+- Plugins made with `africode create-plugin`, and the examples in the docs,
+  imported from the old `africode` package instead of `@africode/core`.
+- The website said to run `bunx create-africode`, which does not exist on npm.
+
 ## [7.0.0] - 2026-12-24
 
 PostgreSQL support, and built-in accounts that stand up to password guessing,

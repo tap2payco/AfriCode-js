@@ -25,6 +25,11 @@ const DEFAULTS = {
   // Session cookies over plain http, outside development
   insecureCookies: false,
   roles: {},
+  // rpId: the domain passkeys belong to, by default the one in APP_URL. Set it
+  // to a parent domain to share them between subdomains. It cannot be changed
+  // later without losing everyone's passkeys.
+  // origins: other addresses that may use them, such as https://app.duka.example
+  passkeys: { rpId: null, origins: [] },
   pages: { login: null, resetPassword: '/reset-password', verifyEmail: '/verify-email' },
   passwords: { minLength: 8, checkBreached: false },
   sessions: { idleMs: 7 * DAY, maxMs: 30 * DAY },
@@ -74,7 +79,7 @@ export function configureAuth(options = {}, { dev = false, trustProxy = false } 
     if (!(key in DEFAULTS)) {
       // A misspelt security option must not be silently off
       console.warn(`[AfriCode] Unknown auth option "${key}" in africode.config.js`);
-    } else if (['pages', 'passwords', 'sessions', 'limits'].includes(key)) {
+    } else if (['pages', 'passwords', 'sessions', 'limits', 'passkeys'].includes(key)) {
       for (const name of Object.keys(value ?? {})) {
         if (!(name in DEFAULTS[key])) {
           console.warn(`[AfriCode] Unknown auth option "${key}.${name}" in africode.config.js`);
@@ -95,6 +100,7 @@ export function configureAuth(options = {}, { dev = false, trustProxy = false } 
   for (const [name, limit] of Object.entries(merged.limits)) {
     checkNumbers(`limits.${name}`, { max: limit.max, windowMs: limit.windowMs });
   }
+  checkPasskeys(merged);
   if (merged.requireVerifiedEmail && !merged.sendEmail && !dev) {
     throw new Error('auth.requireVerifiedEmail needs auth.sendEmail, or nobody could log in');
   }
@@ -113,6 +119,32 @@ function checkNumbers(where, values) {
   }
 }
 
+function checkPasskeys({ passkeys: { rpId, origins }, baseUrl }) {
+  if (!Array.isArray(origins)) {
+    throw new TypeError('auth.passkeys.origins must be a list');
+  }
+  for (const origin of origins) {
+    const valid =
+      typeof origin === 'string' &&
+      (/^android:apk-key-hash:[\w-]+$/.test(origin) ||
+        (URL.canParse(origin) &&
+          origin.startsWith('https://') &&
+          new URL(origin).origin === origin));
+    if (!valid) {
+      throw new TypeError(
+        `auth.passkeys.origins must be addresses like https://app.duka.example, not ${String(origin)}`
+      );
+    }
+  }
+  const site = process.env.APP_URL || baseUrl;
+  if (rpId !== null && site) {
+    const host = new URL(site).hostname;
+    if (host !== rpId && !host.endsWith(`.${rpId}`)) {
+      throw new Error(`auth.passkeys.rpId "${rpId}" must be ${host} or a domain it belongs to`);
+    }
+  }
+}
+
 export function authSettings() {
   return settings;
 }
@@ -122,13 +154,42 @@ export function usesInsecureCookies() {
   return settings.dev || settings.insecureCookies;
 }
 
+/** Public address of the site. Never from the request, whose Host can be forged. */
+function siteUrl() {
+  return process.env.APP_URL || settings.baseUrl || (settings.dev && 'http://localhost:3000');
+}
+
+/**
+ * The site passkeys belong to: the "relying party" in WebAuthn.
+ * @returns {{ rpId: string, isOurOrigin: (origin: string) => boolean }}
+ */
+export function passkeySite() {
+  const site = siteUrl();
+  const url = site ? new URL(site) : null;
+  const local = url?.hostname === 'localhost';
+  const isIp = url && (/^[\d.]+$/.test(url.hostname) || url.hostname.startsWith('['));
+  if (!url || isIp || (url.protocol !== 'https:' && !local)) {
+    console.error(
+      '[Auth] Passkeys need APP_URL to be the https:// address of the site, with a domain name'
+    );
+    throw new AuthError('Passkeys are not available', 'PASSKEYS_NOT_AVAILABLE', 503);
+  }
+  const allowed = new Set([url.origin, ...settings.passkeys.origins]);
+  const anyPort = settings.dev && local;
+  return {
+    rpId: settings.passkeys.rpId ?? url.hostname,
+    isOurOrigin: (origin) =>
+      allowed.has(origin) || (anyPort && /^http:\/\/localhost(:\d+)?$/.test(origin)),
+  };
+}
+
 /**
  * Build an emailed link. The address never comes from the request: a forged
  * Host header would put an attacker's site in a genuine email. The token goes
  * after #, which browsers do not send to servers, logs or other sites.
  */
 export function emailLink(page, token) {
-  const base = process.env.APP_URL || settings.baseUrl || (settings.dev && 'http://localhost:3000');
+  const base = siteUrl();
   if (!base) {
     throw new Error('Set APP_URL (or auth.baseUrl) to the public address of the site');
   }

@@ -30,6 +30,7 @@ import { accountsDatabase } from './schema.js';
 import {
   describeUser,
   endAllSessions,
+  holdSession,
   knownDevice,
   rememberDevice,
   startSession,
@@ -41,7 +42,8 @@ const TOKEN_LIFE = { mfa: 5 * MINUTE, reset: 30 * MINUTE, verify: 24 * 60 * MINU
 
 const ACCOUNT = `
   SELECT u.id, u.email, u.username, u.full_name, u.created_at, u.password_hash,
-         a.email_verified_at, a.disabled_at, a.totp_secret, a.totp_enabled_at
+         a.email_verified_at, a.disabled_at, a.totp_secret, a.totp_enabled_at,
+         a.passkey_only_at
   FROM users u LEFT JOIN auth_security a ON a.user_id = u.id`;
 
 // PostgreSQL cannot store a NUL, and no email or name has control characters
@@ -65,7 +67,7 @@ async function findByEmail(email) {
   );
 }
 
-async function findById(id) {
+export async function findById(id) {
   const db = await accountsDatabase();
   return db.get(`${ACCOUNT} WHERE u.id = ?`, [id]);
 }
@@ -75,7 +77,7 @@ async function findById(id) {
  * password changes and two-factor changes all do this, so that none of them
  * acts on something another has just changed.
  */
-async function lockAccount(id) {
+export async function lockAccount(id) {
   const db = await accountsDatabase();
   if (db.dialect === 'postgres') {
     // Separate from the read: a joined row would be the one from before the wait
@@ -90,7 +92,7 @@ export async function findUser(email) {
   return row ? { ...(await describeUser(row)), disabled: row.disabled_at !== null } : null;
 }
 
-async function setSecurity(userId, fields) {
+export async function setSecurity(userId, fields) {
   const db = await accountsDatabase();
   await db.run('INSERT INTO auth_security (user_id) VALUES (?) ON CONFLICT DO NOTHING', [userId]);
   await db.table('auth_security').where('user_id', userId).update(fields);
@@ -308,8 +310,9 @@ const invalid = () => new AuthError('Invalid credentials', 'INVALID_CREDENTIALS'
 /**
  * Check an email and password.
  *
- * @returns {Promise<{ user: object, sessionId: string, deviceCookie: string } | { mfaRequired: true, challenge: string }>}
- *   When mfaRequired, the person is not logged in until completeLogin().
+ * @returns {Promise<{ user: object, sessionId: string, deviceCookie: string } | { mfaRequired: true, passkeyOnly: boolean, challenge: string }>}
+ *   When mfaRequired, the person is not logged in until completeLogin(). When
+ *   passkeyOnly, that takes a recovery code; a passkey needs no password at all.
  */
 export async function login(email, password, context = null) {
   const { limits, requireVerifiedEmail } = authSettings();
@@ -352,9 +355,9 @@ export async function login(email, password, context = null) {
   if (requireVerifiedEmail && account.email_verified_at === null) {
     throw new AuthError('Confirm your email address first', 'EMAIL_NOT_VERIFIED', 403);
   }
-  if (account.totp_enabled_at !== null) {
+  if (account.totp_enabled_at !== null || account.passkey_only_at !== null) {
     const challenge = await ifUnchanged(account, () => issueToken('mfa', account.id));
-    return { mfaRequired: true, challenge };
+    return { mfaRequired: true, passkeyOnly: account.passkey_only_at !== null, challenge };
   }
   const result = await finishLogin(account, context, false);
   await clearAttempts(pair);
@@ -374,6 +377,7 @@ async function ifUnchanged(account, finish) {
       now &&
       now.password_hash === account.password_hash &&
       now.totp_enabled_at === account.totp_enabled_at &&
+      now.passkey_only_at === account.passkey_only_at &&
       now.disabled_at === null;
     if (!same) {
       throw invalid();
@@ -425,26 +429,44 @@ export async function confirmPassword(userId, password, context = null) {
   return account;
 }
 
-/** Record that the person behind a session has just entered their password. */
-export async function markConfirmed(session) {
-  const db = await accountsDatabase();
-  await db.run('UPDATE auth_sessions SET password_at = ? WHERE token_hash = ?', [
-    Date.now(),
-    session.id,
-  ]);
+/**
+ * Record that the person behind a session has just proved who they are. The
+ * password is enough for `recentMinutes`. Changing how the account logs in also
+ * takes the second factor, when there is one: a two-factor code, or a recovery
+ * code when only passkeys log in.
+ */
+export async function confirmIdentity(session, { password, code }, context = null) {
+  const needsPasskey = () => new AuthError('Use your passkey to continue', 'PASSKEY_REQUIRED', 403);
+  if (session.user.passkey_only && !code) {
+    throw needsPasskey();
+  }
+  const account = await confirmPassword(session.user.id, password, context);
+  if (account.passkey_only_at !== null && !code) {
+    throw needsPasskey();
+  }
+  const twoFactor = account.totp_enabled_at !== null || account.passkey_only_at !== null;
+  if (twoFactor && code) {
+    await checkSecondFactor(account, code, context);
+  }
+  const now = Date.now();
+  const proved = !twoFactor || code ? { proved_at: now } : {};
+  await ifUnchanged(account, () => holdSession(session, { password_at: now, ...proved }));
 }
 
 // ── Passwords ────────────────────────────────────────────────
 
 // With a reset token the email account decides. Without one, the password that
 // was checked must still be the current one, or an old password could undo a
-// reset. Returns what `finish` returns, saved together with the change.
-async function replacePassword(account, password, { token, finish } = {}) {
+// reset. Returns what `finish(account)` returns, saved together with the change.
+async function replacePassword(account, password, { token, session, finish } = {}) {
   await checkNewPassword(password, account);
   const passwordHash = await hashPassword(password);
   const db = await accountsDatabase();
   const result = await db.transaction(async () => {
     const now = await lockAccount(account.id);
+    if (session) {
+      await holdSession(session);
+    }
     if (token && (await takeToken('reset', token)) === null) {
       throw new AuthError('This link has expired or was already used', 'INVALID_TOKEN', 400);
     }
@@ -461,13 +483,20 @@ async function replacePassword(account, password, { token, finish } = {}) {
     // Whoever had the old password is out
     await endAllSessions(account.id);
     await db.run('DELETE FROM auth_tokens WHERE user_id = ?', [account.id]);
-    return finish?.();
+    await db.run('DELETE FROM auth_challenges WHERE user_id = ?', [account.id]);
+    if (token && now.passkey_only_at === null) {
+      // The owner is taking the account back, perhaps from someone who added
+      // a passkey of their own. With passkey-only on, the password logs nobody
+      // in, so a reset must not remove what does.
+      await db.run('DELETE FROM auth_passkeys WHERE user_id = ?', [account.id]);
+    }
+    return finish?.(now);
   });
   sendEmail({
     type: 'password-changed',
     to: account.email,
     subject: `Your ${authSettings().appName} password was changed`,
-    text: 'Your password was just changed and every device was logged out. If this was not you, use "Forgot password" now to take your account back.',
+    text: `Your password was just changed and every device was logged out.${token && account.passkey_only_at === null ? ' Any passkeys were removed; add yours again after logging in.' : ''} If this was not you, use "Forgot password" now to take your account back.`,
   });
   return result;
 }
@@ -476,7 +505,14 @@ async function replacePassword(account, password, { token, finish } = {}) {
 export async function changePassword(session, currentPassword, newPassword, context = null) {
   const account = await confirmPassword(session.user.id, currentPassword, context);
   const token = await replacePassword(account, newPassword, {
-    finish: () => startSession(account.id, context, { mfa: session.mfa }),
+    session,
+    finish: (now) =>
+      startSession(account.id, context, {
+        mfa: session.mfa,
+        passkeyAt: session.passkeyAt,
+        // With passkey-only on, a password must not count as proof of who this is
+        ...(now.passkey_only_at === null ? {} : { passwordAt: session.passwordAt }),
+      }),
   });
   await audit(context, 'password.changed', { userId: account.id });
   return token;
@@ -528,23 +564,25 @@ export async function resetPassword(token, newPassword, context = null) {
 
 const secretOwner = (userId) => `totp:${userId}`;
 
-async function checkSecondFactor(account, code, context) {
+async function checkSecondFactor(account, code, context, { setup = false } = {}) {
   const userId = account.id;
   const name = `mfa:${userId}`;
   await countAttempt(name, authSettings().limits.confirm, () =>
     audit(context, 'mfa.blocked', { userId })
   );
-  if (!(await useCode(account, typeof code === 'string' ? code.trim() : '', context))) {
+  if (!(await useCode(account, typeof code === 'string' ? code.trim() : '', context, setup))) {
     await audit(context, 'mfa.failed', { userId });
     throw new AuthError('Wrong code', 'INVALID_CODE', 401);
   }
   await clearAttempts(name);
 }
 
-async function useCode(account, code, context) {
+async function useCode(account, code, context, setup) {
   const db = await accountsDatabase();
   const digits = code.replaceAll(' ', '');
-  if (/^\d{6}$/.test(digits)) {
+  // A secret that was never turned on may be someone else's
+  const usesCodes = setup || (account.totp_enabled_at !== null && account.passkey_only_at === null);
+  if (usesCodes && /^\d{6}$/.test(digits)) {
     const step = matchTotp(decrypt(account.totp_secret, secretOwner(account.id)), digits);
     if (step === null) {
       return false;
@@ -568,23 +606,51 @@ async function useCode(account, code, context) {
 }
 
 /**
+ * Before adding a way to log in that outlives a password reset. Otherwise a
+ * stranger could sign up with someone's address and lock its real owner out.
+ */
+export function checkEmailIsTheirs(account) {
+  if (authSettings().sendEmail && account.email_verified_at === null) {
+    throw new AuthError('Confirm your email address first', 'EMAIL_NOT_VERIFIED', 403);
+  }
+}
+
+/** Replace a user's recovery codes. Returns the new ones, which cannot be shown again. */
+export async function replaceRecoveryCodes(userId) {
+  const codes = newRecoveryCodes();
+  const db = await accountsDatabase();
+  await db.run('DELETE FROM auth_recovery_codes WHERE user_id = ?', [userId]);
+  await db.table('auth_recovery_codes').insert(
+    codes.map((value) => ({
+      user_id: userId,
+      code_hash: hashToken(normalizeRecoveryCode(value)),
+    }))
+  );
+  return codes;
+}
+
+/**
  * Begin two-factor setup.
  * @returns {Promise<{ secret: string, url: string }>} show `url` as a QR code
  */
-export async function setupMfa(userId, password, context = null) {
+export async function setupMfa(session, password, context = null) {
+  const userId = session.user.id;
   const account = await confirmPassword(userId, password, context);
   if (account.totp_enabled_at !== null) {
     throw new AuthError('Two-factor login is already on', 'MFA_ALREADY_ON', 409);
   }
-  if (authSettings().sendEmail && account.email_verified_at === null) {
-    // Otherwise a stranger could sign up with someone's address and lock its
-    // real owner out for good
-    throw new AuthError('Confirm your email address first', 'EMAIL_NOT_VERIFIED', 403);
+  if (account.passkey_only_at !== null) {
+    throw new AuthError('Passkeys already protect this account', 'PASSKEY_ONLY', 409);
   }
+  checkEmailIsTheirs(account);
   const bytes = randomBytes(20);
-  await setSecurity(userId, {
-    totp_secret: encrypt(bytes, secretOwner(userId)),
-    totp_last_step: null,
+  // Checking the password took a while: the owner may have locked down since
+  await ifUnchanged(account, async () => {
+    await holdSession(session);
+    await setSecurity(userId, {
+      totp_secret: encrypt(bytes, secretOwner(userId)),
+      totp_last_step: null,
+    });
   });
   const secret = toBase32(bytes);
   const issuer = encodeURIComponent(authSettings().appName);
@@ -611,28 +677,20 @@ export async function enableMfa(session, code, context = null) {
   if (typeof code !== 'string' || !/^\s*\d{3} ?\d{3}\s*$/.test(code)) {
     throw new AuthError('Enter the 6-digit code from your app', 'INVALID_CODE', 401);
   }
-  await checkSecondFactor(account, code, context);
-  const codes = newRecoveryCodes();
+  await checkSecondFactor(account, code, context, { setup: true });
   const db = await accountsDatabase();
-  await db.transaction(async () => {
-    await lockAccount(userId);
-    // The session may have been ended while the code was being checked
-    const { changes } = await db.run('UPDATE auth_sessions SET mfa = 1 WHERE token_hash = ?', [
-      session.id,
-    ]);
-    if (changes !== 1) {
-      throw new AuthError('Log in again', 'NOT_AUTHENTICATED', 401);
+  const codes = await db.transaction(async () => {
+    const now = await lockAccount(userId);
+    if (now.totp_secret !== account.totp_secret) {
+      throw new AuthError('Start two-factor setup again', 'MFA_NOT_STARTED', 400);
     }
+    // The session may have been ended while the code was being checked
+    await holdSession(session, { mfa: 1, proved_at: null });
     await setSecurity(userId, { totp_enabled_at: Date.now() });
-    await db.run('DELETE FROM auth_recovery_codes WHERE user_id = ?', [userId]);
-    await db.table('auth_recovery_codes').insert(
-      codes.map((value) => ({
-        user_id: userId,
-        code_hash: hashToken(normalizeRecoveryCode(value)),
-      }))
-    );
     await db.run('DELETE FROM auth_tokens WHERE user_id = ?', [userId]);
+    await db.run('DELETE FROM auth_challenges WHERE user_id = ?', [userId]);
     await endAllSessions(userId, { except: session.id });
+    return replaceRecoveryCodes(userId);
   });
   await audit(context, 'mfa.enabled', { userId });
   return codes;
@@ -645,7 +703,14 @@ export async function disableMfa(userId, password, code, context = null) {
     return;
   }
   await checkSecondFactor(account, code, context);
-  await clearMfa(userId);
+  const db = await accountsDatabase();
+  await db.transaction(async () => {
+    const now = await lockAccount(userId);
+    if (now.passkey_only_at === null) {
+      await setSecurity(userId, NO_TOTP);
+      await db.run('DELETE FROM auth_recovery_codes WHERE user_id = ?', [userId]);
+    }
+  });
   await audit(context, 'mfa.disabled', { userId });
   sendEmail({
     type: 'mfa-disabled',
@@ -655,12 +720,22 @@ export async function disableMfa(userId, password, code, context = null) {
   });
 }
 
-/** Turn two-factor off for someone who lost both phone and codes. For admins. */
+export const NO_TOTP = { totp_secret: null, totp_enabled_at: null, totp_last_step: null };
+
+/**
+ * Remove two-factor and passkeys, for someone who lost their devices and
+ * codes, and log out every device. The password alone logs in again, so check
+ * who is asking. For admins.
+ */
 export async function clearMfa(userId) {
   const db = await accountsDatabase();
   await db.transaction(async () => {
-    await setSecurity(userId, { totp_secret: null, totp_enabled_at: null, totp_last_step: null });
-    await db.run('DELETE FROM auth_recovery_codes WHERE user_id = ?', [userId]);
+    await lockAccount(userId);
+    await setSecurity(userId, { ...NO_TOTP, passkey_only_at: null });
+    for (const table of ['auth_recovery_codes', 'auth_passkeys', 'auth_challenges']) {
+      await db.run(`DELETE FROM ${table} WHERE user_id = ?`, [userId]);
+    }
+    await endAllSessions(userId);
   });
 }
 

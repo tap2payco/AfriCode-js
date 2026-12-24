@@ -3,7 +3,7 @@
  * create-africode
  *
  * Scaffolds a new AfriCode project by copying the live framework files.
- * usage: bunx create-africode my-app
+ * usage: bunx --package @africode/core create-africode my-app
  *
  * @module bin/create-africode
  */

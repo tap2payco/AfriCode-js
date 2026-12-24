@@ -219,7 +219,7 @@ this.shadowRoot.querySelector('.form'); // ✅ Encapsulated
 
 ```javascript
 // core/state.js provides createReactiveState (CORRECT)
-import { createReactiveState } from 'africode/core/state.js';
+import { createReactiveState } from '@africode/core/core/state.js';
 
 export const appState = createReactiveState({
   user: null,
@@ -425,7 +425,7 @@ const assessment = await aml.evaluateTransaction(transaction, customer);
 
 ```javascript
 // ❌ OLD: Library pattern (user calls your code)
-import { PaymentForm } from 'africode/components';
+import { PaymentForm } from '@africode/core/components';
 const form = new PaymentForm();
 
 // ✅ NEW: Framework pattern (framework owns lifecycle)

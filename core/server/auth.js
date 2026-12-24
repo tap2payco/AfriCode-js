@@ -30,6 +30,17 @@ export {
   requestPasswordReset,
   resetPassword,
 } from './auth/accounts.js';
+export {
+  addPasskey,
+  confirmWithPasskey,
+  listPasskeys,
+  loginWithPasskey,
+  newPasskeyOptions,
+  passkeyConfirmOptions,
+  passkeyLoginOptions,
+  removePasskey,
+  setPasskeyOnly,
+} from './auth/passkeys.js';
 export { hashPassword, verifyPassword } from './auth/passwords.js';
 export { assignRole, can, defineRole, removeRole } from './auth/roles.js';
 export {
@@ -54,12 +65,14 @@ export async function getSessionUser(context) {
  * a route that forgets to check the result is still protected.
  *
  * @param {object} context
- * @param {{ mfa?: boolean, recentMinutes?: number }} [options]
- *   mfa: the person must have used two-factor for this login.
- *   recentMinutes: they must have entered their password this recently
- *   (POST /api/auth/confirm), for payments and other sensitive actions.
+ * @param {{ mfa?: boolean, passkey?: boolean, recentMinutes?: number }} [options]
+ *   mfa: the person must have used two-factor, or a passkey, for this login.
+ *   passkey: they must have used a passkey, which cannot be phished.
+ *   recentMinutes: they must have entered their password, or used a passkey,
+ *   this recently (POST /api/auth/confirm), for payments and other sensitive
+ *   actions. With `passkey`, only the passkey counts.
  */
-export async function requireUser(context, { mfa = false, recentMinutes } = {}) {
+export async function requireUser(context, { mfa = false, passkey = false, recentMinutes } = {}) {
   const session = await getSession(context);
   if (!session) {
     throw new AuthError('Authentication required', 'NOT_AUTHENTICATED', 401);
@@ -67,7 +80,11 @@ export async function requireUser(context, { mfa = false, recentMinutes } = {}) 
   if (mfa && !session.mfa) {
     throw new AuthError('Two-factor login is required', 'MFA_REQUIRED', 403);
   }
-  if (recentMinutes !== undefined && Date.now() - session.passwordAt > recentMinutes * 60_000) {
+  const oldest = recentMinutes === undefined ? 0 : Date.now() - recentMinutes * 60_000;
+  if (passkey && (session.passkeyAt === null || session.passkeyAt < oldest)) {
+    throw new AuthError('Use your passkey to continue', 'PASSKEY_REQUIRED', 403);
+  }
+  if (recentMinutes !== undefined && session.passwordAt < oldest) {
     throw new AuthError('Enter your password again', 'PASSWORD_REQUIRED', 403);
   }
   return session.user;
