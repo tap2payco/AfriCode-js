@@ -31,7 +31,7 @@ export function raw(sql) {
   return new RawSql(sql);
 }
 
-class RawSql {
+export class RawSql {
   constructor(sql) {
     this.sql = String(sql);
   }
@@ -107,6 +107,7 @@ export class QueryBuilder {
     this.orderByClause = null;
     this.limitClause = null;
     this.offsetClause = null;
+    this.noLimit = '-1'; // SQLite has no OFFSET without LIMIT
     this.bindings = [];
   }
 
@@ -138,21 +139,23 @@ export class QueryBuilder {
     const value = condition.at(-1);
     let operator = condition.length > 1 ? checkedOperator(condition[0]) : '=';
     let placeholder = '?';
+    let constant = null;
 
     if (operator === 'IN' || operator === 'NOT IN') {
       if (!Array.isArray(value)) {
         throw new DatabaseError(`${operator} needs an array`, 'QUERY');
       }
+      if (value.length === 0) {
+        // PostgreSQL has no empty list
+        constant = operator === 'IN' ? '1 = 0' : '1 = 1';
+      }
       placeholder = `(${value.map(() => '?').join(', ')})`;
       this.bindings.push(...value);
-    } else {
+    } else if (value === null && ['=', '==', 'IS', '!=', '<>', 'IS NOT'].includes(operator)) {
       // `= NULL` is never true in SQL
-      if (value === null && (operator === '=' || operator === '==')) {
-        operator = 'IS';
-      }
-      if (value === null && (operator === '!=' || operator === '<>')) {
-        operator = 'IS NOT';
-      }
+      operator = ['=', '==', 'IS'].includes(operator) ? 'IS' : 'IS NOT';
+      placeholder = 'NULL';
+    } else {
       this.bindings.push(value);
     }
 
@@ -161,6 +164,7 @@ export class QueryBuilder {
       operator,
       value,
       placeholder,
+      constant,
       or,
     });
     return this;
@@ -199,7 +203,7 @@ export class QueryBuilder {
     if (order !== 'ASC' && order !== 'DESC') {
       throw new DatabaseError(`Invalid sort direction: ${JSON.stringify(direction)}`, 'QUERY');
     }
-    this.orderByClause = `${checked(field, COLUMN, 'column name')} ${order}`;
+    this.orderByClause = `${this.nameSql(checked(field, COLUMN, 'column name'))} ${order}`;
     return this;
   }
 
@@ -219,44 +223,61 @@ export class QueryBuilder {
     return this;
   }
 
+  /** How a checked name is written into the SQL. PostgreSQL overrides this. */
+  nameSql(name) {
+    return name;
+  }
+
+  fromSql() {
+    const joins = this.joinClauses.map(
+      (join) =>
+        ` ${join.type} JOIN ${this.nameSql(join.table)} ON ${this.nameSql(join.field1)} ${join.operator} ${this.nameSql(join.field2)}`
+    );
+    return ` FROM ${this.table}${joins.join('')}`;
+  }
+
+  whereSql() {
+    if (this.whereConditions.length === 0) {
+      return '';
+    }
+    const conditions = this.whereConditions.map((cond, idx) => {
+      const prefix = idx > 0 && cond.or ? 'OR' : idx > 0 ? 'AND' : '';
+      const test =
+        cond.constant ?? `${this.nameSql(cond.field)} ${cond.operator} ${cond.placeholder}`;
+      return `${prefix} ${test}`.trim();
+    });
+    return ` WHERE ${conditions.join(' ')}`;
+  }
+
   /**
    * Build SQL query
    */
   build() {
-    let sql = `SELECT ${this.selectFields.join(', ')} FROM ${this.table}`;
+    const fields = this.selectFields.map((field) => this.nameSql(field)).join(', ');
+    let sql = `SELECT ${fields}${this.fromSql()}${this.whereSql()}`;
 
-    // Add JOINs
-    for (const join of this.joinClauses) {
-      sql += ` ${join.type} JOIN ${join.table} ON ${join.field1} ${join.operator} ${join.field2}`;
-    }
-
-    // Add WHERE conditions
-    if (this.whereConditions.length > 0) {
-      const conditions = this.whereConditions.map((cond, idx) => {
-        const prefix = idx > 0 && cond.or ? 'OR' : idx > 0 ? 'AND' : '';
-        return `${prefix} ${cond.field} ${cond.operator} ${cond.placeholder}`.trim();
-      });
-      sql += ` WHERE ${conditions.join(' ')}`;
-    }
-
-    // Add ORDER BY
     if (this.orderByClause) {
       sql += ` ORDER BY ${this.orderByClause}`;
     }
 
-    // Add LIMIT
     if (this.limitClause !== null) {
       sql += ` LIMIT ${this.limitClause}`;
     } else if (this.offsetClause !== null) {
-      sql += ' LIMIT -1'; // SQLite has no OFFSET without LIMIT
+      sql += ` LIMIT ${this.noLimit}`;
     }
 
-    // Add OFFSET
     if (this.offsetClause !== null) {
       sql += ` OFFSET ${this.offsetClause}`;
     }
 
     return { sql, bindings: this.bindings };
+  }
+
+  buildCount() {
+    return {
+      sql: `SELECT COUNT(*) as count${this.fromSql()}${this.whereSql()}`,
+      bindings: this.bindings,
+    };
   }
 
   /**
@@ -279,20 +300,8 @@ export class QueryBuilder {
    * Execute query and get count
    */
   count() {
-    const { selectFields, orderByClause, limitClause, offsetClause } = this;
-    Object.assign(this, {
-      selectFields: ['COUNT(*) as count'],
-      orderByClause: null,
-      limitClause: null,
-      offsetClause: null,
-    });
-    let result;
-    try {
-      result = this.first();
-    } finally {
-      Object.assign(this, { selectFields, orderByClause, limitClause, offsetClause });
-    }
-    return result?.count || 0;
+    const { sql, bindings } = this.buildCount();
+    return dbGet(sql, bindings)?.count || 0;
   }
 
   /**

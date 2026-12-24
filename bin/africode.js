@@ -37,6 +37,11 @@ async function run() {
       await runMigrations();
       break;
     }
+    case 'user': {
+      const { manageUser } = await import('../core/cli/commands/user.js');
+      await manageUser(args.slice(1));
+      break;
+    }
     case 'new':
     case 'create':
     case 'init': {

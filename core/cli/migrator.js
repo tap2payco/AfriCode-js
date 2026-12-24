@@ -1,15 +1,23 @@
 /**
  * `africode migrate`: apply the project's pending migrations to the same
- * database the application uses (see core/database.js for which file).
+ * database the application uses: PostgreSQL when DATABASE_URL is set, otherwise
+ * the project's SQLite file (see core/database.js for which one).
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { closeDatabase, configureDatabase, getDatabase, resolveDatabasePath } from '../database.js';
+import {
+  closeDatabase,
+  configureDatabase,
+  databaseUrl,
+  getDatabase,
+  resolveDatabasePath,
+} from '../database.js';
 import {
   applyMigration,
   ensureMigrationsTable,
+  migratePostgres,
   pendingMigrations,
   readMigration,
 } from '../migrations.js';
@@ -26,6 +34,11 @@ export async function runMigrations({ cwd = process.cwd() } = {}) {
   const directory = join(cwd, 'migrations');
   if (!existsSync(directory)) {
     console.log('⚠ No `migrations` directory found. Skipping.');
+    return;
+  }
+
+  if (databaseUrl()) {
+    await runPostgres(directory);
     return;
   }
 
@@ -62,5 +75,31 @@ export async function runMigrations({ cwd = process.cwd() } = {}) {
     );
   } finally {
     closeDatabase();
+  }
+}
+
+async function runPostgres(directory) {
+  const { closeConnections, database } = await import('../sql.js');
+  const { host, pathname } = new URL(databaseUrl()); // never print the password
+  console.log(`  Database: PostgreSQL ${host}${pathname}`);
+  let current = null;
+  try {
+    const applied = await migratePostgres(database(), directory, {
+      onStart: (file) => {
+        current = file;
+        console.log(`... Applying: ${file}`);
+      },
+      onDone: (file) => console.log(`✓ Applied: ${file}`),
+    });
+    console.log(
+      applied.length === 0
+        ? '✓ Database is up to date.'
+        : `✓ Successfully applied ${applied.length} migrations.`
+    );
+  } catch (err) {
+    console.error(current ? `✗ Failed to apply ${current}:` : '✗ Could not migrate:', err.message);
+    process.exitCode = 1;
+  } finally {
+    await closeConnections();
   }
 }

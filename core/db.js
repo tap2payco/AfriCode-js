@@ -92,6 +92,9 @@ function ensureAccounts() {
   accountsReady = db;
 }
 
+/** Set up the users table for core/server/auth. */
+export { ensureAccounts as prepareAccounts };
+
 /**
  * Tables for the Project and Component models. Created only when those models
  * are used, so an application can have its own `projects` or `components`.

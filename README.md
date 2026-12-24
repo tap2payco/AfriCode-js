@@ -25,7 +25,7 @@ inspectable tools and the freedom to choose where their applications run.
 
 - Bun 1.3.12 or newer (`engines.bun` in `package.json`). AfriCode does not run
   on Node.js: the server, database, bundler and test runner are Bun's own
-  (`Bun.serve`, `bun:sqlite`, `Bun.build`, `bun test`). The CLI exits with
+  (`Bun.serve`, `bun:sqlite`, `Bun.SQL`, `Bun.build`, `bun test`). The CLI exits with
   install instructions if started under Node.
 - A supported operating system for Bun
 
@@ -121,6 +121,7 @@ africode dev       # Start the development server (localhost only, hot reload)
 africode start     # Run in production on Bun (see DEPLOYMENT.md)
 africode build     # Build the project
 africode migrate   # Run configured database migrations
+africode user      # Manage accounts and roles
 ```
 
 For framework contributors, run the package checks from the repository root:
@@ -175,6 +176,15 @@ export async function GET() {
 
 See [the documentation page](marketing-site/docs.html) and
 [IDE Guide](docs/IDE-Guide.md) for setup and framework concepts.
+
+## Database and accounts
+
+- **Database:** SQLite by default, or PostgreSQL by setting `DATABASE_URL`, with
+  one API and one migration command for both. See the
+  [database guide](https://github.com/tap2payco/AfriCode-js/blob/main/docs/DATABASE.md).
+- **Accounts:** login with brute-force limits, two-factor codes, password reset,
+  roles and permissions, and an audit log. See
+  [accounts and permissions](https://github.com/tap2payco/AfriCode-js/blob/main/docs/AUTHENTICATION.md).
 
 ## Fintech module status
 
