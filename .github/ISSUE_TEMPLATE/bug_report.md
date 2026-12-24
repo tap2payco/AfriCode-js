@@ -27,7 +27,7 @@ If applicable, add screenshots to help explain your problem.
 
 - OS: [e.g. Windows]
 - Runtime: [e.g. Bun v1.3.12]
-- AfriCode version: [e.g. @africode/core 6.0.1]
+- AfriCode version: [e.g. @africode/core 6.1.0]
 
 **Additional context**
 Add any other context about the problem here.

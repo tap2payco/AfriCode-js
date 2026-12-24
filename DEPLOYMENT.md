@@ -83,8 +83,8 @@ docker run -p 3000:3000 --env-file .env -v app-data:/app/data my-app
   accounts. Copy the current `Dockerfile` when upgrading.
 - Set `BUN_VERSION` with `--build-arg` to pin a different Bun release.
 
-The Dockerfile runs `africode start`, which requires `@africode/core` 6.0.0 or
-later.
+The Dockerfile runs `africode start`, and keeps the database in the volume.
+Both need `@africode/core` 6.1.0 or later.
 
 AfriCode does not provide serverless adapters (Vercel Functions, Netlify
 Functions, Cloudflare Workers): the server needs a long-running Bun process.
